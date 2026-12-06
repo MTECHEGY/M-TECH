@@ -433,7 +433,7 @@ function mtMarketModelMatches(vehicle,row){
  if(keywords&&keywords.includes(rowModel))return true;
  const tokens=keywords.split(/\s+/).filter(t=>t.length>=3);
  if(tokens.some(t=>t===rowModel))return true;
- const aliases={"sportage":["سبورتاج"],"cerato":["سيراتو","جراند سيراتو","forte"],"picanto":["بيكانتو"],"rio":["ريو"],"sonata":["سوناتا"],"elantra":["النترا","إلنترا","افانتي","avante"],"tucson":["توسان"],"accent":["اكسنت","أكسنت"],"sunny":["صني","صنى"],"sentra":["سنترا"],"qashqai":["قشقاي","قاشقاي"],"corolla":["كورولا"],"camry":["كامري"],"malibu":["ماليبو"],"optra":["اوبترا","أوبترا"],"lanos":["لانوس"],"3008":["بيجو 3008"],"megane":["ميجان"],"logan":["لوجان"]};
+ const aliases={"sportage":["سبورتاج"],"cerato":["سيراتو","جراند سيراتو","forte"],"picanto":["بيكانتو"],"rio":["ريو"],"sonata":["سوناتا"],"elantra":["النترا","إلنترا","افانتي","avante"],"tucson":["توسان"],"tucson gdi":["توسان","tucson","توسان tl","tucson tl","توسان gdi","tucson turbo gdi"],"accent":["اكسنت","أكسنت"],"sunny":["صني","صنى"],"sentra":["سنترا"],"qashqai":["قشقاي","قاشقاي"],"corolla":["كورولا"],"camry":["كامري"],"malibu":["ماليبو"],"optra":["اوبترا","أوبترا"],"lanos":["لانوس"],"3008":["بيجو 3008"],"megane":["ميجان"],"logan":["لوجان"]};
  const variants=aliases[rowModel]||[];
  return variants.some(v=>inputModel===mtMarketNorm(v)||inputModel.includes(mtMarketNorm(v))||keywords.includes(mtMarketNorm(v)));
 }
