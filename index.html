@@ -411,7 +411,7 @@ function mtMarketEstimate(vehicle=mtMarketVehicle()){
  if(!vehicle.carModel||!vehicle.year)return null;
  const all=mtMarketLoad(),key=mtMarketNorm(vehicle.carModel);
  let rows=all.filter(r=>mtMarketNorm(r.carModel)===key&&Number(r.year)===vehicle.year&&(!vehicle.brand||!r.brand||mtMarketBrandNorm(r.brand)===mtMarketBrandNorm(vehicle.brand)));
- const datedMonths=rows.map(r=>String(r.observed_at||"").slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x)).sort();const activeMonth=datedMonths.slice(-1)[0]||"";if(activeMonth)rows=rows.filter(r=>String(r.observed_at||"").slice(0,7)===activeMonth);
+ const datedMonths=rows.map(r=>String(r.observed_at||"").slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x)).sort();const activeMonth=datedMonths.slice(-1)[0]||""; // Aggregate the retained rolling three-month window, not only the newest month.
  const seen=new Set();rows=rows.filter(r=>{const id=mtMarketClean(r.listing_id),finger=id?"id:"+id:[mtMarketNorm(r.carModel),r.year,r.price,mtMarketClean(r.source).toLowerCase(),r.observed_at||"",r.city||""].join("|");if(seen.has(finger))return false;seen.add(finger);return true});
  if(!rows.length){
   /* Published market benchmark: three independent source summaries, not three individual listings. */
