@@ -445,8 +445,9 @@ function mtMarketMedian(a){const s=a.slice().sort((x,y)=>x-y),n=s.length;return 
 function mtMarketQuantile(a,p){const s=a.slice().sort((x,y)=>x-y);if(!s.length)return 0;const pos=(s.length-1)*p,lo=Math.floor(pos),hi=Math.ceil(pos);return s[lo]+(s[hi]-s[lo])*(pos-lo)}
 function mtMarketEstimate(vehicle=mtMarketVehicle()){
  if(!vehicle.carModel||!vehicle.year)return null;
- const all=mtMarketLoad(),key=mtMarketNorm(vehicle.carModel);
- const brandMatches=r=>!vehicle.brand||!!r.brand&&mtMarketBrandNorm(r.brand)===mtMarketBrandNorm(vehicle.brand);
+ if(!vehicle.brand)return{vehicle,count:0,ready:false,reason:"تعذر تحديد الماركة بدقة؛ لا يتم دمج أسعار موديلات متشابهة من ماركات مختلفة."};
+ const all=mtMarketLoad();
+ const brandMatches=r=>!!r.brand&&mtMarketBrandNorm(r.brand)===mtMarketBrandNorm(vehicle.brand);
  const modelRows=all.filter(r=>mtMarketModelMatches(vehicle,r)&&brandMatches(r));
  let rows=modelRows.filter(r=>Number(r.year)===vehicle.year),exactYearCount=rows.length;
  const datedMonths=rows.map(r=>String(r.observed_at||"").slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x)).sort();const activeMonth=datedMonths.slice(-1)[0]||""; // Aggregate the retained rolling three-month window, not only the newest month.
