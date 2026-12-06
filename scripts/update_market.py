@@ -253,7 +253,7 @@ def main():
         print("APIFY_SCHEMA_KEYS: " + json.dumps(sorted(set().union(*(x.keys() for x in fresh_raw if isinstance(x, dict)))), ensure_ascii=False), flush=True)
         rejection_diagnostics(fresh_raw, today)
         for index, item in enumerate([x for x in fresh_raw if isinstance(x, dict)][:5], 1):
-            preview = {k: item.get(k) for k in ("result_type", "status", "country", "currency", "make", "model", "year", "price", "condition", "mileage", "mileage_unit", "location")}
+            preview = {k: item.get(k) for k in ("result_type", "status", "error_code", "error_message", "input", "country", "currency", "make", "model", "year", "price", "condition", "mileage", "mileage_unit", "location")}
             print(f"APIFY_SCHEMA_SAMPLE_{index}: " + json.dumps(preview, ensure_ascii=False, default=str)[:1200], flush=True)
     combined = dedupe_and_filter(old + fresh, today)
     if len(fresh) == 0:
