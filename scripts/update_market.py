@@ -76,15 +76,29 @@ def apify_json(url, token, payload=None, timeout=60):
         headers["Content-Type"] = "application/json"
     req = Request(url + ("&" if "?" in url else "?") + "token=" + quote(token, safe=""),
                   data=data, headers=headers, method="POST" if data is not None else "GET")
-    try:
-        with urlopen(req, timeout=timeout) as response:
-            body = response.read().decode("utf-8")
-            return json.loads(body) if body else {}
-    except HTTPError as e:
-        body = e.read().decode("utf-8", "replace")[:700]
-        raise RuntimeError(f"Apify API HTTP {e.code}: {body}") from e
-    except (URLError, TimeoutError) as e:
-        raise RuntimeError(f"Apify connection failed: {e}") from e
+    # Retry transient GET failures only. Never repeat the POST that starts a paid actor run.
+    attempts = 5 if payload is None else 1
+    for attempt in range(attempts):
+        try:
+            with urlopen(req, timeout=timeout) as response:
+                body = response.read().decode("utf-8")
+                return json.loads(body) if body else {}
+        except HTTPError as e:
+            body = e.read().decode("utf-8", "replace")[:700]
+            if payload is None and e.code in (408, 425, 429, 500, 502, 503, 504) and attempt + 1 < attempts:
+                delay = min(2 ** (attempt + 1), 16)
+                print(f"APIFY_TRANSIENT_HTTP_RETRY: status={e.code} attempt={attempt + 1}/{attempts - 1} wait={delay}s", flush=True)
+                time.sleep(delay)
+                continue
+            raise RuntimeError(f"Apify API HTTP {e.code}: {body}") from e
+        except (URLError, TimeoutError) as e:
+            if payload is None and attempt + 1 < attempts:
+                delay = min(2 ** (attempt + 1), 16)
+                print(f"APIFY_TRANSIENT_CONNECTION_RETRY: attempt={attempt + 1}/{attempts - 1} wait={delay}s", flush=True)
+                time.sleep(delay)
+                continue
+            raise RuntimeError(f"Apify connection failed: {e}") from e
+    raise RuntimeError("Apify API request exhausted its retry budget.")
 
 def fetch_items(token):
     # Start asynchronously: run-sync-get-dataset-items has a hard 300-second
