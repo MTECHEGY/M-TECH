@@ -23,6 +23,9 @@ API = "https://api.apify.com/v2/acts/scrapingmonkey~hatla2ee-scraper"
 SEARCH_MAKE = os.getenv("APIFY_MAKE", "").strip()
 MAX_CARS = int(os.getenv("APIFY_MAX_CARS", "1"))
 MIN_PRICE, MAX_PRICE = 10000, 30_000_000
+# Fail closed if the source suddenly returns an unusually small/partial feed.
+# This does not add API calls; it only validates the single scheduled collection.
+MIN_FRESH_RECORDS = max(3, int(os.getenv("APIFY_MIN_FRESH_RECORDS", "10")))
 
 def clean(v, limit=180):
     if v is None: return ""
@@ -40,12 +43,16 @@ def parse_date(v, fallback):
     return fallback
 
 def load_old():
-    if not OUT.exists(): return []
+    """Load the existing database without silently treating corruption as an empty database."""
+    if not OUT.exists():
+        return []
     try:
         data = json.loads(OUT.read_text(encoding="utf-8"))
-        return data.get("records", []) if isinstance(data, dict) else []
-    except Exception:
-        return []
+    except Exception as exc:
+        raise RuntimeError(f"Existing market database is unreadable; refusing to replace it: {exc}") from exc
+    if not isinstance(data, dict) or data.get("schema") != "mtech-market-v1" or not isinstance(data.get("records"), list):
+        raise RuntimeError("Existing market database has an invalid schema; refusing to replace it.")
+    return data["records"]
 
 def validate_token(token):
     """Check Apify account authentication separately from actor execution."""
@@ -289,6 +296,11 @@ def main():
         for index, item in enumerate([x for x in fresh_raw if isinstance(x, dict)][:5], 1):
             preview = {k: item.get(k) for k in ("result_type", "status", "error_code", "error_message", "input", "country", "currency", "make", "model", "year", "price", "condition", "mileage", "mileage_unit", "location")}
             print(f"APIFY_SCHEMA_SAMPLE_{index}: " + json.dumps(preview, ensure_ascii=False, default=str)[:1200], flush=True)
+    if len(fresh) < MIN_FRESH_RECORDS:
+        raise RuntimeError(
+            f"Apify returned only {len(fresh)} valid listings; minimum required is "
+            f"{MIN_FRESH_RECORDS}. Existing database will be preserved."
+        )
     combined = dedupe_and_filter(old + fresh, today)
     if len(fresh) == 0:
         raise RuntimeError("Apify returned no valid Egyptian used-car listings; refusing to overwrite the database.")
@@ -300,6 +312,7 @@ def main():
         "windowMonths": 3,
         "recordsCount": len(combined),
         "freshRecordsCount": len(fresh),
+        "minimumFreshRecordsRequired": MIN_FRESH_RECORDS,
         "source": "Hatla2ee via Apify; advertised asking prices, not completed-sale prices",
         "records": combined,
         "benchmarks": build_benchmarks(combined),
