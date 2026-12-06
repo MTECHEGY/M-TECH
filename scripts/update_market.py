@@ -196,7 +196,7 @@ def dedupe_and_filter(rows, today):
         except (ValueError, TypeError): continue
         date = clean(r.get("observed_at") or r.get("added_at"))[:10]
         if not model or not brand or not 1980 <= year <= today.year + 1 or not MIN_PRICE < price < MAX_PRICE: continue
-        if not re.match(r"^\\d{4}-\\d{2}-\\d{2}$", date) or date[:7] < cutoff: continue
+        if not re.match(r"^\d{4}-\d{2}-\d{2}$", date) or date[:7] < cutoff: continue
         listing = clean(r.get("listing_id"))
         url = clean(r.get("url"), 500)
         identity = ("id:" + listing) if listing else (("url:" + url) if url else "")
