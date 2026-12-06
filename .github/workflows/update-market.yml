@@ -1,11 +1,8 @@
 name: Update M-Tech used-car market database
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'scripts/update_market.py'
-      - '.github/workflows/update-market.yml'
+  # Paid Apify collection is intentionally NOT triggered by code pushes.
+  # Offline code changes and tests must never start an actor run.
   schedule:
     - cron: "17 3 1 * *"
   workflow_dispatch:
