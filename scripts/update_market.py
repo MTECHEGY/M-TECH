@@ -206,6 +206,55 @@ def build_benchmarks(records):
         })
     return out
 
+def rejection_diagnostics(items, today):
+    """Summarize why source rows fail; never print URLs, IDs, or seller data."""
+    from collections import Counter
+    reasons = Counter()
+    conditions = Counter()
+    mileage = Counter()
+    for item in items:
+        if not isinstance(item, dict):
+            reasons["not_an_object"] += 1
+            continue
+        condition = clean(item.get("condition")).lower() or "(missing)"
+        conditions[condition] += 1
+        km = item.get("mileageKm")
+        try:
+            mileage["zero_km" if float(km or 0) == 0 else "positive_km"] += 1
+        except (ValueError, TypeError):
+            mileage["missing_or_invalid"] += 1
+        if clean(item.get("country")).upper() not in ("EG", "EGYPT", ""):
+            reasons["country_not_egypt"] += 1
+        elif clean(item.get("currency")).upper() not in ("EGP", "LE", "EGP."):
+            reasons["currency_not_egp"] += 1
+        elif not clean(item.get("make")):
+            reasons["missing_make"] += 1
+        elif not clean(item.get("model")):
+            reasons["missing_model"] += 1
+        else:
+            try:
+                year = int(str(item.get("year")).strip())
+            except (ValueError, TypeError):
+                reasons["invalid_year"] += 1
+            else:
+                if not 1980 <= year <= datetime.now(timezone.utc).year + 1:
+                    reasons["year_out_of_range"] += 1
+                else:
+                    try:
+                        price = int(float(item.get("price") or 0))
+                    except (ValueError, TypeError):
+                        reasons["invalid_price"] += 1
+                    else:
+                        if not MIN_PRICE < price < MAX_PRICE:
+                            reasons["price_out_of_range"] += 1
+                        elif condition in ("new", "brand new", "new car"):
+                            reasons["new_vehicle"] += 1
+                        else:
+                            reasons["other_normalization_rejection"] += 1
+    print("APIFY_REJECTION_COUNTS: " + json.dumps(dict(reasons), ensure_ascii=False, sort_keys=True), flush=True)
+    print("APIFY_CONDITION_COUNTS: " + json.dumps(dict(conditions), ensure_ascii=False, sort_keys=True), flush=True)
+    print("APIFY_MILEAGE_COUNTS: " + json.dumps(dict(mileage), ensure_ascii=False, sort_keys=True), flush=True)
+
 def main():
     token = os.getenv("APIFY_TOKEN", "").strip()
     if not token:
@@ -217,10 +266,11 @@ def main():
     fresh_raw = fetch_items(token)
     fresh = [x for x in (normalize(item, today.isoformat()) for item in fresh_raw) if x]
     if fresh_raw and not fresh:
-        # Safe schema diagnostics: never print full descriptions, URLs, IDs or personal data.
+        # Safe schema diagnostics: no URLs, IDs, seller names, or personal data.
         print("APIFY_SCHEMA_KEYS: " + json.dumps(sorted(set().union(*(x.keys() for x in fresh_raw if isinstance(x, dict)))), ensure_ascii=False), flush=True)
-        for index, item in enumerate([x for x in fresh_raw if isinstance(x, dict)][:3], 1):
-            preview = {k: item.get(k) for k in ("country", "currency", "make", "model", "year", "price", "condition")}
+        rejection_diagnostics(fresh_raw, today)
+        for index, item in enumerate([x for x in fresh_raw if isinstance(x, dict)][:5], 1):
+            preview = {k: item.get(k) for k in ("country", "currency", "make", "model", "year", "price", "condition", "mileageKm", "platform")}
             print(f"APIFY_SCHEMA_SAMPLE_{index}: " + json.dumps(preview, ensure_ascii=False, default=str)[:1200], flush=True)
     combined = dedupe_and_filter(old + fresh, today)
     if len(fresh) == 0:
