@@ -180,3 +180,5 @@ if __name__ == "__main__":
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         raise
+
+# Trigger a fresh monthly-market ingestion run after APIFY_TOKEN rotation.
