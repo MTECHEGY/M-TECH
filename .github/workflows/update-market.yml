@@ -31,7 +31,7 @@ jobs:
       - name: Collect, validate and roll market prices
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
-          APIFY_MAX_CARS: "500"
+          APIFY_MAX_CARS: "1000"
           APIFY_MAKE: ""
         run: python scripts/update_market.py
       - name: Commit updated central database
@@ -43,5 +43,6 @@ jobs:
             echo "No market database changes."
           else
             git commit -m "chore: monthly used-car market database update"
+            git pull --rebase origin main
             git push
           fi
