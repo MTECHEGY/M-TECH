@@ -44,6 +44,22 @@ def load_old():
     except Exception:
         return []
 
+def validate_token(token):
+    """Check Apify account authentication separately from actor execution."""
+    url = "https://api.apify.com/v2/users/me?token=" + quote(token, safe="")
+    req = Request(url, headers={"Accept": "application/json", "User-Agent": "MTech-Market-Updater/1.0"}, method="GET")
+    try:
+        with urlopen(req, timeout=30) as response:
+            data = json.loads(response.read().decode("utf-8"))
+    except HTTPError as e:
+        body = e.read().decode("utf-8", "replace")[:300]
+        raise RuntimeError(f"APIFY_AUTH_CHECK_FAILED: /v2/users/me returned HTTP {e.code}: {body}") from e
+    except (URLError, TimeoutError) as e:
+        raise RuntimeError(f"APIFY_AUTH_CHECK_CONNECTION_FAILED: {e}") from e
+    if not isinstance(data, dict) or not data.get("id"):
+        raise RuntimeError("APIFY_AUTH_CHECK_FAILED: Apify did not return an authenticated account profile.")
+    print("APIFY_AUTH_CHECK_OK: GitHub secret is accepted by Apify account API.")
+
 def fetch_items(token):
     payload = json.dumps({"searchUrls": SEARCH_URLS, "maxCars": MAX_CARS, "proxy": "auto"}).encode()
     req = Request(API + "?token=" + quote(token, safe=""), data=payload, headers={
@@ -153,6 +169,7 @@ def main():
         print("ERROR: APIFY_TOKEN secret is missing", file=sys.stderr); return 2
     now = datetime.now(timezone.utc)
     today = now.date()
+    validate_token(token)
     old = load_old()
     fresh_raw = fetch_items(token)
     fresh = [x for x in (normalize(item, today.isoformat()) for item in fresh_raw) if x]
