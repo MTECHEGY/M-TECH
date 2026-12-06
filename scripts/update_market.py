@@ -192,9 +192,9 @@ def dedupe_and_filter(rows, today):
 
 def build_benchmarks(records):
     groups = defaultdict(list)
-    for r in records: groups[(r["carModel"], r["year"])].append(r)
+    for r in records: groups[(clean(r.get("brand")).casefold(), r["carModel"], r["year"])].append(r)
     out = []
-    for (model, year), rows in sorted(groups.items()):
+    for (brand, model, year), rows in sorted(groups.items()):
         vals = [r["price"] for r in rows if MIN_PRICE < int(r.get("price", 0)) < MAX_PRICE]
         if not vals: continue
         # Five-times rule catches common extra-zero / missing-zero listing errors.
@@ -208,7 +208,7 @@ def build_benchmarks(records):
         if len(filtered) < 3:
             continue
         out.append({
-            "carModel": model, "year": year, "count": len(filtered),
+            "brand": brand, "carModel": model, "year": year, "count": len(filtered),
             "median": round(statistics.median(filtered)),
             "average": round(statistics.mean(filtered)),
             "min": min(filtered), "max": max(filtered),
