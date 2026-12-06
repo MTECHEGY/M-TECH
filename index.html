@@ -422,6 +422,9 @@ function mtMarketBrandFromModel(value){
  return "";
 }
 function mtMarketModelMatches(vehicle,row){
+ const yearRange=String(vehicle?.modelYears||"").match(/^(\d{4})\s*[–-]\s*(\d{4})$/);
+ const rowYear=Number(row?.year);
+ if(yearRange&&Number.isFinite(rowYear)&&(rowYear<Number(yearRange[1])||rowYear>Number(yearRange[2])))return false;
  const rowModel=mtMarketNorm(row?.carModel),inputModel=mtMarketNorm(vehicle?.carModel);
  if(!rowModel||!inputModel)return false;
  if(rowModel===inputModel)return true;
@@ -430,17 +433,17 @@ function mtMarketModelMatches(vehicle,row){
  const strippedInput=prefix?inputModel.slice(prefix.length).trim():inputModel;
  if(rowModel===strippedInput)return true;
  const keywords=normModel(mtMarketClean(vehicle?.modelKeywords||""));
- if(keywords&&keywords.includes(rowModel))return true;
+ if(keywords&&hasWord(keywords,rowModel))return true;
  const tokens=keywords.split(/\s+/).filter(t=>t.length>=3);
  if(tokens.some(t=>t===rowModel))return true;
  const aliases={"sportage":["سبورتاج"],"cerato":["سيراتو","جراند سيراتو","forte"],"picanto":["بيكانتو"],"rio":["ريو"],"sonata":["سوناتا"],"elantra":["النترا","إلنترا","افانتي","avante"],"tucson":["توسان"],"tucson gdi":["توسان","tucson","توسان tl","tucson tl","توسان gdi","tucson turbo gdi"],"accent":["اكسنت","أكسنت"],"sunny":["صني","صنى"],"sentra":["سنترا"],"qashqai":["قشقاي","قاشقاي"],"corolla":["كورولا"],"camry":["كامري"],"malibu":["ماليبو"],"optra":["اوبترا","أوبترا"],"lanos":["لانوس"],"3008":["بيجو 3008"],"megane":["ميجان"],"logan":["لوجان"]};
  const variants=aliases[rowModel]||[];
- return variants.some(v=>inputModel===mtMarketNorm(v)||inputModel.includes(mtMarketNorm(v))||keywords.includes(mtMarketNorm(v)));
+ return variants.some(v=>inputModel===mtMarketNorm(v)||inputModel.includes(mtMarketNorm(v))||hasWord(keywords,mtMarketNorm(v)));
 }
 function mtMarketMoney(v){return Number(v||0).toLocaleString("en-EG",{maximumFractionDigits:0})+" جنيه"}
 function mtMarketLoad(){try{const raw=JSON.parse(localStorage.getItem(MT_MARKET_STORE)||"[]");const local=Array.isArray(raw)?raw:[];const now=new Date(),cutoff=new Date(now.getFullYear(),now.getMonth()-2,1),cutoffKey=`${cutoff.getFullYear()}-${String(cutoff.getMonth()+1).padStart(2,"0")}`;const valid=x=>x&&typeof x.carModel==="string"&&Number.isInteger(Number(x.year))&&Number(x.price)>0&&typeof x.source==="string";const merged=[...mtMarketRemoteRecords,...local].filter(valid);const seen=new Set();const kept=merged.filter(x=>{const stamp=String(x.observed_at||x.added_at||"").slice(0,10);if(/^\d{4}-\d{2}-\d{2}$/.test(stamp)&&stamp.slice(0,7)<cutoffKey)return false;const id=mtMarketClean(x.listing_id);const key=id?"id:"+id:[mtMarketNorm(x.carModel),x.year,x.price,String(x.source).toLowerCase(),stamp,x.city||""].join("|");if(seen.has(key))return false;seen.add(key);return true});const keptLocal=local.filter(valid).filter(x=>{const stamp=String(x.observed_at||x.added_at||"").slice(0,10);return !/^\d{4}-\d{2}-\d{2}$/.test(stamp)||stamp.slice(0,7)>=cutoffKey});if(keptLocal.length!==local.length){try{localStorage.setItem(MT_MARKET_STORE,JSON.stringify(keptLocal))}catch{}}return kept}catch{return mtMarketRemoteRecords.slice()}}
 function mtMarketSave(a){try{localStorage.setItem(MT_MARKET_STORE,JSON.stringify(a));return true}catch(e){toast("⚠️ تعذر حفظ قاعدة الأسعار على هذا الجهاز: "+(e?.message||"مساحة التخزين غير كافية"));return false}}
-function mtMarketVehicle(){const f=S.fields||{},model=mtMarketClean(f.carModel),year=Number(String(f.modelYear||"").replace(/[^0-9]/g,"")),hit=matchModel(model);return{carModel:model,year:Number.isInteger(year)&&year>=1980&&year<=2035?year:null,brand:hit?.brand||mtMarketBrandFromModel(model),modelKeywords:hit?.keywords||"",km:Number(String(f.carKm||"").replace(/[^0-9]/g,""))||null,reportNo:mtMarketClean(f.reportNo)}}
+function mtMarketVehicle(){const f=S.fields||{},model=mtMarketClean(f.carModel),year=Number(String(f.modelYear||"").replace(/[^0-9]/g,"")),hit=matchModel(model);return{carModel:model,year:Number.isInteger(year)&&year>=1980&&year<=2035?year:null,brand:hit?.brand||mtMarketBrandFromModel(model),modelKeywords:hit?.keywords||"",modelYears:hit?.years||"",km:Number(String(f.carKm||"").replace(/[^0-9]/g,""))||null,reportNo:mtMarketClean(f.reportNo)}}
 function mtMarketMedian(a){const s=a.slice().sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2}
 function mtMarketQuantile(a,p){const s=a.slice().sort((x,y)=>x-y);if(!s.length)return 0;const pos=(s.length-1)*p,lo=Math.floor(pos),hi=Math.ceil(pos);return s[lo]+(s[hi]-s[lo])*(pos-lo)}
 function mtMarketEstimate(vehicle=mtMarketVehicle()){
