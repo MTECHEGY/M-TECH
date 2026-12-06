@@ -22,7 +22,7 @@ API = "https://api.apify.com/v2/acts/scrapingmonkey~hatla2ee-scraper"
 # Keep collection on the used-search endpoint and validate each returned row below.
 SEARCH_MAKE = os.getenv("APIFY_MAKE", "Toyota").strip() or "Toyota"
 MAX_CARS = int(os.getenv("APIFY_MAX_CARS", "1"))
-MIN_PRICE, MAX_PRICE = 10000, 100_000_000
+MIN_PRICE, MAX_PRICE = 10000, 30_000_000
 
 def clean(v, limit=180):
     if v is None: return ""
@@ -193,19 +193,25 @@ def build_benchmarks(records):
     for r in records: groups[(r["carModel"], r["year"])].append(r)
     out = []
     for (model, year), rows in sorted(groups.items()):
-        vals = [r["price"] for r in rows]
-        if len(vals) >= 3:
-            q1, q3 = statistics.quantiles(vals, n=4, method="inclusive")[0], statistics.quantiles(vals, n=4, method="inclusive")[2]
+        vals = [r["price"] for r in rows if MIN_PRICE < int(r.get("price", 0)) < MAX_PRICE]
+        if not vals: continue
+        # Five-times rule catches common extra-zero / missing-zero listing errors.
+        center = statistics.median(vals)
+        filtered = [v for v in vals if center / 5 <= v <= center * 5]
+        if len(filtered) >= 5:
+            q1, q3 = statistics.quantiles(filtered, n=4, method="inclusive")[0], statistics.quantiles(filtered, n=4, method="inclusive")[2]
             iqr = q3 - q1
-            filtered = [v for v in vals if len(vals) < 4 or q1 - 1.5*iqr <= v <= q3 + 1.5*iqr]
-        else: filtered = vals
-        if not filtered: continue
+            robust = [v for v in filtered if q1 - 1.5 * iqr <= v <= q3 + 1.5 * iqr]
+            if len(robust) >= 3: filtered = robust
+        if len(filtered) < 3:
+            continue
         out.append({
             "carModel": model, "year": year, "count": len(filtered),
             "median": round(statistics.median(filtered)),
+            "average": round(statistics.mean(filtered)),
             "min": min(filtered), "max": max(filtered),
-            "q1": round(statistics.quantiles(filtered, n=4, method="inclusive")[0]) if len(filtered) >= 2 else filtered[0],
-            "q3": round(statistics.quantiles(filtered, n=4, method="inclusive")[2]) if len(filtered) >= 2 else filtered[0],
+            "q1": round(statistics.quantiles(filtered, n=4, method="inclusive")[0]),
+            "q3": round(statistics.quantiles(filtered, n=4, method="inclusive")[2]),
             "month": max(r["observed_at"][:7] for r in rows),
         })
     return out
