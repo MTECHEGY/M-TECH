@@ -423,7 +423,11 @@ function mtMarketBrandFromModel(value){
 function mtMarketModelMatches(vehicle,row){
  const rowModel=mtMarketNorm(row?.carModel),inputModel=mtMarketNorm(vehicle?.carModel);
  if(!rowModel||!inputModel)return false;
- if(rowModel===inputModel)return true;\n const strippedInput=inputModel.replace(/^(?:كيا|kia|هيونداي|hyundai|تويوتا|toyota|نيسان|nissan|هوندا|honda|مازدا|mazda|ميتسوبيشي|mitsubishi|سوزوكي|suzuki|شيري|chery|ام\\s*جي|إم\\s*جي|mg|بي\\s*واي\\s*دي|byd|جيلي|geely|هافال|haval|شانجان|changan|جاك|jac|جيتور|jetour|بايك|baic|مرسيدس|mercedes|بي\\s*ام|bmw|اودي|أودي|audi|فولكس\\s*فاجن|volkswagen|vw|سكودا|skoda|سيات|seat|بيجو|peugeot|رينو|renault|فيات|fiat|اوبل|أوبل|opel|شيفروليه|chevrolet|فورد|ford|جيب|jeep|فولفو|volvo|لاند\\s*روفر|land\\s*rover|دايو|daewoo|بروتون|proton|سانج\\s*يونج|ssangyong|kgm)\\s+/i,"").trim();\n if(rowModel===strippedInput)return true;
+ if(rowModel===inputModel)return true;
+ const brandPrefixes=["كيا","kia","هيونداي","hyundai","تويوتا","toyota","نيسان","nissan","هوندا","honda","مازدا","mazda","ميتسوبيشي","mitsubishi","سوزوكي","suzuki","شيري","chery","ام جي","إم جي","mg","بي واي دي","byd","جيلي","geely","هافال","haval","شانجان","changan","جاك","jac","جيتور","jetour","بايك","baic","مرسيدس","mercedes","بي ام","bmw","اودي","أودي","audi","فولكس فاجن","volkswagen","vw","سكودا","skoda","سيات","seat","بيجو","peugeot","رينو","renault","فيات","fiat","اوبل","أوبل","opel","شيفروليه","chevrolet","فورد","ford","جيب","jeep","فولفو","volvo","لاند روفر","land rover","دايو","daewoo","بروتون","proton","سانج يونج","ssangyong","kgm"].map(mtMarketNorm);
+ const prefix=brandPrefixes.find(p=>inputModel.startsWith(p+" "));
+ const strippedInput=prefix?inputModel.slice(prefix.length).trim():inputModel;
+ if(rowModel===strippedInput)return true;
  const keywords=normModel(mtMarketClean(vehicle?.modelKeywords||""));
  if(keywords&&keywords.includes(rowModel))return true;
  const tokens=keywords.split(/\s+/).filter(t=>t.length>=3);
