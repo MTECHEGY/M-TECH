@@ -1,0 +1,10 @@
+{
+  "schema": "mtech-market-v1",
+  "updatedAt": "",
+  "windowMonths": 3,
+  "recordsCount": 0,
+  "freshRecordsCount": 0,
+  "source": "Hatla2ee via Apify; advertised asking prices, not completed-sale prices",
+  "records": [],
+  "benchmarks": []
+}
