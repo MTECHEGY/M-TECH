@@ -20,8 +20,8 @@ API = "https://api.apify.com/v2/acts/scrapingmonkey~hatla2ee-scraper"
 # Hatla2ee's canonical used-listings search page. Brand catalog URLs were
 # returning new-car catalogue entries through the previous actor configuration.
 # Keep collection on the used-search endpoint and validate each returned row below.
-SEARCH_MAKE = "*"
-MAX_CARS = int(os.getenv("APIFY_MAX_CARS", "100"))
+SEARCH_MAKE = os.getenv("APIFY_MAKE", "Toyota").strip() or "Toyota"
+MAX_CARS = int(os.getenv("APIFY_MAX_CARS", "1"))
 MIN_PRICE, MAX_PRICE = 10000, 100_000_000
 
 def clean(v, limit=180):
