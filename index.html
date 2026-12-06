@@ -475,7 +475,7 @@ function mtMarketConditionPrice(est,evaluation=evNow()){
  if(!est?.ready||!evaluation||!evaluation.isFinal||!Number.isFinite(Number(evaluation.score)))return null;
  const score=Math.max(0,Math.min(100,Number(evaluation.score)));
  const critical=Number(evaluation.criticalCount||0)>0;
- const tier=critical||score<78?"min":score>=90?"max":"average";
+ const tier=critical||score<50?"min":score>=70?"max":"average";
  const labels={max:"السعر الأعلى",average:"السعر المتوسط",min:"السعر الأدنى"};
  return{score,tier,label:labels[tier],price:Number(est[tier]??(tier==="average"?est.median:0)),critical};
 }
