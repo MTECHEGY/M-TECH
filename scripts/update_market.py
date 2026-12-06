@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Monthly M-Tech Egyptian used-car asking-price database updater.
 
+Triggered now to perform the first real central market refresh.
+
 Uses public Hatla2ee listings through the Apify actor. Asking prices are not
 confirmed transaction prices. Keeps a rolling three-month window.
 """
