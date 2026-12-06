@@ -20,7 +20,7 @@ API = "https://api.apify.com/v2/acts/scrapingmonkey~hatla2ee-scraper"
 # Hatla2ee's canonical used-listings search page. Brand catalog URLs were
 # returning new-car catalogue entries through the previous actor configuration.
 # Keep collection on the used-search endpoint and validate each returned row below.
-SEARCH_MAKE = os.getenv("APIFY_MAKE", "Toyota").strip() or "Toyota"
+SEARCH_MAKE = os.getenv("APIFY_MAKE", "").strip()
 MAX_CARS = int(os.getenv("APIFY_MAX_CARS", "1"))
 MIN_PRICE, MAX_PRICE = 10000, 30_000_000
 
@@ -89,7 +89,9 @@ def apify_json(url, token, payload=None, timeout=60):
 def fetch_items(token):
     # Start asynchronously: run-sync-get-dataset-items has a hard 300-second
     # HTTP response ceiling, even when the client timeout is set higher.
-    payload = {"mode": "hatla2ee_search", "make": SEARCH_MAKE, "maxResults": MAX_CARS}
+    payload = {"mode": "hatla2ee_search", "maxResults": MAX_CARS}
+    # An omitted make asks the actor for its default used-listing feed; "*" is rejected by its live validator.
+    if SEARCH_MAKE and SEARCH_MAKE != "*": payload["make"] = SEARCH_MAKE
     started = apify_json(API + "/runs?timeout=1800", token, payload=payload, timeout=60)
     print("APIFY_CONFIGURED_RUN_TIMEOUT_SECS: 1800", flush=True)
     run = started.get("data", started) if isinstance(started, dict) else {}
