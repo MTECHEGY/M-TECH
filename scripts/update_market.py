@@ -16,13 +16,11 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 
 OUT = Path("market-database.json")
-API = "https://api.apify.com/v2/acts/jimmy-o~used-car-listings-scraper"
+API = "https://api.apify.com/v2/acts/scrapingmonkey~hatla2ee-scraper"
 # Hatla2ee's canonical used-listings search page. Brand catalog URLs were
 # returning new-car catalogue entries through the previous actor configuration.
 # Keep collection on the used-search endpoint and validate each returned row below.
-SEARCH_URLS = [
-    "https://eg.hatla2ee.com/en/car/search",
-]
+SEARCH_MAKE = "*"
 MAX_CARS = int(os.getenv("APIFY_MAX_CARS", "100"))
 MIN_PRICE, MAX_PRICE = 10000, 100_000_000
 
@@ -91,7 +89,7 @@ def apify_json(url, token, payload=None, timeout=60):
 def fetch_items(token):
     # Start asynchronously: run-sync-get-dataset-items has a hard 300-second
     # HTTP response ceiling, even when the client timeout is set higher.
-    payload = {"searchUrls": SEARCH_URLS, "maxCars": MAX_CARS, "proxy": "auto"}
+    payload = {"mode": "hatla2ee_search", "make": SEARCH_MAKE, "maxResults": MAX_CARS}
     started = apify_json(API + "/runs?timeout=1800", token, payload=payload, timeout=60)
     print("APIFY_CONFIGURED_RUN_TIMEOUT_SECS: 1800", flush=True)
     run = started.get("data", started) if isinstance(started, dict) else {}
@@ -129,32 +127,31 @@ def fetch_items(token):
     raise RuntimeError(f"APIFY_RUN_POLL_TIMEOUT: actor run {run_id} did not finish within 24 minutes")
 
 def normalize(item, today):
+    """Normalize dedicated Hatla2ee search rows; accept only verified used Egyptian listings."""
     if not isinstance(item, dict): return None
+    if clean(item.get("result_type")).lower() != "hatla2ee_search": return None
+    if clean(item.get("status")).lower() != "success": return None
     if clean(item.get("country")).upper() not in ("EG", "EGYPT"): return None
-    currency = clean(item.get("currency")).upper()
-    if currency not in ("EGP", "LE", "EGP."): return None
+    if clean(item.get("currency")).upper() not in ("EGP", "LE", "EGP."): return None
+    if clean(item.get("condition")).lower() not in ("used", "used car", "pre-owned", "preowned"): return None
     make, model = clean(item.get("make")), clean(item.get("model"))
-    car_model = model
-    year_raw = item.get("year")
-    try: year = int(str(year_raw).strip())
+    if not make or not model: return None
+    try: year = int(str(item.get("year")).strip())
     except (ValueError, TypeError): return None
     try: price = int(float(item.get("price") or 0))
     except (ValueError, TypeError): return None
-    if not car_model or not 1980 <= year <= datetime.now(timezone.utc).year + 1: return None
+    if not 1980 <= year <= datetime.now(timezone.utc).year + 1: return None
     if not MIN_PRICE < price < MAX_PRICE: return None
-    condition = clean(item.get("condition")).lower()
-    if condition not in ("used", "used car", "pre-owned", "preowned"): return None
-    observed = parse_date(item.get("postedDate") or item.get("scrapedAt"), today)
+    mileage = item.get("mileage")
+    try: km = int(float(mileage)) if mileage not in (None, "") else None
+    except (ValueError, TypeError): km = None
+    if km is not None and clean(item.get("mileage_unit")).lower() not in ("km", "kms", "kilometer", "kilometers"):
+        km = None
+    observed = parse_date(item.get("published_at") or item.get("updated_at"), today)
     return {
-        "carModel": car_model,
-        "year": year,
-        "price": price,
-        "source": "Hatla2ee",
-        "observed_at": observed,
-        "listing_id": clean(item.get("listingId") or item.get("url"), 240),
-        "city": clean(item.get("city"), 100),
-        "km": int(item.get("mileageKm") or 0) if str(item.get("mileageKm") or "0").isdigit() else None,
-        "brand": make,
+        "carModel": model, "year": year, "price": price, "source": "Hatla2ee",
+        "observed_at": observed, "listing_id": clean(item.get("id") or item.get("url"), 240),
+        "city": clean(item.get("location"), 100), "km": km, "brand": make,
         "url": clean(item.get("url"), 500),
     }
 
@@ -214,53 +211,32 @@ def build_benchmarks(records):
     return out
 
 def rejection_diagnostics(items, today):
-    """Summarize why source rows fail; never print URLs, IDs, or seller data."""
+    """Summarize source validation failures without exposing seller data."""
     from collections import Counter
-    reasons = Counter()
-    conditions = Counter()
-    mileage = Counter()
+    reasons, conditions, statuses = Counter(), Counter(), Counter()
     for item in items:
         if not isinstance(item, dict):
             reasons["not_an_object"] += 1
             continue
-        condition = clean(item.get("condition")).lower() or "(missing)"
-        conditions[condition] += 1
-        km = item.get("mileageKm")
-        try:
-            mileage["zero_km" if float(km or 0) == 0 else "positive_km"] += 1
-        except (ValueError, TypeError):
-            mileage["missing_or_invalid"] += 1
-        if clean(item.get("country")).upper() not in ("EG", "EGYPT", ""):
+        conditions[clean(item.get("condition")).lower() or "(missing)"] += 1
+        statuses[clean(item.get("status")).lower() or "(missing)"] += 1
+        if clean(item.get("result_type")).lower() != "hatla2ee_search":
+            reasons["wrong_result_type"] += 1
+        elif clean(item.get("status")).lower() != "success":
+            reasons["source_row_not_success"] += 1
+        elif clean(item.get("country")).upper() not in ("EG", "EGYPT"):
             reasons["country_not_egypt"] += 1
         elif clean(item.get("currency")).upper() not in ("EGP", "LE", "EGP."):
             reasons["currency_not_egp"] += 1
-        elif not clean(item.get("make")):
-            reasons["missing_make"] += 1
-        elif not clean(item.get("model")):
-            reasons["missing_model"] += 1
+        elif clean(item.get("condition")).lower() not in ("used", "used car", "pre-owned", "preowned"):
+            reasons["not_confirmed_used"] += 1
+        elif not clean(item.get("make")) or not clean(item.get("model")):
+            reasons["missing_make_or_model"] += 1
         else:
-            try:
-                year = int(str(item.get("year")).strip())
-            except (ValueError, TypeError):
-                reasons["invalid_year"] += 1
-            else:
-                if not 1980 <= year <= datetime.now(timezone.utc).year + 1:
-                    reasons["year_out_of_range"] += 1
-                else:
-                    try:
-                        price = int(float(item.get("price") or 0))
-                    except (ValueError, TypeError):
-                        reasons["invalid_price"] += 1
-                    else:
-                        if not MIN_PRICE < price < MAX_PRICE:
-                            reasons["price_out_of_range"] += 1
-                        elif condition in ("new", "brand new", "new car"):
-                            reasons["new_vehicle"] += 1
-                        else:
-                            reasons["other_normalization_rejection"] += 1
+            reasons["other_normalization_rejection"] += 1
     print("APIFY_REJECTION_COUNTS: " + json.dumps(dict(reasons), ensure_ascii=False, sort_keys=True), flush=True)
     print("APIFY_CONDITION_COUNTS: " + json.dumps(dict(conditions), ensure_ascii=False, sort_keys=True), flush=True)
-    print("APIFY_MILEAGE_COUNTS: " + json.dumps(dict(mileage), ensure_ascii=False, sort_keys=True), flush=True)
+    print("APIFY_ROW_STATUS_COUNTS: " + json.dumps(dict(statuses), ensure_ascii=False, sort_keys=True), flush=True)
 
 def main():
     token = os.getenv("APIFY_TOKEN", "").strip()
@@ -277,7 +253,7 @@ def main():
         print("APIFY_SCHEMA_KEYS: " + json.dumps(sorted(set().union(*(x.keys() for x in fresh_raw if isinstance(x, dict)))), ensure_ascii=False), flush=True)
         rejection_diagnostics(fresh_raw, today)
         for index, item in enumerate([x for x in fresh_raw if isinstance(x, dict)][:5], 1):
-            preview = {k: item.get(k) for k in ("country", "currency", "make", "model", "year", "price", "condition", "mileageKm", "platform", "title", "url")}
+            preview = {k: item.get(k) for k in ("result_type", "status", "country", "currency", "make", "model", "year", "price", "condition", "mileage", "mileage_unit", "location")}
             print(f"APIFY_SCHEMA_SAMPLE_{index}: " + json.dumps(preview, ensure_ascii=False, default=str)[:1200], flush=True)
     combined = dedupe_and_filter(old + fresh, today)
     if len(fresh) == 0:
