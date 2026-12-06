@@ -216,6 +216,12 @@ def main():
     old = load_old()
     fresh_raw = fetch_items(token)
     fresh = [x for x in (normalize(item, today.isoformat()) for item in fresh_raw) if x]
+    if fresh_raw and not fresh:
+        # Safe schema diagnostics: never print full descriptions, URLs, IDs or personal data.
+        print("APIFY_SCHEMA_KEYS: " + json.dumps(sorted(set().union(*(x.keys() for x in fresh_raw if isinstance(x, dict)))), ensure_ascii=False), flush=True)
+        for index, item in enumerate([x for x in fresh_raw if isinstance(x, dict)][:3], 1):
+            preview = {k: item.get(k) for k in ("country", "currency", "make", "model", "year", "price", "condition")}
+            print(f"APIFY_SCHEMA_SAMPLE_{index}: " + json.dumps(preview, ensure_ascii=False, default=str)[:1200], flush=True)
     combined = dedupe_and_filter(old + fresh, today)
     if len(fresh) == 0:
         raise RuntimeError("Apify returned no valid Egyptian used-car listings; refusing to overwrite the database.")
