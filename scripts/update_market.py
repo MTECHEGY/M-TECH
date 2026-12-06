@@ -163,10 +163,12 @@ def normalize(item, today):
     except (ValueError, TypeError): km = None
     if km is not None and clean(item.get("mileage_unit")).lower() not in ("km", "kms", "kilometer", "kilometers"):
         km = None
-    observed = parse_date(item.get("published_at") or item.get("updated_at"), today)
+    listing_date = parse_date(item.get("published_at") or item.get("updated_at"), today)
+    # observed_at is the date this updater actually re-observed the live listing.
+    # Keep the seller publication date separately; it must not age a live listing out of the rolling window.
     return {
         "carModel": model, "year": year, "price": price, "source": "Hatla2ee",
-        "observed_at": observed, "listing_id": clean(item.get("id") or item.get("url"), 240),
+        "observed_at": today, "listing_date": listing_date, "listing_id": clean(item.get("id") or item.get("url"), 240),
         "city": clean(item.get("location"), 100), "km": km, "brand": make,
         "url": clean(item.get("url"), 500),
     }
@@ -178,31 +180,41 @@ def month_floor(today):
     return f"{y:04d}-{m:02d}"
 
 def dedupe_and_filter(rows, today):
+    """Keep a rolling three-month observation window and let fresh rows replace stale copies.
+
+    Listing IDs/URLs are stable identities: when a live listing changes price, the newest
+    observation replaces the previous copy instead of leaving the old price in the sample.
+    """
     cutoff = month_floor(today)
-    seen, result = set(), []
+    by_identity = {}
+    anonymous = {}
     for r in rows:
         if not isinstance(r, dict): continue
         model = clean(r.get("carModel"))
+        brand = clean(r.get("brand"), 80)
         try: year, price = int(r.get("year")), int(float(r.get("price")))
         except (ValueError, TypeError): continue
         date = clean(r.get("observed_at") or r.get("added_at"))[:10]
-        if not model or not 1980 <= year <= today.year + 1 or not MIN_PRICE < price < MAX_PRICE: continue
-        if not re.match(r"^\d{4}-\d{2}-\d{2}$", date): continue
-        if date[:7] < cutoff: continue
+        if not model or not brand or not 1980 <= year <= today.year + 1 or not MIN_PRICE < price < MAX_PRICE: continue
+        if not re.match(r"^\\d{4}-\\d{2}-\\d{2}$", date) or date[:7] < cutoff: continue
         listing = clean(r.get("listing_id"))
-        key = ("id:" + listing) if listing else f"{model.casefold()}|{year}|{price}|{clean(r.get('source')).casefold()}|{date}|{clean(r.get('city')).casefold()}"
-        if key in seen: continue
-        seen.add(key)
-        result.append({
+        url = clean(r.get("url"), 500)
+        identity = ("id:" + listing) if listing else (("url:" + url) if url else "")
+        normalized = {
             "carModel": model, "year": year, "price": price,
             "source": clean(r.get("source")) or "غير محدد",
-            "observed_at": date, "listing_id": listing,
-            "city": clean(r.get("city"), 100),
+            "observed_at": date, "listing_date": clean(r.get("listing_date"), 20),
+            "listing_id": listing, "city": clean(r.get("city"), 100),
             "km": r.get("km") if isinstance(r.get("km"), (int, float)) else None,
-            "brand": clean(r.get("brand"), 80),
-            "url": clean(r.get("url"), 500),
-        })
-    return result
+            "brand": brand, "url": url,
+        }
+        if identity:
+            # Iteration is old records followed by fresh records, so the latest wins.
+            by_identity[identity] = normalized
+        else:
+            key = f"{brand.casefold()}|{model.casefold()}|{year}|{price}|{normalized['source'].casefold()}|{date}|{normalized['city'].casefold()}"
+            anonymous[key] = normalized
+    return list(by_identity.values()) + list(anonymous.values())
 
 def build_benchmarks(records):
     groups = defaultdict(list)
