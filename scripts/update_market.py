@@ -56,8 +56,10 @@ def validate_token(token):
         raise RuntimeError(f"APIFY_AUTH_CHECK_FAILED: /v2/users/me returned HTTP {e.code}: {body}") from e
     except (URLError, TimeoutError) as e:
         raise RuntimeError(f"APIFY_AUTH_CHECK_CONNECTION_FAILED: {e}") from e
-    if not isinstance(data, dict) or not data.get("id"):
-        raise RuntimeError("APIFY_AUTH_CHECK_FAILED: Apify did not return an authenticated account profile.")
+    profile = data.get("data", data) if isinstance(data, dict) else None
+    if not isinstance(profile, dict) or not profile.get("id"):
+        keys = sorted(profile.keys()) if isinstance(profile, dict) else []
+        raise RuntimeError(f"APIFY_AUTH_CHECK_FAILED: Apify response did not contain a user id; response keys={keys}")
     print("APIFY_AUTH_CHECK_OK: GitHub secret is accepted by Apify account API.")
 
 def fetch_items(token):
