@@ -199,3 +199,5 @@ if __name__ == "__main__":
         raise
 
 # Trigger a fresh monthly-market ingestion run after APIFY_TOKEN rotation.
+
+# Diagnostic rerun after fixing GitHub Actions secret interpolation.
