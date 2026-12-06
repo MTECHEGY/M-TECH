@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/update_market.py'
+      - '.github/workflows/update-market.yml'
   schedule:
     - cron: "17 3 1 * *"
   workflow_dispatch:
@@ -29,7 +30,7 @@ jobs:
           python-version: "3.12"
       - name: Collect, validate and roll market prices
         env:
-          APIFY_TOKEN: \${{ secrets.APIFY_TOKEN }}
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
           APIFY_MAX_CARS: "100"
         run: python scripts/update_market.py
       - name: Commit updated central database
