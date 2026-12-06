@@ -26,7 +26,7 @@ MIN_PRICE, MAX_PRICE = 10000, 30_000_000
 
 def clean(v, limit=180):
     if v is None: return ""
-    return re.sub(r"[\\x00-\\x1f\\x7f]", "", str(v)).strip()[:limit]
+    return re.sub(r"[\x00-\x1f\x7f]", "", str(v)).strip()[:limit]
 
 def parse_date(v, fallback):
     s = clean(v, 40)
@@ -140,7 +140,7 @@ def fetch_items(token):
                 raise RuntimeError("Apify dataset response was not a list")
             print(f"APIFY_DATASET_ITEMS: {len(items)}", flush=True)
             return items
-    raise RuntimeError(f"APIFY_RUN_POLL_TIMEOUT: actor run {run_id} did not finish within 32 minutes")
+    raise RuntimeError(f"APIFY_RUN_POLL_TIMEOUT: actor run {run_id} did not finish within 24 minutes")
 
 def normalize(item, today):
     """Normalize dedicated Hatla2ee search rows; accept only verified used Egyptian listings."""
@@ -196,7 +196,7 @@ def dedupe_and_filter(rows, today):
         except (ValueError, TypeError): continue
         date = clean(r.get("observed_at") or r.get("added_at"))[:10]
         if not model or not brand or not 1980 <= year <= today.year + 1 or not MIN_PRICE < price < MAX_PRICE: continue
-        if not re.match(r"^\\d{4}-\\d{2}-\\d{2}$", date) or date[:7] < cutoff: continue
+        if not re.match(r"^\d{4}-\d{2}-\d{2}$", date) or date[:7] < cutoff: continue
         listing = clean(r.get("listing_id"))
         url = clean(r.get("url"), 500)
         identity = ("id:" + listing) if listing else (("url:" + url) if url else "")
@@ -271,9 +271,6 @@ def rejection_diagnostics(items, today):
     print("APIFY_REJECTION_COUNTS: " + json.dumps(dict(reasons), ensure_ascii=False, sort_keys=True), flush=True)
     print("APIFY_CONDITION_COUNTS: " + json.dumps(dict(conditions), ensure_ascii=False, sort_keys=True), flush=True)
     print("APIFY_ROW_STATUS_COUNTS: " + json.dumps(dict(statuses), ensure_ascii=False, sort_keys=True), flush=True)
-    for index, item in enumerate([x for x in items if isinstance(x, dict)][:5], 1):
-        preview = {k: item.get(k) for k in ("result_type", "status", "error_code", "error_message", "input", "country", "currency", "make", "model", "year", "price", "condition", "mileage", "mileage_unit", "location")}
-        print(f"APIFY_SCHEMA_SAMPLE_{index}: " + json.dumps(preview, ensure_ascii=False, default=str)[:1200], flush=True)
 
 def main():
     token = os.getenv("APIFY_TOKEN", "").strip()
@@ -287,8 +284,11 @@ def main():
     fresh = [x for x in (normalize(item, today.isoformat()) for item in fresh_raw) if x]
     if fresh_raw and not fresh:
         # Safe schema diagnostics: no URLs, IDs, seller names, or personal data.
-        print("APIFY_SCHEMA_KEYS: " + json.dumps(sorted(set().union(*(x.keys() for x in fresh_raw if isinstance(x, dict))), ensure_ascii=False), flush=True)
+        print("APIFY_SCHEMA_KEYS: " + json.dumps(sorted(set().union(*(x.keys() for x in fresh_raw if isinstance(x, dict)))), ensure_ascii=False), flush=True)
         rejection_diagnostics(fresh_raw, today)
+        for index, item in enumerate([x for x in fresh_raw if isinstance(x, dict)][:5], 1):
+            preview = {k: item.get(k) for k in ("result_type", "status", "error_code", "error_message", "input", "country", "currency", "make", "model", "year", "price", "condition", "mileage", "mileage_unit", "location")}
+            print(f"APIFY_SCHEMA_SAMPLE_{index}: " + json.dumps(preview, ensure_ascii=False, default=str)[:1200], flush=True)
     combined = dedupe_and_filter(old + fresh, today)
     if len(fresh) == 0:
         raise RuntimeError("Apify returned no valid Egyptian used-car listings; refusing to overwrite the database.")
@@ -304,7 +304,7 @@ def main():
         "records": combined,
         "benchmarks": build_benchmarks(combined),
     }
-    OUT.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\\n", encoding="utf-8")
+    OUT.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"Saved {len(combined)} records ({len(fresh)} fresh); {len(result['benchmarks'])} model/year benchmarks.")
     return 0
 
@@ -317,4 +317,5 @@ if __name__ == "__main__":
 # Trigger a fresh monthly-market ingestion run after APIFY_TOKEN rotation.
 
 # Diagnostic rerun after fixing GitHub Actions secret interpolation.
-# Triggered by the newly rotated APIFY_TOKEN secret on 2026-12-06.
+
+# Retry market refresh after Apify API token rotation.
