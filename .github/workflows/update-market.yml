@@ -15,7 +15,7 @@ permissions:
 
 concurrency:
   group: mtech-market-database
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   update-market:
