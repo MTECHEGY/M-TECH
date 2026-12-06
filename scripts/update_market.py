@@ -67,7 +67,7 @@ def normalize(item, today):
     currency = clean(item.get("currency")).upper()
     if currency not in ("EGP", "LE", "EGP."): return None
     make, model = clean(item.get("make")), clean(item.get("model"))
-    car_model = clean((make + " " + model).strip())
+    car_model = model
     year_raw = item.get("year")
     try: year = int(str(year_raw).strip())
     except (ValueError, TypeError): return None
