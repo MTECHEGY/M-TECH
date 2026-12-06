@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
+from urllib.parse import quote
 
 OUT = Path("market-database.json")
 API = "https://api.apify.com/v2/acts/jimmy-o~used-car-listings-scraper/run-sync-get-dataset-items"
@@ -45,8 +46,7 @@ def load_old():
 
 def fetch_items(token):
     payload = json.dumps({"searchUrls": SEARCH_URLS, "maxCars": MAX_CARS, "proxy": "auto"}).encode()
-    req = Request(API, data=payload, headers={
-        "Authorization": f"Bearer {token}",
+    req = Request(API + "?token=" + quote(token, safe=""), data=payload, headers={
         "Content-Type": "application/json",
         "Accept": "application/json",
         "User-Agent": "MTech-Market-Updater/1.0",
