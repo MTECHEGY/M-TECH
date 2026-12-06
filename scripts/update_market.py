@@ -17,7 +17,16 @@ from urllib.parse import quote
 
 OUT = Path("market-database.json")
 API = "https://api.apify.com/v2/acts/jimmy-o~used-car-listings-scraper"
-SEARCH_URLS = ["https://eg.hatla2ee.com/en/car/search?condition=used"]
+SEARCH_URLS = [
+    "https://eg.hatla2ee.com/en/car/nissan",
+    "https://eg.hatla2ee.com/en/car/hyundai",
+    "https://eg.hatla2ee.com/en/car/kia",
+    "https://eg.hatla2ee.com/en/car/toyota",
+    "https://eg.hatla2ee.com/en/car/chevrolet",
+    "https://eg.hatla2ee.com/en/car/mercedes",
+    "https://eg.hatla2ee.com/en/car/mg",
+    "https://eg.hatla2ee.com/en/car/bmw",
+]
 MAX_CARS = int(os.getenv("APIFY_MAX_CARS", "100"))
 MIN_PRICE, MAX_PRICE = 10000, 100_000_000
 
