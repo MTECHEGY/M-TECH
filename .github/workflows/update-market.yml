@@ -31,7 +31,7 @@ jobs:
       - name: Collect, validate and roll market prices
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
-          APIFY_MAX_CARS: "50"
+          APIFY_MAX_CARS: "500"
           APIFY_MAKE: ""
         run: python scripts/update_market.py
       - name: Commit updated central database
