@@ -17,7 +17,7 @@ from urllib.parse import quote
 
 OUT = Path("market-database.json")
 API = "https://api.apify.com/v2/acts/jimmy-o~used-car-listings-scraper"
-SEARCH_URLS = ["https://eg.hatla2ee.com/en/car/search"]
+SEARCH_URLS = ["https://eg.hatla2ee.com/en/car/search?condition=used"]
 MAX_CARS = int(os.getenv("APIFY_MAX_CARS", "100"))
 MIN_PRICE, MAX_PRICE = 10000, 100_000_000
 
@@ -136,7 +136,8 @@ def normalize(item, today):
     except (ValueError, TypeError): return None
     if not car_model or not 1980 <= year <= datetime.now(timezone.utc).year + 1: return None
     if not MIN_PRICE < price < MAX_PRICE: return None
-    if clean(item.get("condition")).lower() == "new": return None
+    condition = clean(item.get("condition")).lower()
+    if condition not in ("used", "used car", "pre-owned", "preowned"): return None
     observed = parse_date(item.get("postedDate") or item.get("scrapedAt"), today)
     return {
         "carModel": car_model,
