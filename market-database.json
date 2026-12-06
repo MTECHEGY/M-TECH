@@ -1,10 +1,1 @@
-{
-  "schema": "mtech-market-v1",
-  "updatedAt": "",
-  "windowMonths": 3,
-  "recordsCount": 0,
-  "freshRecordsCount": 0,
-  "source": "Hatla2ee via Apify; advertised asking prices, not completed-sale prices",
-  "records": [],
-  "benchmarks": []
-}
+{"schema":"mtech-market-v1","updatedAt":"2026-12-06T10:37:58Z","windowMonths":3,"recordsCount":1,"freshRecordsCount":1,"source":"Hatla2ee via Apify; advertised asking prices, not completed-sale prices","records":[{"carModel":"Yaris","year":2008,"price":43000010,"source":"Hatla2ee","observed_at":"2026-12-05","listing_id":"7335466","city":"6 October","km":203000,"brand":"Toyota","url":"https://eg.hatla2ee.com/en/car/toyota/yaris/7335466"}],"benchmarks":[{"carModel":"Yaris","year":2008,"count":1,"median":43000010,"min":43000010,"max":43000010,"q1":43000010,"q3":43000010,"month":"2026-12"}]}
