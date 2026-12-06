@@ -17,15 +17,11 @@ from urllib.parse import quote
 
 OUT = Path("market-database.json")
 API = "https://api.apify.com/v2/acts/jimmy-o~used-car-listings-scraper"
+# Hatla2ee's canonical used-listings search page. Brand catalog URLs were
+# returning new-car catalogue entries through the previous actor configuration.
+# Keep collection on the used-search endpoint and validate each returned row below.
 SEARCH_URLS = [
-    "https://eg.hatla2ee.com/en/car/nissan",
-    "https://eg.hatla2ee.com/en/car/hyundai",
-    "https://eg.hatla2ee.com/en/car/kia",
-    "https://eg.hatla2ee.com/en/car/toyota",
-    "https://eg.hatla2ee.com/en/car/chevrolet",
-    "https://eg.hatla2ee.com/en/car/mercedes",
-    "https://eg.hatla2ee.com/en/car/mg",
-    "https://eg.hatla2ee.com/en/car/bmw",
+    "https://eg.hatla2ee.com/en/car/search",
 ]
 MAX_CARS = int(os.getenv("APIFY_MAX_CARS", "100"))
 MIN_PRICE, MAX_PRICE = 10000, 100_000_000
@@ -134,7 +130,7 @@ def fetch_items(token):
 
 def normalize(item, today):
     if not isinstance(item, dict): return None
-    if clean(item.get("country")).upper() not in ("EG", "EGYPT", ""): return None
+    if clean(item.get("country")).upper() not in ("EG", "EGYPT"): return None
     currency = clean(item.get("currency")).upper()
     if currency not in ("EGP", "LE", "EGP."): return None
     make, model = clean(item.get("make")), clean(item.get("model"))
@@ -281,7 +277,7 @@ def main():
         print("APIFY_SCHEMA_KEYS: " + json.dumps(sorted(set().union(*(x.keys() for x in fresh_raw if isinstance(x, dict)))), ensure_ascii=False), flush=True)
         rejection_diagnostics(fresh_raw, today)
         for index, item in enumerate([x for x in fresh_raw if isinstance(x, dict)][:5], 1):
-            preview = {k: item.get(k) for k in ("country", "currency", "make", "model", "year", "price", "condition", "mileageKm", "platform")}
+            preview = {k: item.get(k) for k in ("country", "currency", "make", "model", "year", "price", "condition", "mileageKm", "platform", "title", "url")}
             print(f"APIFY_SCHEMA_SAMPLE_{index}: " + json.dumps(preview, ensure_ascii=False, default=str)[:1200], flush=True)
     combined = dedupe_and_filter(old + fresh, today)
     if len(fresh) == 0:
