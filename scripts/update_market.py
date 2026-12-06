@@ -3,11 +3,11 @@
 
 Triggered now to perform the first real central market refresh.
 
-Uses public Hatla2ee listings through the Apify actor. Asking prices are not
+Uses public Hatla2ee listings through the Apify actor with asynchronous polling. Asking prices are not
 confirmed transaction prices. Keeps a rolling three-month window.
 """
 from __future__ import annotations
-import json, os, re, statistics, sys
+import json, os, re, statistics, sys, time
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -16,7 +16,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 
 OUT = Path("market-database.json")
-API = "https://api.apify.com/v2/acts/jimmy-o~used-car-listings-scraper/run-sync-get-dataset-items"
+API = "https://api.apify.com/v2/acts/jimmy-o~used-car-listings-scraper"
 SEARCH_URLS = ["https://eg.hatla2ee.com/en/car/search"]
 MAX_CARS = int(os.getenv("APIFY_MAX_CARS", "100"))
 MIN_PRICE, MAX_PRICE = 10000, 100_000_000
@@ -62,24 +62,65 @@ def validate_token(token):
         raise RuntimeError(f"APIFY_AUTH_CHECK_FAILED: Apify response did not contain a user id; response keys={keys}")
     print("APIFY_AUTH_CHECK_OK: GitHub secret is accepted by Apify account API.")
 
-def fetch_items(token):
-    payload = json.dumps({"searchUrls": SEARCH_URLS, "maxCars": MAX_CARS, "proxy": "auto"}).encode()
-    req = Request(API + "?token=" + quote(token, safe=""), data=payload, headers={
-        "Content-Type": "application/json",
+def apify_json(url, token, payload=None, timeout=60):
+    headers = {
         "Accept": "application/json",
         "User-Agent": "MTech-Market-Updater/1.0",
-    }, method="POST")
+    }
+    data = None
+    if payload is not None:
+        data = json.dumps(payload).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+    req = Request(url + ("&" if "?" in url else "?") + "token=" + quote(token, safe=""),
+                  data=data, headers=headers, method="POST" if data is not None else "GET")
     try:
-        with urlopen(req, timeout=900) as response:
-            data = json.loads(response.read().decode("utf-8"))
+        with urlopen(req, timeout=timeout) as response:
+            body = response.read().decode("utf-8")
+            return json.loads(body) if body else {}
     except HTTPError as e:
-        body = e.read().decode("utf-8", "replace")[:500]
+        body = e.read().decode("utf-8", "replace")[:700]
         raise RuntimeError(f"Apify API HTTP {e.code}: {body}") from e
     except (URLError, TimeoutError) as e:
         raise RuntimeError(f"Apify connection failed: {e}") from e
-    if not isinstance(data, list):
-        raise RuntimeError("Apify response was not a dataset item list")
-    return data
+
+def fetch_items(token):
+    # Start asynchronously: run-sync-get-dataset-items has a hard 300-second
+    # HTTP response ceiling, even when the client timeout is set higher.
+    payload = {"searchUrls": SEARCH_URLS, "maxCars": MAX_CARS, "proxy": "auto"}
+    started = apify_json(API + "/runs", token, payload=payload, timeout=60)
+    run = started.get("data", started) if isinstance(started, dict) else {}
+    run_id = run.get("id")
+    if not run_id:
+        raise RuntimeError("APIFY_RUN_START_FAILED: response did not contain a run id")
+    print(f"APIFY_RUN_STARTED: run_id={run_id}", flush=True)
+
+    deadline = time.monotonic() + 24 * 60
+    terminal = {"SUCCEEDED", "FAILED", "TIMED-OUT", "ABORTED"}
+    while time.monotonic() < deadline:
+        time.sleep(15)
+        status_data = apify_json(
+            f"https://api.apify.com/v2/actor-runs/{quote(str(run_id), safe='')}",
+            token, timeout=45
+        )
+        current = status_data.get("data", status_data) if isinstance(status_data, dict) else {}
+        status = str(current.get("status") or "").upper()
+        print(f"APIFY_RUN_STATUS: {status or 'UNKNOWN'}", flush=True)
+        if status in terminal:
+            if status != "SUCCEEDED":
+                message = current.get("statusMessage") or current.get("status_message") or "no status message"
+                raise RuntimeError(f"APIFY_ACTOR_{status}: {clean(message, 400)}")
+            dataset_id = current.get("defaultDatasetId")
+            if not dataset_id:
+                raise RuntimeError("APIFY_RUN_SUCCEEDED_WITHOUT_DATASET")
+            items = apify_json(
+                f"https://api.apify.com/v2/datasets/{quote(str(dataset_id), safe='')}/items?clean=true&format=json",
+                token, timeout=90
+            )
+            if not isinstance(items, list):
+                raise RuntimeError("Apify dataset response was not a list")
+            print(f"APIFY_DATASET_ITEMS: {len(items)}", flush=True)
+            return items
+    raise RuntimeError(f"APIFY_RUN_POLL_TIMEOUT: actor run {run_id} did not finish within 24 minutes")
 
 def normalize(item, today):
     if not isinstance(item, dict): return None
