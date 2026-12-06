@@ -96,14 +96,15 @@ def fetch_items(token):
     # Start asynchronously: run-sync-get-dataset-items has a hard 300-second
     # HTTP response ceiling, even when the client timeout is set higher.
     payload = {"searchUrls": SEARCH_URLS, "maxCars": MAX_CARS, "proxy": "auto"}
-    started = apify_json(API + "/runs", token, payload=payload, timeout=60)
+    started = apify_json(API + "/runs?timeout=1800", token, payload=payload, timeout=60)
+    print("APIFY_CONFIGURED_RUN_TIMEOUT_SECS: 1800", flush=True)
     run = started.get("data", started) if isinstance(started, dict) else {}
     run_id = run.get("id")
     if not run_id:
         raise RuntimeError("APIFY_RUN_START_FAILED: response did not contain a run id")
     print(f"APIFY_RUN_STARTED: run_id={run_id}", flush=True)
 
-    deadline = time.monotonic() + 24 * 60
+    deadline = time.monotonic() + 32 * 60
     terminal = {"SUCCEEDED", "FAILED", "TIMED-OUT", "ABORTED"}
     while time.monotonic() < deadline:
         time.sleep(15)
