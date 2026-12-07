@@ -2,6 +2,13 @@ name: Audit M-Tech market database (offline)
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - market-database-audit
+    paths:
+      - "scripts/audit_market_database.py"
+      - ".github/workflows/audit-market.yml"
+      - "market-database.json"
 
 permissions:
   contents: read
