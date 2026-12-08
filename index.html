@@ -647,7 +647,6 @@ async function openMarketMappingManager(){
           try{localStorage.setItem(MARKET_MANUAL_MAP_KEY,JSON.stringify(all));S.marketLookup=null;wrap.remove();toast("تم حذف المطابقة اليدوية والعودة للمطابقة التلقائية.");refreshMarketPriceLookup()}
           catch(e){toast("تعذر تحديث قائمة المطابقة.")}
         }},"↩ إلغاء ربط الموديل"))
-      )
     )
   );
   document.body.appendChild(wrap);
