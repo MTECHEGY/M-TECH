@@ -1,8 +1,7 @@
-name: Update M-Tech used-car market database
+name: Free monthly M-Tech market database audit
 
 on:
-  # Paid Apify collection is intentionally NOT triggered by code pushes.
-  # Offline code changes and tests must never start an actor run.
+  # First day of every month at 03:17 UTC (05:17 Cairo time).
   schedule:
     - cron: "17 3 1 * *"
   workflow_dispatch:
@@ -11,13 +10,13 @@ permissions:
   contents: write
 
 concurrency:
-  group: mtech-market-database
+  group: mtech-market-database-audit
   cancel-in-progress: true
 
 jobs:
-  update-market:
+  audit-market:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 5
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -25,21 +24,17 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Collect, validate and roll market prices
-        env:
-          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
-          APIFY_MAX_CARS: "1000"
-          APIFY_MAKE: ""
-        run: python scripts/update_market.py
-      - name: Commit updated central database
+      - name: Validate market data without changing prices
+        run: python scripts/audit_market.py
+      - name: Commit audit report only
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add market-database.json
+          git add market-audit.json
           if git diff --cached --quiet; then
-            echo "No market database changes."
+            echo "No audit report changes."
           else
-            git commit -m "chore: monthly used-car market database update"
+            git commit -m "chore: monthly free market data quality audit"
             git pull --rebase origin main
             git push
           fi
