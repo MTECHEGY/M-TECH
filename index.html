@@ -408,7 +408,29 @@ function marketCatalogYearRange(entry){
   const years=[...String(entry?.years||"").matchAll(/(?:19|20)\d{2}/g)].map(x=>Number(x[0])).filter(Number.isFinite);
   return years.length?{min:Math.min(...years),max:Math.max(...years)}:null;
 }
+
+const MARKET_MANUAL_MAP_KEY="mtech_market_model_map_v1";
+function marketManualMappings(){
+  try{const v=JSON.parse(localStorage.getItem(MARKET_MANUAL_MAP_KEY)||"{}");return v&&typeof v==="object"&&!Array.isArray(v)?v:{}}catch{return{}}
+}
+function marketManualMapping(info){
+  const key=String(info?.catalogModel||info?.model||"").trim();
+  if(!key)return null;
+  const v=marketManualMappings()[key];
+  return v&&v.brand&&v.model?{brand:String(v.brand),model:String(v.model)}:null;
+}
+function marketMappedRecordMatches(row,mapping,info){
+  if(marketBrandKey(row.brand)!==marketBrandKey(mapping.brand))return false;
+  if(marketModelKey(row.carModel,row.brand)!==marketModelKey(mapping.model,mapping.brand))return false;
+  const range=marketCatalogYearRange(MODELS.find(m=>m.label===(info.catalogModel||info.model)));
+  const rowYear=Number(row.year);
+  if(range&&info.year!==null&&(info.year<range.min||info.year>range.max))return false;
+  if(range&&Number.isFinite(rowYear)&&(rowYear<range.min||rowYear>range.max))return false;
+  return true;
+}
 function marketRecordMatchesCatalog(row,info){
+  const manual=marketManualMapping(info);
+  if(manual)return marketMappedRecordMatches(row,manual,info);
   const entry=MODELS.find(m=>m.label===info.catalogModel||m.label===info.model);
   if(!entry)return marketBrandKey(row.brand)===marketBrandKey(info.brand)&&marketModelNameMatches(row.carModel,info.model,info.brand);
   const rowKey=marketCompactAsciiKey(marketModelKey(row.carModel,row.brand));
@@ -556,6 +578,8 @@ function renderMarketPricingPanel(){
     h("div",{class:"between"},h("h2",{class:"sec"},"💰 تسعير السيارة — مكتبة M-Tech والسعر اليدوي"),h("span",{class:"badge blue"},"مرتبط برقم التقرير")),
     h("p",{class:"xs mut b",style:"margin:5px 0 9px;line-height:1.6"},"المقارنات من ملف مكتبة الأسعار المحلي. عند غياب سعر مطابق يُسجّل الموديل تلقائياً لقائمة التحديث، ولا يخترع البرنامج سعراً أو يثبّت تقديراً غير موثق. يمكنك إدخال سعر تحققت منه بنفسك."),
     h("div",{class:"alert amb",style:"margin-bottom:8px"},"📚 موديلات مسجلة لتحديث المكتبة على هذا الجهاز: "+missingMarketModelCount()),
+    h("button",{type:"button",class:"btn sm skyo",style:"width:100%;margin:0 0 8px;min-height:42px",onclick:openMarketMappingManager},"🔗 مطابقة أسماء قاعدة الميكرون بمكتبة الأسعار"),
+    h("div",{class:"xs mut b",style:"margin:-2px 0 8px"},"الربط اليدوي المحفوظ على هذا الجهاز: "+Object.keys(marketManualMappings()).length+" موديل"),
     h("div",{id:"marketPriceLookupStatus",class:"alert sky"},"جارٍ تجهيز مكتبة الأسعار..."),
     h("div",{id:"marketPriceBands",style:"margin-top:6px"}),
     h("button",{type:"button",class:"btn sm skyo",style:"margin-top:8px",onclick:refreshMarketPriceLookup},"🔄 تحديث المقارنات من المكتبة"),
@@ -570,6 +594,63 @@ function renderMarketPricingPanel(){
     )
   );
   return panel;
+}
+async function openMarketMappingManager(){
+  let db;
+  try{db=await getMarketDatabase()}catch(e){toast("تعذر تحميل مكتبة الأسعار لفتح المطابقة.");return}
+  const models=[...MODELS].sort((a,b)=>String(a.brand).localeCompare(String(b.brand),"ar")||String(a.label).localeCompare(String(b.label),"ar"));
+  const pairs=new Map();
+  (db.records||[]).forEach(r=>{
+    if(!r.brand||!r.carModel)return;
+    const key=marketBrandKey(r.brand)+"|"+marketModelKey(r.carModel,r.brand);
+    if(!pairs.has(key))pairs.set(key,{brand:r.brand,model:r.carModel,count:0,years:new Set()});
+    const p=pairs.get(key);p.count++;if(Number.isFinite(Number(r.year)))p.years.add(Number(r.year));
+  });
+  const candidates=[...pairs.values()].sort((a,b)=>String(a.brand).localeCompare(String(b.brand),"en")||String(a.model).localeCompare(String(b.model),"en"));
+  const currentLabel=String(S.fields.carModel||"").trim();
+  const current=marketManualMappings();
+  const existing=current[currentLabel]||null;
+  const modelList=h("datalist",{id:"marketMicronModelOptions"},...models.map(m=>h("option",{value:m.label})));
+  const candidateLabels=candidates.map(p=>({label:p.brand+" — "+p.model,p:p}));
+  const candidateList=h("datalist",{id:"marketLibraryModelOptions"},...candidateLabels.map(x=>h("option",{value:x.label})));
+  const wrap=h("div",{class:"modal-bg no-print",role:"dialog","aria-modal":"true"},
+    h("div",{class:"modal wide"},
+      h("div",{class:"between",style:"gap:8px"},
+        h("h2",{class:"sec"},"🔗 مطابقة أسماء الموديلات"),
+        h("button",{type:"button",class:"btn sm ghost",onclick:()=>wrap.remove()},"✕ إغلاق")),
+      h("p",{class:"xs mut b",style:"line-height:1.7;margin:5px 0 10px"},"اختر اسم السيارة كما هو محفوظ في قاعدة الميكرون، ثم اختر الاسم المقابل له من مكتبة الأسعار. الربط اليدوي له الأولوية على المطابقة التلقائية، ولا يغيّر اسم السيارة أو نطاق الميكرون."),
+      h("label",{class:"lb",htmlFor:"marketMapMicronModel"},"1) موديل قاعدة الميكرون ("+models.length+" موديل)"),
+      h("input",{id:"marketMapMicronModel",class:"tx",type:"text",list:"marketMicronModelOptions",placeholder:"ابحث واكتب اسم الموديل كما يظهر في الفحص",value:currentLabel}),
+      modelList,
+      h("label",{class:"lb",style:"display:block;margin-top:10px",htmlFor:"marketMapLibraryModel"},"2) الاسم المقابل في مكتبة الأسعار ("+candidates.length+" اسم)"),
+      h("input",{id:"marketMapLibraryModel",class:"tx",type:"text",list:"marketLibraryModelOptions",placeholder:"اختر الماركة والموديل من مكتبة الأسعار",value:existing?existing.brand+" — "+existing.model:""}),
+      candidateList,
+      h("div",{class:"xs mut b",style:"margin-top:7px;line-height:1.6"},"المكتبة الحالية: "+(db.records||[]).length+" إعلان · "+candidates.length+" اسم ماركة/موديل فريد. لن يُستخدم أي اختيار غير موجود فعلياً في القائمتين."),
+      h("div",{class:"grid2",style:"margin-top:12px"},
+        h("button",{type:"button",class:"btn grn bb",style:"min-height:44px",onclick:()=>{
+          const micron=String($("#marketMapMicronModel")?.value||"").trim();
+          const marketName=String($("#marketMapLibraryModel")?.value||"").trim();
+          const model=models.find(m=>m.label===micron);
+          const candidate=candidateLabels.find(x=>x.label===marketName)?.p;
+          if(!model){toast("اختر موديلًا صحيحًا من قاعدة الميكرون.");return}
+          if(!candidate){toast("اختر اسمًا صحيحًا من مكتبة الأسعار.");return}
+          const all=marketManualMappings();
+          all[model.label]={brand:candidate.brand,model:candidate.model,savedAt:new Date().toISOString()};
+          try{localStorage.setItem(MARKET_MANUAL_MAP_KEY,JSON.stringify(all));S.marketLookup=null;wrap.remove();toast("✓ تم حفظ المطابقة: "+model.label+" ← "+candidate.brand+" "+candidate.model);refreshMarketPriceLookup()}
+          catch(e){toast("تعذر حفظ المطابقة على هذا الجهاز.")}
+        }},"💾 حفظ المطابقة"),
+        h("button",{type:"button",class:"btn ghost",style:"min-height:44px",onclick:()=>{
+          const micron=String($("#marketMapMicronModel")?.value||"").trim();
+          if(!models.some(m=>m.label===micron)){toast("اختر موديلًا صحيحًا من قاعدة الميكرون أولاً.");return}
+          const all=marketManualMappings();if(!all[micron]){toast("لا توجد مطابقة يدوية محفوظة لهذا الموديل.");return}
+          delete all[micron];
+          try{localStorage.setItem(MARKET_MANUAL_MAP_KEY,JSON.stringify(all));S.marketLookup=null;wrap.remove();toast("تم حذف المطابقة اليدوية والعودة للمطابقة التلقائية.");refreshMarketPriceLookup()}
+          catch(e){toast("تعذر تحديث قائمة المطابقة.")}
+        }},"↩ إلغاء ربط الموديل"))
+      )
+    )
+  );
+  document.body.appendChild(wrap);
 }
 async function saveMarketPrice(){
   const input=$("#marketManualPrice"),sourceInput=$("#marketPriceSource"),noteInput=$("#marketPriceNote");
