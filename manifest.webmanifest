@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "M-Tech | فحص وتقييم السيارات",
+  "short_name": "M-Tech",
+  "description": "منظومة M-Tech لفحص وتقييم السيارات",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "icons": [
+    {
+      "src": "./icons/mtech-192.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
