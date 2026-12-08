@@ -114,7 +114,7 @@ def parse_csv(path, meta, today):
                 rejected.append({"file": path.name, "line": line, "reason": str(exc), "brand": pick(row, "brand"), "model": pick(row, "model")})
     return accepted, rejected
 def identity(r):
-    if clean(r.get("listing_id")): return "id:" + clean(r["listing_id"]).casefold()
+    if clean(r.get("listing_id")): return "src:" + clean(r.get("source")).casefold() + ":id:" + clean(r["listing_id"]).casefold()
     if clean(r.get("url")): return "url:" + clean(r["url"]).casefold()
     raw = "|".join(str(r.get(k) or "") for k in ("brand","carModel","year","price","observed_at","city"))
     return "hash:" + hashlib.sha256(raw.encode()).hexdigest()
