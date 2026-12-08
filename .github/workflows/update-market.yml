@@ -1,7 +1,7 @@
-name: Free monthly M-Tech market database audit
+name: Free monthly M-Tech market data pipeline
 
 on:
-  # First day of every month at 03:17 UTC (05:17 Cairo time).
+  # First day of each month at 03:17 UTC (05:17 Cairo time).
   schedule:
     - cron: "17 3 1 * *"
   workflow_dispatch:
@@ -10,13 +10,13 @@ permissions:
   contents: write
 
 concurrency:
-  group: mtech-market-database-audit
-  cancel-in-progress: true
+  group: mtech-market-data-pipeline
+  cancel-in-progress: false
 
 jobs:
-  audit-market:
+  import-and-audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -24,17 +24,19 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate market data without changing prices
+      - name: Import permission-verified CSV snapshots (no network access)
+        run: python scripts/import_market_csv.py
+      - name: Audit production market database
         run: python scripts/audit_market.py
-      - name: Commit audit report only
+      - name: Commit market database and reports
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add market-audit.json
+          git add market-database.json market-import-report.json market-import-rejected.csv market-audit.json
           if git diff --cached --quiet; then
-            echo "No audit report changes."
+            echo "No authorized market snapshots or audit changes."
           else
-            git commit -m "chore: monthly free market data quality audit"
+            git commit -m "chore: import authorized market snapshots and audit"
             git pull --rebase origin main
             git push
           fi
