@@ -392,38 +392,73 @@ function rememberMissingMarketModel(info){
 function missingMarketModelCount(){
   try{const rows=JSON.parse(localStorage.getItem(MARKET_MISSING_KEY)||"[]");return Array.isArray(rows)?rows.filter(r=>r&&r.status!=="added").length:0}catch{return 0}
 }
+function marketBrandKey(value){
+  let n=marketNorm(value);
+  try{n=n.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch{}
+  n=n.replace(/[._-]+/g," ").replace(/\s+/g," ").trim();
+  const aliases={"moris garage":"mg","ام جي":"mg","ام جى":"mg","ssangyong":"ssang yong","سانج يونج":"ssang yong","citroën":"citroen","citroen":"citroen","مرسيدس بنز":"mercedes"};
+  return aliases[n]||n;
+}
+function marketModelKey(value,brand){
+  let n=marketNorm(value);
+  const b=marketBrandKey(brand);
+  const prefixes=b==="mg"?["ام جي","ام جى","mg"]:b==="byd"?["byd","بي واي دي"]:b==="bmw"?["bmw","بي ام دبليو","بي ام"]:b==="mercedes"?["mercedes benz","mercedes","مرسيدس بنز","مرسيدس"]:b==="ssang yong"?["ssang yong","ssangyong","سانج يونج"]:[b];
+  for(const p of prefixes.sort((a,b)=>b.length-a.length)){
+    const pn=marketNorm(p);
+    if(pn&&n.startsWith(pn+" "))return n.slice(pn.length).trim();
+  }
+  return n;
+}
+function marketModelNameMatches(value,target,brand){
+  const a=marketModelKey(value,brand),b=marketModelKey(target,brand);
+  if(!a||!b)return false;
+  if(a===b)return true;
+  if(Math.min(a.length,b.length)>=4&&(a.includes(b)||b.includes(a)))return true;
+  const at=a.split(/\s+/).filter(Boolean),bt=b.split(/\s+/).filter(Boolean);
+  const overlap=at.filter(t=>bt.includes(t)).length;
+  if(overlap>=Math.min(2,at.length,bt.length))return true;
+  return (at.length===1&&bt.length>1&&at[0].length>=3&&bt[bt.length-1]===at[0])||
+         (bt.length===1&&at.length>1&&bt[0].length>=3&&at[at.length-1]===bt[0]);
+}
+function marketNearestYearRows(rows,year){
+  if(year===null||!rows.length)return{rows:rows,delta:null};
+  const eligible=rows.filter(r=>Number.isFinite(Number(r.year))&&Math.abs(Number(r.year)-year)<=5);
+  if(!eligible.length)return{rows:[],delta:null};
+  const delta=Math.min(...eligible.map(r=>Math.abs(Number(r.year)-year)));
+  return{rows:eligible.filter(r=>Math.abs(Number(r.year)-year)===delta),delta:delta};
+}
 function marketCompare(fields,db){
   const info=marketModelInfo(fields);
   if(!info.target||!info.brand)return{ok:false,message:"اختَر ماركة وموديل السيارة من بيانات الفحص أولاً."};
-  const brandKey=marketNorm(info.brand);
-  const tokens=info.target.split(" ").filter(t=>t.length>1);
-  const matchModelName=name=>{
-    const n=marketNorm(name);
-    if(!n)return false;
-    if(n===info.target||n.includes(info.target)||info.target.includes(n))return true;
-    const overlap=tokens.filter(t=>n.split(" ").includes(t)).length;
-    return overlap>=Math.min(2,tokens.length)&&tokens.length>0;
-  };
-  let rows=(db.records||[]).filter(r=>marketNorm(r.brand)===brandKey&&matchModelName(r.carModel)&&Number(r.price)>0);
-  if(info.year!==null)rows=rows.filter(r=>Number.isFinite(Number(r.year))&&Math.abs(Number(r.year)-info.year)<=5);
+  const brandKey=marketBrandKey(info.brand);
+  let rows=(db.records||[]).filter(r=>marketBrandKey(r.brand)===brandKey&&marketModelNameMatches(r.carModel,info.model,info.brand)&&Number(r.price)>0);
+  let yearSelection=marketNearestYearRows(rows,info.year);
+  rows=yearSelection.rows;
+  let yearDelta=yearSelection.delta;
+  let usedBenchmark=false;
   if(!rows.length){
-    let bench=(db.benchmarks||[]).filter(r=>marketNorm(r.brand)===brandKey&&matchModelName(r.carModel)&&Number(r.median)>0);
-    if(info.year!==null)bench=bench.filter(r=>Math.abs(Number(r.year)-info.year)<=5);
-    if(!bench.length){const missingCount=rememberMissingMarketModel(info);return{ok:true,found:false,info:info,missingRecorded:missingCount!==null,message:"لا توجد إعلانات مقارنة كافية لهذا الموديل والسنة. تم تسجيله تلقائياً ضمن قائمة تحديث مكتبة الأسعار ("+(missingCount===null?"تعذر حفظ القائمة":missingCount+" موديل") +"). لن يتم اختراع سعر أو تثبيت تقدير غير موثق؛ يمكنك إدخال سعر موثق يدوياً."}};
+    let bench=(db.benchmarks||[]).filter(r=>marketBrandKey(r.brand)===brandKey&&marketModelNameMatches(r.carModel,info.model,info.brand)&&Number(r.median)>0);
+    const selected=marketNearestYearRows(bench,info.year);
+    bench=selected.rows;
+    if(!bench.length){
+      const missingCount=rememberMissingMarketModel(info);
+      return{ok:true,found:false,info:info,missingRecorded:missingCount!==null,message:"لا توجد إعلانات مقارنة لهذا الموديل ضمن نطاق السنوات المتاح. تم تسجيله تلقائياً ضمن قائمة تحديث مكتبة الأسعار ("+(missingCount===null?"تعذر حفظ القائمة":missingCount+" موديل")+"). لن يتم اختراع سعر أو تثبيت تقدير غير موثق؛ يمكنك إدخال سعر موثق يدوياً."};
+    }
+    yearDelta=selected.delta;
+    usedBenchmark=true;
     rows=bench.map(r=>({carModel:r.carModel,year:r.year,price:r.median,source:"Benchmark M-Tech",observed_at:r.month||db.updatedAt,km:null,city:""}));
   }
-  if(info.year!==null){
-    const nearest=Math.min(...rows.map(r=>Math.abs(Number(r.year)-info.year)));
-    rows=rows.filter(r=>Math.abs(Number(r.year)-info.year)<=Math.min(2,nearest+1));
-  }
-  rows=rows.sort((a,b)=>Math.abs(Number(a.year||info.year)-info.year)-Math.abs(Number(b.year||info.year)-info.year)||String(b.observed_at||"").localeCompare(String(a.observed_at||"")));
+  rows=rows.sort((a,b)=>String(b.observed_at||"").localeCompare(String(a.observed_at||"")));
   const values=rows.map(r=>Number(r.price)).filter(n=>Number.isFinite(n)&&n>0).sort((a,b)=>a-b);
-  if(!values.length){const missingCount=rememberMissingMarketModel(info);return{ok:true,found:false,info:info,missingRecorded:missingCount!==null,message:"لم يتم العثور على أسعار رقمية صالحة. تم تسجيل الموديل ضمن قائمة تحديث المكتبة ("+(missingCount===null?"تعذر حفظ القائمة":missingCount+" موديل")+"). لن يتم اعتماد سعر تلقائي؛ الإدخال اليدوي الموثق متاح."}};
+  if(!values.length){
+    const missingCount=rememberMissingMarketModel(info);
+    return{ok:true,found:false,info:info,missingRecorded:missingCount!==null,message:"لم يتم العثور على أسعار رقمية صالحة. تم تسجيل الموديل ضمن قائمة تحديث المكتبة ("+(missingCount===null?"تعذر حفظ القائمة":missingCount+" موديل")+"). لن يتم اعتماد سعر تلقائي؛ الإدخال اليدوي الموثق متاح."};
+  }
   const median=values.length%2?values[(values.length-1)/2]:Math.round((values[values.length/2-1]+values[values.length/2])/2);
   const ev=evNow(),score=ev?Number(ev.score):null;
   const suggested=score===null?median:score>=90?values[values.length-1]:score>=78?median:values[0];
   const years=[...new Set(rows.map(r=>Number(r.year)).filter(Number.isFinite))].sort((a,b)=>a-b);
-  return{ok:true,found:true,info:info,count:values.length,low:values[0],median:median,high:values[values.length-1],suggested:suggested,score:score,years:years,source:"مكتبة أسعار M-Tech — "+String(db.updatedAt||"آخر تحديث غير محدد"),records:rows.slice(0,8)};
+  return{ok:true,found:true,info:info,count:values.length,low:values[0],median:median,high:values[values.length-1],suggested:suggested,score:score,years:years,yearDelta:yearDelta,usedBenchmark:usedBenchmark,source:"مكتبة أسعار M-Tech — "+String(db.updatedAt||"آخر تحديث غير محدد"),records:rows.slice(0,8)};
 }
 function renderMarketBands(result){
   const box=$("#marketPriceBands");if(!box)return;
@@ -436,6 +471,8 @@ function renderMarketBands(result){
   box.appendChild(grid);
   const meta=h("p",{class:"xs mut b",style:"margin:7px 0 0;line-height:1.6"},"عدد المقارنات: "+result.count+" · سنوات الإعلانات: "+(result.years.join("، ")||"غير محدد")+" · "+result.source);
   box.appendChild(meta);
+  if(result.yearDelta!==null&&result.yearDelta>0)box.appendChild(h("div",{class:"alert amb",style:"margin-top:7px"},"تنبيه: لا توجد عينة من سنة الصنع نفسها؛ عُرضت أقرب سنة متاحة بفارق "+result.yearDelta+" سنة. راجع المقارنات قبل اعتماد السعر."));
+  if(result.count<3)box.appendChild(h("div",{class:"alert amb",style:"margin-top:7px"},"عدد العينات أقل من 3؛ السعر استرشادي محدود الثقة وليس متوسطاً سوقياً مستقراً."));
   if(result.suggested){
     const reason=result.score===null?"الوسيط لعدم توفر نتيجة فحص":result.score>=90?"الحد الأعلى كمرجع تفاوضي لحالة فنية ممتازة":result.score>=78?"الوسيط كمرجع تفاوضي لحالة جيدة جداً":"الحد الأدنى كمرجع تحفظي للحالة المسجلة";
     box.appendChild(h("div",{class:"alert sky",style:"margin-top:8px"},"المرجع المقترح: "+marketEgp(result.suggested)+" — "+reason));
