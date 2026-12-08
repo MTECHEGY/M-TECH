@@ -376,35 +376,35 @@ function marketModelInfo(fields){
 }
 function marketAsciiKey(value){
   let n=marketNorm(value);
-  try{n=n.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"")}catch{}
-  return n.replace(/[^a-z0-9 ]/gi," ").replace(/\\s+/g," ").trim().toLowerCase();
+  try{n=n.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch{}
+  return n.replace(/[^a-z0-9 ]/gi," ").replace(/\s+/g," ").trim().toLowerCase();
 }
 function marketCompactAsciiKey(value){
   return marketAsciiKey(value)
-    .replace(/\\b([a-z]{1,5})\\s+(\\d{1,4}[a-z]?)\\b/gi,"$1$2")
-    .replace(/\\b(\\d{1,4})\\s+([a-z]{1,3})\\b/gi,"$1$2");
+    .replace(/\b([a-z]{1,5})\s+(\d{1,4}[a-z]?)\b/gi,"$1$2")
+    .replace(/\b(\d{1,4})\s+([a-z]{1,3})\b/gi,"$1$2");
 }
 const MARKET_REQUIRED_MODEL_SUFFIXES=new Set(["cross","pro","plus","koup","stepway","step","rover","sport","coupe","cabrio","cabriolet","convertible","roadster","touring","countryman","clubman","aircross","sportback","allroad","grand","cherokee","punto","dzire","class","trail","m","sealion","max","evoque","vogue","velar","tivoli","picasso","berlingo","montero","xdrive","gti","e","power","tech","4matic"]);
 function marketCatalogAliases(entry,marketBrand){
   if(!entry||!entry.keywords)return[];
   const keywords=marketAsciiKey(entry.keywords),brand=marketAsciiKey(marketBrand);
   if(!brand||!keywords.startsWith(brand+" "))return[];
-  const tokens=keywords.slice(brand.length).trim().split(/\\s+/).filter(Boolean);
+  const tokens=keywords.slice(brand.length).trim().split(/\s+/).filter(Boolean);
   if(!tokens.length)return[];
   let count=1;
   if(tokens[0]==="grand"&&tokens[1])count=2;
   else if(tokens[1]==="rover"&&tokens[2])count=3;
   else if(tokens[1]&&MARKET_REQUIRED_MODEL_SUFFIXES.has(tokens[1]))count=2;
-  else if(/^\\d+$/.test(tokens[1]||"")&&tokens[2]&&MARKET_REQUIRED_MODEL_SUFFIXES.has(tokens[2]))count=3;
+  else if(/^\d+$/.test(tokens[1]||"")&&tokens[2]&&MARKET_REQUIRED_MODEL_SUFFIXES.has(tokens[2]))count=3;
   else if(tokens[0].length===1&&tokens[1])count=2;
   const aliases=new Set([marketCompactAsciiKey(tokens.slice(0,count).join(" "))]);
   const next=tokens[1]||"";
-  if(count===1&&/^(?:[a-z]{1,3}\\d{1,4}|\\d{1,4}[a-z]{1,3}|[a-z]{2})$/i.test(next))aliases.add(marketCompactAsciiKey(tokens.slice(0,2).join(" ")));
-  if(count===1&&/^\\d+$/.test(next))aliases.add(marketCompactAsciiKey(tokens.slice(0,2).join(" ")));
+  if(count===1&&/^(?:[a-z]{1,3}\d{1,4}|\d{1,4}[a-z]{1,3}|[a-z]{2})$/i.test(next))aliases.add(marketCompactAsciiKey(tokens.slice(0,2).join(" ")));
+  if(count===1&&/^\d+$/.test(next))aliases.add(marketCompactAsciiKey(tokens.slice(0,2).join(" ")));
   return[...aliases].filter(Boolean);
 }
 function marketCatalogYearRange(entry){
-  const years=[...String(entry?.years||"").matchAll(/(?:19|20)\\d{2}/g)].map(x=>Number(x[0])).filter(Number.isFinite);
+  const years=[...String(entry?.years||"").matchAll(/(?:19|20)\d{2}/g)].map(x=>Number(x[0])).filter(Number.isFinite);
   return years.length?{min:Math.min(...years),max:Math.max(...years)}:null;
 }
 function marketRecordMatchesCatalog(row,info){
