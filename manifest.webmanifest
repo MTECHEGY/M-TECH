@@ -9,11 +9,11 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#020617",
-  "theme_color": "#020617",
+  "background_color": "#07120a",
+  "theme_color": "#7cff00",
   "icons": [
     {
-      "src": "./icons/mtech-neon.svg",
+      "src": "./icons/mtech-app-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
