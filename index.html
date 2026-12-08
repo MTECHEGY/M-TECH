@@ -405,9 +405,9 @@ function renderMarketBands(result){
   box.innerHTML="";
   if(!result||!result.ok||!result.found){box.textContent=result?.message||"اضغط بحث لقراءة مكتبة الأسعار.";return}
   const grid=h("div",{class:"grid3",style:"margin-top:8px"},
-    h("div",{class:"stat"},h("div",{class:"k"},"أقل سعر مقارن"),h("div",{class:"v num",style:"font-size:16px"},marketEgp(result.low))),
-    h("div",{class:"stat"},h("div",{class:"k"},"متوسط/وسيط السوق"),h("div",{class:"v num",style:"font-size:16px"},marketEgp(result.median))),
-    h("div",{class:"stat"},h("div",{class:"k"},"أعلى سعر مقارن"),h("div",{class:"v num",style:"font-size:16px"},marketEgp(result.high))));
+    h("div",{class:"stat",style:"border-color:#0f766e;background:#f0fdfa"},h("div",{class:"k",style:"color:#0f766e"},"أقل سعر مقارن"),h("div",{class:"v num",style:"font-size:16px;color:#0f766e"},marketEgp(result.low))),
+    h("div",{class:"stat",style:"border-color:#1d4ed8;background:#eff6ff"},h("div",{class:"k",style:"color:#1d4ed8"},"متوسط/وسيط السوق"),h("div",{class:"v num",style:"font-size:16px;color:#1d4ed8"},marketEgp(result.median))),
+    h("div",{class:"stat",style:"border-color:#7e22ce;background:#faf5ff"},h("div",{class:"k",style:"color:#7e22ce"},"أعلى سعر مقارن"),h("div",{class:"v num",style:"font-size:16px;color:#7e22ce"},marketEgp(result.high))));
   box.appendChild(grid);
   const meta=h("p",{class:"xs mut b",style:"margin:7px 0 0;line-height:1.6"},"عدد المقارنات: "+result.count+" · سنوات الإعلانات: "+(result.years.join("، ")||"غير محدد")+" · "+result.source);
   box.appendChild(meta);
@@ -418,6 +418,7 @@ function renderMarketBands(result){
   }
 }
 async function refreshMarketPriceLookup(){
+  S.marketLookup=null;
   const status=$("#marketPriceLookupStatus");if(status)status.textContent="⏳ جارٍ قراءة مكتبة الأسعار المحلية...";
   try{
     const db=await getMarketDatabase();
@@ -453,7 +454,7 @@ function renderMarketPricingPanel(){
 async function saveMarketPrice(){
   const input=$("#marketManualPrice"),sourceInput=$("#marketPriceSource"),noteInput=$("#marketPriceNote");
   const amount=Number(digits(input?.value||"").replace(/[^0-9]/g,""));
-  if(!Number.isFinite(amount)||amount<=0){toast("⚠️ أدخل سعراً صحيحاً أكبر من صفر قبل الحفظ.");input?.focus();return}
+  if(!Number.isFinite(amount)||amount<=0||amount>100000000){toast("⚠️ أدخل سعراً صحيحاً بين 1 و100,000,000 جنيه قبل الحفظ.");input?.focus();return}
   const source=String(sourceInput?.value||"").trim()||"إدخال يدوي بمعرفة مهندس الفحص";
   const note=String(noteInput?.value||"").trim();
   const lookup=S.marketLookup&&S.marketLookup.found?{low:S.marketLookup.low,median:S.marketLookup.median,high:S.marketLookup.high,count:S.marketLookup.count,years:S.marketLookup.years,source:S.marketLookup.source}:null;
