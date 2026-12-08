@@ -1,0 +1,24 @@
+{
+  "id": "./",
+  "name": "M-Tech | فحص وتقييم السيارات",
+  "short_name": "M-Tech",
+  "description": "منظومة M-Tech للفحص الهندسي وتقييم السيارات المستعملة وإصدار التقارير.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "categories": ["business", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/mtech-app.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
