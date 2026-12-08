@@ -370,6 +370,25 @@ function marketModelInfo(fields){
   const year=Number.parseInt(digits(fields.modelYear||""),10);
   return{brand:brand,target:target,year:Number.isFinite(year)&&year>=1950&&year<=2100?year:null,model:model};
 }
+const MARKET_MISSING_KEY="mtech_market_missing_models_v1";
+function rememberMissingMarketModel(info){
+  if(!info||!info.brand||!info.target)return 0;
+  try{
+    const raw=localStorage.getItem(MARKET_MISSING_KEY)||"[]";
+    const list=JSON.parse(raw);
+    const rows=Array.isArray(list)?list:[];
+    const key=[marketNorm(info.brand),marketNorm(info.target),info.year||""].join("|");
+    const now=new Date().toISOString();
+    const old=rows.find(r=>r.key===key);
+    if(old){old.lastSeen=now;old.searches=Math.max(1,Number(old.searches)||1)+1}
+    else rows.push({key:key,brand:info.brand,model:info.model||info.target,year:info.year||null,firstSeen:now,lastSeen:now,searches:1,status:"pending"});
+    localStorage.setItem(MARKET_MISSING_KEY,JSON.stringify(rows.slice(-500)));
+    return rows.length;
+  }catch{return null}
+}
+function missingMarketModelCount(){
+  try{const rows=JSON.parse(localStorage.getItem(MARKET_MISSING_KEY)||"[]");return Array.isArray(rows)?rows.filter(r=>r&&r.status!=="added").length:0}catch{return 0}
+}
 function marketCompare(fields,db){
   const info=marketModelInfo(fields);
   if(!info.target||!info.brand)return{ok:false,message:"اختَر ماركة وموديل السيارة من بيانات الفحص أولاً."};
@@ -387,7 +406,7 @@ function marketCompare(fields,db){
   if(!rows.length){
     let bench=(db.benchmarks||[]).filter(r=>marketNorm(r.brand)===brandKey&&matchModelName(r.carModel)&&Number(r.median)>0);
     if(info.year!==null)bench=bench.filter(r=>Math.abs(Number(r.year)-info.year)<=5);
-    if(!bench.length)return{ok:true,found:false,info:info,message:"لا توجد إعلانات مقارنة كافية لهذا الموديل والسنة في المكتبة الحالية. يمكنك إدخال السعر اليدوي وسيُحفظ مع التقرير."};
+    if(!bench.length){const missingCount=rememberMissingMarketModel(info);return{ok:true,found:false,info:info,missingRecorded:missingCount!==null,message:"لا توجد إعلانات مقارنة كافية لهذا الموديل والسنة. تم تسجيله تلقائياً ضمن قائمة تحديث مكتبة الأسعار ("+(missingCount===null?"تعذر حفظ القائمة":missingCount+" موديل") +"). لن يتم اختراع سعر أو تثبيت تقدير غير موثق؛ يمكنك إدخال سعر موثق يدوياً."}};
     rows=bench.map(r=>({carModel:r.carModel,year:r.year,price:r.median,source:"Benchmark M-Tech",observed_at:r.month||db.updatedAt,km:null,city:""}));
   }
   if(info.year!==null){
@@ -396,7 +415,7 @@ function marketCompare(fields,db){
   }
   rows=rows.sort((a,b)=>Math.abs(Number(a.year||info.year)-info.year)-Math.abs(Number(b.year||info.year)-info.year)||String(b.observed_at||"").localeCompare(String(a.observed_at||"")));
   const values=rows.map(r=>Number(r.price)).filter(n=>Number.isFinite(n)&&n>0).sort((a,b)=>a-b);
-  if(!values.length)return{ok:true,found:false,info:info,message:"لم يتم العثور على أسعار رقمية صالحة للمقارنة. الإدخال اليدوي متاح."};
+  if(!values.length){const missingCount=rememberMissingMarketModel(info);return{ok:true,found:false,info:info,missingRecorded:missingCount!==null,message:"لم يتم العثور على أسعار رقمية صالحة. تم تسجيل الموديل ضمن قائمة تحديث المكتبة ("+(missingCount===null?"تعذر حفظ القائمة":missingCount+" موديل")+"). لن يتم اعتماد سعر تلقائي؛ الإدخال اليدوي الموثق متاح."}};
   const median=values.length%2?values[(values.length-1)/2]:Math.round((values[values.length/2-1]+values[values.length/2])/2);
   const ev=evNow(),score=ev?Number(ev.score):null;
   const suggested=score===null?median:score>=90?values[values.length-1]:score>=78?median:values[0];
@@ -438,7 +457,8 @@ function renderMarketPricingPanel(){
   const saved=S.fields.marketPrice&&S.fields.marketPrice.saved?S.fields.marketPrice:null;
   const panel=h("section",{class:"card no-print",style:"margin-top:12px",id:"marketPricingPanel"},
     h("div",{class:"between"},h("h2",{class:"sec"},"💰 تسعير السيارة — مكتبة M-Tech والسعر اليدوي"),h("span",{class:"badge blue"},"مرتبط برقم التقرير")),
-    h("p",{class:"xs mut b",style:"margin:5px 0 9px;line-height:1.6"},"المقارنات من ملف مكتبة الأسعار المحلي. إذا لم تتوفر مقارنة مناسبة، أدخل السعر الذي تحققت منه بنفسك؛ لن يُرفض بسبب غياب السيارة من المكتبة."),
+    h("p",{class:"xs mut b",style:"margin:5px 0 9px;line-height:1.6"},"المقارنات من ملف مكتبة الأسعار المحلي. عند غياب سعر مطابق يُسجّل الموديل تلقائياً لقائمة التحديث، ولا يخترع البرنامج سعراً أو يثبّت تقديراً غير موثق. يمكنك إدخال سعر تحققت منه بنفسك."),
+    h("div",{class:"alert amb",style:"margin-bottom:8px"},"📚 موديلات مسجلة لتحديث المكتبة على هذا الجهاز: "+missingMarketModelCount()),
     h("div",{id:"marketPriceLookupStatus",class:"alert sky"},"جارٍ تجهيز مكتبة الأسعار..."),
     h("div",{id:"marketPriceBands",style:"margin-top:6px"}),
     h("button",{type:"button",class:"btn sm skyo",style:"margin-top:8px",onclick:refreshMarketPriceLookup},"🔄 تحديث المقارنات من المكتبة"),
