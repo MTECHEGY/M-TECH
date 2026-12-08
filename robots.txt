@@ -1,4 +1,5 @@
-# M-Tech سيارات مصر - السماح لمحركات البحث بفهرسة صفحات الموقع
-# ملاحظة: على GitHub Pages Project Site يكون ملف robots.txt الفعّال عادةً عند جذر النطاق.
+# يوضع في جذر النطاق فقط (custom domain أو مستودع موقع الجذر username.github.io)
+# ملاحظة: على صفحة مشروع GitHub Pages (username.github.io/repo) لا يُقرأ هذا الملف؛
+# هناك يعتمد منع الفهرسة على وسم noindex الموجود داخل رأس ملف HTML نفسه.
 User-agent: *
-Allow: /
+Disallow: /
