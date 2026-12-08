@@ -595,7 +595,7 @@ function renderMarketPricingPanel(){
   );
   return panel;
 }
-async async function openMarketMappingManager(){
+async function openMarketMappingManager(){
   let db;
   try{db=await getMarketDatabase()}catch(e){toast("تعذر تحميل مكتبة الأسعار. تحقق من اتصال الإنترنت ثم أعد المحاولة.");return}
   const models=[...MODELS].sort((a,b)=>String(a.brand).localeCompare(String(b.brand),"ar")||String(a.label).localeCompare(String(b.label),"ar"));
