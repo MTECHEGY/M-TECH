@@ -152,7 +152,12 @@ def main():
     cutoff = (today - timedelta(days=90)).isoformat()
     old = [r for r in db["records"] if isinstance(r,dict) and clean(r.get("observed_at")) >= cutoff]
     merged = {}
-    for r in old + incoming: merged[identity(r)] = r
+    for r in old + incoming:
+        key = identity(r)
+        previous = merged.get(key)
+        # Keep the newest observation even when CSV filenames sort out of date.
+        if previous is None or clean(r.get("observed_at")) >= clean(previous.get("observed_at")):
+            merged[key] = r
     records = list(merged.values())
     report = {
         "schema":"mtech-market-import-v1","processedAt":datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00","Z"),
