@@ -375,9 +375,9 @@ function marketModelInfo(fields){
   return{brand:brand,target:target,year:Number.isFinite(year)&&year>=1950&&year<=2100?year:null,model:model,catalogModel:catalog?.label||hit?.matchedLabel||""};
 }
 function marketAsciiKey(value){
-  let n=marketNorm(value);
+  let n=String(value??"").toLowerCase();
   try{n=n.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch{}
-  return n.replace(/[^a-z0-9 ]/gi," ").replace(/\s+/g," ").trim().toLowerCase();
+  return n.replace(/[^a-z0-9 ]/gi," ").replace(/\s+/g," ").trim();
 }
 function marketCompactAsciiKey(value){
   return marketAsciiKey(value)
