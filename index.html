@@ -395,30 +395,43 @@ function missingMarketModelCount(){
 function marketBrandKey(value){
   let n=marketNorm(value);
   try{n=n.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch{}
-  n=n.replace(/[._-]+/g," ").replace(/\s+/g," ").trim();
-  const aliases={"moris garage":"mg","ام جي":"mg","ام جى":"mg","ssangyong":"ssang yong","سانج يونج":"ssang yong","citroën":"citroen","citroen":"citroen","مرسيدس بنز":"mercedes"};
+  n=n.replace(/[._-]+/g," ").replace(/[^\p{L}\p{N} ]/gu," ").replace(/\s+/g," ").trim();
+  const aliases={"moris garage":"mg","mg motor":"mg","mg motors":"mg","ام جي":"mg","ام جى":"mg","ام جى موتور":"mg","بي واي دي":"byd","بي واى دى":"byd","byd auto":"byd","بي ام دبليو":"bmw","بي ام":"bmw","bmw group":"bmw","مرسيدس بنز":"mercedes","مرسيدس":"mercedes","mercedes benz":"mercedes","سيتروين":"citroen","ستروين":"citroen","citroën":"citroen","سانج يونج":"ssang yong","سانج يونغ":"ssang yong","ssangyong":"ssang yong","فولكس فاجن":"volkswagen","فولكس واجن":"volkswagen","vw":"volkswagen","جيلي":"geely","چيري":"chery","شيري":"chery"};
   return aliases[n]||n;
 }
 function marketModelKey(value,brand){
   let n=marketNorm(value);
+  try{n=n.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch{}
+  n=n.replace(/[–—−]/g,"-").replace(/[._/\\-]+/g," ").replace(/[^\p{L}\p{N} ]/gu," ").replace(/\s+/g," ").trim();
   const b=marketBrandKey(brand);
-  const prefixes=b==="mg"?["ام جي","ام جى","mg"]:b==="byd"?["byd","بي واي دي"]:b==="bmw"?["bmw","بي ام دبليو","بي ام"]:b==="mercedes"?["mercedes benz","mercedes","مرسيدس بنز","مرسيدس"]:b==="ssang yong"?["ssang yong","ssangyong","سانج يونج"]:[b];
-  for(const p of prefixes.sort((a,b)=>b.length-a.length)){
-    const pn=marketNorm(p);
-    if(pn&&n.startsWith(pn+" "))return n.slice(pn.length).trim();
-  }
-  return n;
+  const prefixes={mg:["ام جي","mg"],byd:["byd","بي واي دي"],bmw:["bmw","بي ام دبليو","بي ام"],mercedes:["mercedes benz","mercedes","مرسيدس بنز","مرسيدس"],"ssang yong":["ssang yong","ssangyong","سانج يونج","سانج يونغ"],volkswagen:["volkswagen","فولكس فاجن","فولكس واجن","vw"]}[b]||[String(brand||"")];
+  for(const p of prefixes.sort((a,b)=>marketNorm(b).length-marketNorm(a).length)){const pn=marketNorm(p);if(pn&&n.startsWith(pn+" ")){n=n.slice(pn.length).trim();break}}
+  n=n.replace(/\b([a-z]{1,5})\s+(\d{1,4}[a-z]?)\b/gi,"$1$2").replace(/\b(\d{1,4})\s+([a-z]{1,3})\b/gi,"$1$2").replace(/\s+/g," ").trim();
+  const aliases={"rx 5":"rx5","rx 5 plus":"rx5 plus","mg 4 ev":"mg4 ev","cs 55":"cs55","cs 75":"cs75","tiggo 7 pro":"tiggo7 pro","tiggo 8 pro":"tiggo8 pro","arrizo 5":"arrizo5"};
+  return aliases[n]||n;
+}
+function marketEditDistanceOne(a,b){
+  if(a===b)return 0;
+  if(Math.abs(a.length-b.length)>1||Math.min(a.length,b.length)<5)return 99;
+  let i=0,j=0,edits=0;
+  while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++edits>1)return 99;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}
+  if(i<a.length||j<b.length)edits++;
+  return edits<=1?edits:99;
 }
 function marketModelNameMatches(value,target,brand){
   const a=marketModelKey(value,brand),b=marketModelKey(target,brand);
   if(!a||!b)return false;
   if(a===b)return true;
-  if(Math.min(a.length,b.length)>=4&&(a.includes(b)||b.includes(a)))return true;
   const at=a.split(/\s+/).filter(Boolean),bt=b.split(/\s+/).filter(Boolean);
-  const overlap=at.filter(t=>bt.includes(t)).length;
-  if(overlap>=Math.min(2,at.length,bt.length))return true;
-  return (at.length===1&&bt.length>1&&at[0].length>=3&&bt[bt.length-1]===at[0])||
-         (bt.length===1&&at.length>1&&bt[0].length>=3&&at[at.length-1]===bt[0]);
+  if(at.length!==bt.length)return false;
+  let fuzzy=0;
+  for(let i=0;i<at.length;i++){
+    if(at[i]===bt[i])continue;
+    if(/\d/.test(at[i])||/\d/.test(bt[i]))return false;
+    if(marketEditDistanceOne(at[i],bt[i])!==1)return false;
+    fuzzy++;
+  }
+  return fuzzy===1;
 }
 function marketNearestYearRows(rows,year){
   if(year===null||!rows.length)return{rows:rows,delta:null};
