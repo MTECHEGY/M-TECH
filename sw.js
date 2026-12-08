@@ -10,7 +10,9 @@ const CACHE_NAME = 'mtech-app-shell-v1';
 const SHELL = [
   './',
   './manifest.webmanifest',
-  './icons/mtech-app.svg'
+  './icons/mtech-app.svg',
+  './icons/mtech-192.svg',
+  './icons/mtech-512.svg'
 ];
 
 self.addEventListener('install', event => {
