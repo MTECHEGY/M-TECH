@@ -34,7 +34,7 @@ ALIASES = {
     "currency": ("currency", "عملة"),
 }
 def clean(v, limit=240):
-    return re.sub(r"[\\x00-\\x1f\\x7f]", "", str(v or "")).strip()[:limit]
+    return re.sub(r"[\x00-\x1f\x7f]", "", str(v or "")).strip()[:limit]
 def norm_key(s):
     return re.sub(r"[^a-z0-9_\u0600-\u06ff]", "", clean(s).lower())
 def pick(row, key):
