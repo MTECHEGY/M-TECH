@@ -135,7 +135,7 @@
     const center = average*0.55 + q3*0.45;
     const fair = roundPrice(center*(1+mileagePct/100)*(1+conditionPct/100));
     return { ok:true,status:"priced",brand:info.brandLabel,model:info.model,modelLabel:info.modelLabel,year,
-      count:summary.count,referenceYear,yearMode,min:roundPrice(min),average:roundPrice(average),max:roundPrice(max),
+      count:summary.count,referenceYear,yearMode,min:Math.round(min),average:Math.round(average),max:Math.round(max),
       fair,baseFair:roundPrice(center),mileagePct,conditionPct,currentKm:Number.isFinite(currentKm)?currentKm:null,
       medianKm:summary.medianKm===null?null:Math.round(summary.medianKm),finalReady,score:finalReady?Number(ev.score):null,
       source:DB.source||"قاعدة M-Tech المحلية",updatedAt:DB.updatedAt||"",observedAt:rows.map(r=>r.observed_at).sort().slice(-1)[0]||"",
