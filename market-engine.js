@@ -118,8 +118,10 @@
     const max = benchmark && referenceYear===year ? Number(benchmark.max) : summary.max;
     const q3 = benchmark && referenceYear===year ? Number(benchmark.q3) : summary.q3;
     let mileagePct = 0;
-    const kmDigits = String(fields.carKm||"").replace(/[^0-9٠-٩۰-۹]/g,"").replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776));
-    const currentKm = kmDigits ? Number(kmDigits) : NaN;
+    const kmRaw = String(fields.carKm||"");
+    const kmDigits = kmRaw.replace(/[^0-9٠-٩۰-۹]/g,"").replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776));
+    const kmMultiplier = /ألف|الف|\\bk\\b/i.test(kmRaw) ? 1000 : 1;
+    const currentKm = kmDigits ? Number(kmDigits) * kmMultiplier : NaN;
     if (Number.isFinite(currentKm) && currentKm>=0 && summary.medianKm!==null) mileagePct=clamp(((summary.medianKm-currentKm)/50000)*2.5,-12,8);
     const finalReady = !!(ev && ev.isFinal && Number.isFinite(Number(ev.score)));
     const conditionPct = finalReady ? clamp((Number(ev.score)-85)*0.5,-15,5) : 0;
@@ -136,11 +138,15 @@
   const ready = (async()=>{
     try {
       if (typeof fetch === "function" && global.location && global.location.protocol !== "file:") {
-        const response = await fetch("./market-database.json",{cache:"no-cache"});
-        if (response.ok) {
-          const latest = await response.json();
-          if (latest && latest.schema==="mtech-market-v1" && Array.isArray(latest.records) && latest.records.length>=3) DB=latest;
-        }
+        const controller = new AbortController();
+        const timer = setTimeout(()=>controller.abort(),4500);
+        try {
+          const response = await fetch("./market-database.json",{cache:"no-cache",signal:controller.signal});
+          if (response.ok) {
+            const latest = await response.json();
+            if (latest && latest.schema==="mtech-market-v1" && Array.isArray(latest.records) && latest.records.length>=3) DB=latest;
+          }
+        } finally { clearTimeout(timer); }
       }
     } catch (_) {}
     return {records:DB.records.length,updatedAt:DB.updatedAt};
