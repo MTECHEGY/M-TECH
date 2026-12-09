@@ -99,8 +99,14 @@
       return { ok:false, status:"missing", reason:"أدخل الماركة والموديل وسنة الصنع أولاً لبدء التسعير." };
     const info = modelInfo(raw);
     if (!info.ok) return { ok:false, status:"unmatched", reason:info.reason, brand:info.brandLabel, model:info.modelLabel };
-    const all = DB.records.filter(r => brandKey(r.brand)===info.brand && norm(r.carModel)===norm(info.model));
-    let rows = all.filter(r=>Number(r.year)===year), referenceYear=year, yearMode="مطابقة نفس سنة الصنع";
+    let all = DB.records.filter(r => brandKey(r.brand)===info.brand && norm(r.carModel)===norm(info.model));
+    let rows = all.filter(r=>Number(r.year)===year), referenceYear=year, yearMode="مطابقة نفس سنة الصنع", variantMerged=false;
+    if (rows.length < 3) {
+      const variants = DB.records.filter(r=>brandKey(r.brand)===info.brand && modelCore(r.carModel)===modelCore(info.model));
+      const variantRows = variants.filter(r=>Number(r.year)===year);
+      if (variantRows.length >= 3) { all=variants; rows=variantRows; variantMerged=variants.some(r=>norm(r.carModel)!==norm(info.model)); }
+      else if (variants.length > all.length) { all=variants; variantMerged=true; }
+    }
     if (rows.length < 3) {
       const years = [...new Set(all.map(r=>Number(r.year)))].filter(y=>Math.abs(y-year)<=2)
         .map(y=>({year:y,count:all.filter(r=>Number(r.year)===y).length,delta:Math.abs(y-year)}))
@@ -112,7 +118,8 @@
     }
     const summary = stats(rows,year);
     if (!summary) return { ok:false,status:"insufficient",reason:"عدد الإعلانات الصالحة أقل من 3؛ لا يمكن إصدار نطاق سعري موثوق.",brand:info.brandLabel,model:info.model,year };
-    const benchmark = DB.benchmarks.find(b=>brandKey(b.brand)===info.brand && norm(b.carModel)===norm(info.model) && Number(b.year)===referenceYear);
+    if (variantMerged) yearMode += " · دمج فئات الموديل الأساسي لنقص المقارنات المطابقة";
+    const benchmark = variantMerged ? null : DB.benchmarks.find(b=>brandKey(b.brand)===info.brand && norm(b.carModel)===norm(info.model) && Number(b.year)===referenceYear);
     const min = benchmark && referenceYear===year ? Number(benchmark.min) : summary.min;
     const average = benchmark && referenceYear===year ? Number(benchmark.average) : summary.average;
     const max = benchmark && referenceYear===year ? Number(benchmark.max) : summary.max;
