@@ -450,7 +450,7 @@ function renderMarketCard(showEmpty=false){
   if(r.approvedFair)adjustments.push("تم اعتماد السعر يدويًا من مهندس M-Tech");
   else if(r.finalReady)adjustments.push("تعديل الحالة الفنية "+(r.conditionPct>0?"+":"")+r.conditionPct.toFixed(1)+"% وفق نتيجة الفحص "+r.score+"%");
   else adjustments.push("السعر أولي؛ لم تكتمل شروط التقييم الفني النهائي");
-  if(r.currentKm!==null&&r.medianKm!==null)adjustments.push("تعديل العداد "+(r.mileagePct>0?"+":"")+r.mileagePct.toFixed(1)+"% مقارنة بمتوسط "+r.medianKm.toLocaleString("en-US")+" كم");
+  if([r.currentKm,r.medianKm,r.mileagePct].every(v=>v!==null&&v!==undefined&&Number.isFinite(Number(v))))adjustments.push("تعديل العداد "+(Number(r.mileagePct)>0?"+":"")+Number(r.mileagePct).toFixed(1)+"% مقارنة بمتوسط "+Number(r.medianKm).toLocaleString("en-US")+" كم");
   const card=h("section",{class:"card market-card","data-pdf-block":"market-valuation"});
   card.appendChild(h("div",{class:"market-head"},h("div",{class:"market-title"},"💰 التقييم السعري للسوق المصري — M-Tech AI"),h("div",{class:"market-meta"},r.brand+" · "+r.model+" · "+r.year)));
   if([r.min,r.average,r.max].every(v=>Number.isFinite(Number(v))&&Number(v)>0))card.appendChild(h("div",{class:"market-grid"},
