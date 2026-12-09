@@ -89,9 +89,9 @@
     });
     const ranked = [...new Map(candidates.filter(x=>x.score>0).map(x=>[x.name,{name:x.name,score:x.score}])).values()]
       .sort((a,b)=>b.score-a.score);
-    if (!ranked.length) return { ok:false, reason:"تم التعرف على الماركة، لكن لا يوجد موديل مطابق في مكتبة الأسعار الحالية.", brand:brandLabel, modelLabel:label };
+    if (!ranked.length) return { ok:true, brand:brand, brandLabel:brandLabel, model:labelWithoutBrand || rawNorm, modelLabel:label, matchScore:0, catalogMatch:false };
     if (ranked.length > 1 && ranked[0].score === ranked[1].score)
-      return { ok:false, reason:"اسم الموديل يطابق أكثر من فئة في مكتبة الأسعار؛ تم إيقاف التسعير لمنع خلط الفئات.", brand:brandLabel, modelLabel:label };
+      return { ok:false, reason:"اسم الموديل يطابق أكثر من فئة في مكتبة الأسعار؛ يلزم تحديد الفئة قبل اعتماد المرجع السعري.", brand:brand, brandLabel:brandLabel, modelLabel:label, model:labelWithoutBrand };
     return { ok:true, brand:brand, brandLabel:brandLabel, model:ranked[0].name, modelLabel:label, matchScore:ranked[0].score };
   }
   function stats(rows, targetYear) {
@@ -111,13 +111,35 @@
       medianKm:kms.length?kms[Math.floor((kms.length-1)/2)]:null };
   }
   function roundPrice(n) { return Math.round(n/5000)*5000; }
+  function manualReference(fields, info, year, ev) {
+    const ref = fields && fields.marketReference;
+    if (!ref || !info || !info.brand || !info.model) return null;
+    const refBrand = brandKey(ref.brand || "");
+    const refModel = norm(ref.model || "");
+    if (refBrand !== info.brand || refModel !== norm(info.model) || Number(ref.year) !== year) return null;
+    const min = Number(ref.min), average = Number(ref.average), max = Number(ref.max);
+    if (![min,average,max].every(n=>Number.isFinite(n)&&n>=10000&&n<=100000000) || min>average || average>max) return null;
+    const updatedAt = clean(ref.updatedAt);
+    const stamp = updatedAt ? Date.parse(updatedAt+"T00:00:00") : NaN;
+    if (!Number.isFinite(stamp) || Date.now()-stamp > 45*86400000 || stamp > Date.now()+86400000) return null;
+    const finalReady = !!(ev && ev.isFinal && Number.isFinite(Number(ev.score)));
+    const conditionPct = finalReady ? clamp((Number(ev.score)-85)*0.5,-15,5) : 0;
+    const fair = Math.min(max,Math.max(min,roundPrice(average*(1+conditionPct/100))));
+    return {ok:true,status:"priced",sourceType:"market_reference",brand:info.brandLabel,model:info.model,modelLabel:info.modelLabel,year,
+      count:null,referenceYear:year,yearMode:"نطاق مرجعي مستند إلى عروض منشورة بالسوق المصري",
+      min:Math.round(min),average:Math.round(average),max:Math.round(max),fair,baseFair:roundPrice(average),
+      mileagePct:0,conditionPct,currentKm:null,medianKm:null,finalReady,score:finalReady?Number(ev.score):null,
+      source:clean(ref.sourceName)||"عروض السيارات المتداولة بالسوق المصري",sourceName:clean(ref.sourceName),
+      updatedAt,disclaimer:"النطاق السعري تقديري استناداً إلى عروض السوق المتاحة وقت المراجعة، وليس سعراً رسمياً أو قيمة صفقة بيع نهائية. تتغير القيمة بحسب الفئة والتجهيزات والعداد والحالة الفنية."
+    };
+  }
   function evaluate(fields, ev) {
     const raw = clean(fields && fields.carModel);
     const year = Number(String(fields && fields.modelYear || "").replace(/[^0-9٠-٩۰-۹]/g,"").replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)));
     if (!raw || !Number.isInteger(year) || year < 1980 || year > new Date().getFullYear()+1)
       return { ok:false, status:"missing", reason:"أدخل الماركة والموديل وسنة الصنع أولاً لبدء التسعير." };
     const info = modelInfo(raw, year);
-    if (!info.ok) return { ok:false, status:"unmatched", reason:info.reason, brand:info.brandLabel, model:info.modelLabel };
+    if (!info.ok) { const ref=manualReference(fields,info,year,ev); if(ref)return ref; return { ok:false, status:"unmatched", reason:info.reason, brand:info.brandLabel, model:info.modelLabel }; }
     let all = DB.records.filter(r => brandKey(r.brand)===info.brand && norm(r.carModel)===norm(info.model));
     let rows = all.filter(r=>Number(r.year)===year), referenceYear=year, yearMode="مطابقة نفس سنة الصنع", variantMerged=false;
     if (rows.length < 3) {
@@ -130,13 +152,13 @@
       const years = [...new Set(all.map(r=>Number(r.year)))].filter(y=>Math.abs(y-year)<=2)
         .map(y=>({year:y,count:all.filter(r=>Number(r.year)===y).length,delta:Math.abs(y-year)}))
         .filter(x=>x.count>=3).sort((a,b)=>a.delta-b.delta || b.count-a.count);
-      if (!years.length) return { ok:false, status:"insufficient", reason:"لا توجد 3 إعلانات مقارنة موثوقة لنفس الموديل والسنة أو لسنة قريبة؛ لن يتم اختراع سعر.", brand:info.brandLabel, model:info.model, year, available:all.length };
+      if (!years.length) { const ref=manualReference(fields,info,year,ev); if(ref)return ref; return { ok:false, status:"insufficient", reason:"لا توجد 3 إعلانات مقارنة موثوقة لنفس الموديل والسنة أو لسنة قريبة. يمكنك إضافة نطاق مرجعي من عروض السوق المصري.", brand:info.brandLabel, model:info.model, year, available:all.length }; }
       referenceYear=years[0].year;
       rows=all.filter(r=>Number(r.year)===referenceYear);
       yearMode=referenceYear===year?"مطابقة نفس سنة الصنع":"مقارنة سنة "+referenceYear+" مع معايرة فرق السنة إلى "+year;
     }
     const summary = stats(rows,year);
-    if (!summary) return { ok:false,status:"insufficient",reason:"عدد الإعلانات الصالحة أقل من 3؛ لا يمكن إصدار نطاق سعري موثوق.",brand:info.brandLabel,model:info.model,year };
+    if (!summary) { const ref=manualReference(fields,info,year,ev); if(ref)return ref; return { ok:false,status:"insufficient",reason:"عدد الإعلانات الصالحة أقل من 3؛ يمكنك إضافة نطاق مرجعي من عروض السوق المصري.",brand:info.brandLabel,model:info.model,year }; }
     if (variantMerged) yearMode += " · دمج فئات الموديل الأساسي لنقص المقارنات المطابقة";
     const benchmark = variantMerged ? null : DB.benchmarks.find(b=>brandKey(b.brand)===info.brand && norm(b.carModel)===norm(info.model) && Number(b.year)===referenceYear);
     const min = benchmark && referenceYear===year ? Number(benchmark.min) : summary.min;
@@ -177,5 +199,5 @@
     } catch (_) {}
     return {records:DB.records.length,updatedAt:DB.updatedAt};
   })();
-  global.MTechMarketEngine = { ready, evaluate, databaseInfo:()=>({records:DB.records.length,updatedAt:DB.updatedAt,benchmarks:DB.benchmarks.length}) };
+  global.MTechMarketEngine = { ready, evaluate, identify:fields=>modelInfo(clean(fields&&fields.carModel),Number(String(fields&&fields.modelYear||"").replace(/[^0-9٠-٩۰-۹]/g,"").replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)))), databaseInfo:()=>({records:DB.records.length,updatedAt:DB.updatedAt,benchmarks:DB.benchmarks.length}) };
 })(window);
