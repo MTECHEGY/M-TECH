@@ -34,7 +34,7 @@
     const brand=norm(model).split(" ")[0]||"";
     const out=rules.map((r,i)=>({...r,rank:i+1}));
     const notes=[];
-    if(/\\b(electric|ev|phev|bev|tesla|leaf)\\b|atto 3|dolphin|seal|yuan plus|e6|كهربائي|كهربائية|هايبرد/.test(norm(model))) {
+    if(/\b(electric|ev|phev|bev|tesla|leaf)\b|atto 3|dolphin|seal|yuan plus|e6|كهربائي|كهربائية|هايبرد/.test(norm(model))) {
       notes.push("لو السيارة كهربائية: افحص غطاء وحماية أرضية البطارية وآثار الخبط أو التآكل من الخارج فقط، ولا تفك أو تلمس مكونات الجهد العالي دون تأهيل وإجراءات عزل معتمدة.");
     }
     if(/sunroof|بانوراما|فتحة سقف/.test(norm(model))) {
