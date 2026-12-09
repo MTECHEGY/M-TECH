@@ -50,19 +50,37 @@
   function modelInfo(raw, year) {
     let match = null;
     try { if (typeof global.matchModel === "function") match = global.matchModel(raw); } catch (_) {}
-    if (!match || !match.brand) return { ok:false, reason:"لم يتم التعرف بثقة على الماركة والموديل من قاعدة معايرة M-Tech." };
-    const brand = brandKey(match.brand, year);
-    const label = clean(match.matchedLabel);
-    let labelWithoutBrand = norm(label);
-    const b = norm(match.brand);
-    if (b && labelWithoutBrand.startsWith(b + " ")) labelWithoutBrand = labelWithoutBrand.slice(b.length + 1);
-    const keywords = norm(match.keywords || "");
     const rawNorm = norm(raw);
+    let brand = "", brandLabel = "", label = clean(raw), keywords = "", labelWithoutBrand = "";
+    if (match && match.brand) {
+      brand = brandKey(match.brand, year);
+      brandLabel = match.brand;
+      label = clean(match.matchedLabel);
+      labelWithoutBrand = norm(label);
+      const b = norm(match.brand);
+      if (b && labelWithoutBrand.startsWith(b + " ")) labelWithoutBrand = labelWithoutBrand.slice(b.length + 1);
+      keywords = norm(match.keywords || "");
+    } else {
+      const aliases = [];
+      for (const [key, values] of Object.entries(BRAND_ALIASES)) {
+        for (const alias of [key, ...values]) {
+          const a = norm(alias);
+          if (a && (rawNorm === a || rawNorm.startsWith(a + " "))) aliases.push({key, alias:a, length:a.length});
+        }
+      }
+      aliases.sort((a,b)=>b.length-a.length);
+      const found = aliases[0];
+      if (!found) return { ok:false, reason:"لم يتم التعرف بثقة على الماركة والموديل من قاعدة معايرة M-Tech." };
+      brand = brandKey(found.key, year);
+      brandLabel = DB.records.find(r=>brandKey(r.brand)===brand)?.brand || found.key;
+      labelWithoutBrand = rawNorm.slice(found.alias.length).trim().replace(/\\b(?:19|20)\\d{2}\\b/g,"").trim();
+      if (!labelWithoutBrand) return { ok:false, reason:"اكتب اسم الموديل بعد الماركة حتى يمكن مطابقته مع مكتبة الأسعار.", brand:brandLabel };
+    }
     const candidates = DB.records.filter(r => brandKey(r.brand) === brand).map(r => {
       const full = norm(r.carModel);
       const core = modelCore(r.carModel);
       let score = 0;
-      if (labelWithoutBrand && full === labelWithoutBrand) score = 120;
+      if (labelWithoutBrand && full === labelWithoutBrand) score = 130;
       if (rawNorm && (rawNorm === full || rawNorm.endsWith(" " + full))) score = Math.max(score, 115);
       if (keywords && ((" " + keywords + " ").includes(" " + full + " "))) score = Math.max(score, 110);
       if (core && keywords && ((" " + keywords + " ").includes(" " + core + " "))) score = Math.max(score, 100);
@@ -71,10 +89,10 @@
     });
     const ranked = [...new Map(candidates.filter(x=>x.score>0).map(x=>[x.name,{name:x.name,score:x.score}])).values()]
       .sort((a,b)=>b.score-a.score);
-    if (!ranked.length) return { ok:false, reason:"تم التعرف على الماركة، لكن لا يوجد موديل مطابق في مكتبة الأسعار الحالية.", brand:brand, brandLabel:match.brand, modelLabel:label };
+    if (!ranked.length) return { ok:false, reason:"تم التعرف على الماركة، لكن لا يوجد موديل مطابق في مكتبة الأسعار الحالية.", brand:brandLabel, modelLabel:label };
     if (ranked.length > 1 && ranked[0].score === ranked[1].score)
-      return { ok:false, reason:"اسم الموديل يطابق أكثر من فئة في مكتبة الأسعار؛ تم إيقاف التسعير لمنع خلط الفئات.", brand:brand, brandLabel:match.brand, modelLabel:label };
-    return { ok:true, brand:brand, brandLabel:match.brand, model:ranked[0].name, modelLabel:label, matchScore:ranked[0].score };
+      return { ok:false, reason:"اسم الموديل يطابق أكثر من فئة في مكتبة الأسعار؛ تم إيقاف التسعير لمنع خلط الفئات.", brand:brandLabel, modelLabel:label };
+    return { ok:true, brand:brand, brandLabel:brandLabel, model:ranked[0].name, modelLabel:label, matchScore:ranked[0].score };
   }
   function stats(rows, targetYear) {
     const vals = rows.map(r => {
