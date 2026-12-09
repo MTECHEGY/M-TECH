@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import vm from "node:vm";
 const html=fs.readFileSync("index.html","utf8");
-const scripts=[...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
+const scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
 let failed=0;
 for(let i=0;i<scripts.length;i++){
   try { new vm.Script(scripts[i],{filename:"index.html:inline-script-"+i}); console.log("PASS inline script",i,"bytes",scripts[i].length); }
