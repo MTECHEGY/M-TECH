@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - "index.html"
-      - "market-engine.js"
+      - "market-engine.js"\n      - "inspection-intelligence.js"\n      - "tests/test_inspection_intelligence.js"
       - "market-database.json"
       - "tests/test_market_engine.js"
       - "scripts/check_html_scripts.py"
@@ -30,7 +30,7 @@ jobs:
           python-version: "3.12"
       - name: Check inline application JavaScript
         run: python scripts/check_html_scripts.py
-      - name: Check market engine syntax
+      - name: Check inspection intelligence syntax\n        run: node --check inspection-intelligence.js\n      - name: Run inspection intelligence regression tests\n        run: node tests/test_inspection_intelligence.js\n      - name: Check market engine syntax
         run: node --check market-engine.js
       - name: Run market valuation regression tests
         run: node tests/test_market_engine.js
