@@ -16,4 +16,9 @@ const old = intel.build({carModel:"Toyota Corolla",modelYear:"2012",originRegion
 assert.ok(old.checks.some(x=>x.id==="underbody_corrosion"), "corrosion inspection hotspot exists");
 assert.ok(old.notes.some(x=>x.includes("ارفع أولوية فحص البرومة")), "older vehicle gets corrosion-priority note");
 assert.ok(old.disclaimer.includes("لا تُسجل عيبًا"), "prompts do not automatically create defects");
+const arabicEv = intel.build({carModel:"بي واي دي أتو 3",modelYear:"2024",originRegion:"hybrid_ev",zincProfile:"manual"});
+assert.ok(arabicEv.checks.some(x=>x.id==="ev_hybrid"), "hybrid/EV origin activates high-voltage safety guidance");
+const active = intel.build({carModel:"Nissan Qashqai",modelYear:"2020",originRegion:"asian_japanese",zincProfile:"none"},{id:"transmission_cond",name:"الفتيس"});
+assert.ok(active.currentFocus && active.currentFocus.title.includes("الفتيس"), "current inspection item receives live guidance");
+assert.ok(active.currentFocus.modelHint.includes("CVT"), "model-specific transmission hint is attached to active item");
 console.log("Inspection intelligence regression tests passed.");
