@@ -23,7 +23,7 @@
     "dodge":["دودج"],"dongfeng":["دونج فينج","دونج فنج","دونغ فينغ"],"fiat":["فيات"],"ford":["فورد"],
     "forthing":["فورثينج"],"geely":["جيلي","جيلى"],"honda":["هوندا"],"hyundai":["هيونداي","هيونداى"],
     "im":["ايم","اي ام"],"infiniti":["انفينيتي","انفينيتى"],"jaguar":["جاجوار","جاكوار"],"jeep":["جيب"],
-    "jetour":["جيتور"],"kgm":["كي جي ام","سانج يونج / KGM"],"kia":["كيا"],"lada":["لادا"],"land rover":["لاند روفر"],
+    "jetour":["جيتور"],"kgm":["كي جي ام"],"kia":["كيا"],"lada":["لادا"],"land rover":["لاند روفر"],
     "lifan":["ليفان"],"lynkco":["لينك اند كو","لينك كو"],"mg":["ام جي","إم جي","ام جى"],
     "mazda":["مازدا"],"mercedes":["مرسيدس","مرسيدس بنز"],"mini":["ميني"],"mitsubishi":["ميتسوبيشي"],
     "nissan":["نيسان"],"opel":["اوبل"],"peugeot":["بيجو"],"porsche":["بورش"],"proton":["بروتون"],
@@ -71,7 +71,7 @@
       aliases.sort((a,b)=>b.length-a.length);
       const found = aliases[0];
       if (!found) return { ok:false, reason:"لم يتم التعرف بثقة على الماركة والموديل من قاعدة معايرة M-Tech." };
-      brand = brandKey(found.key, year);
+      brand = norm(found.alias).includes("سانج يونج") && Number(year) ? (Number(year)<2023 ? "ssang yong" : "kgm") : brandKey(found.key, year);
       brandLabel = DB.records.find(r=>brandKey(r.brand)===brand)?.brand || found.key;
       labelWithoutBrand = rawNorm.slice(found.alias.length).trim().replace(/\\b(?:19|20)\\d{2}\\b/g,"").trim();
       if (!labelWithoutBrand) return { ok:false, reason:"اكتب اسم الموديل بعد الماركة حتى يمكن مطابقته مع مكتبة الأسعار.", brand:brandLabel };
