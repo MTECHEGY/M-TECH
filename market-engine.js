@@ -20,20 +20,21 @@
     "brilliance":["بريليانس"],"byd":["بي واي دي","بى واى دى"],"changan":["شانجان"],
     "chery":["شيري","شيرى"],"chevrolet":["شيفروليه"],"chrysler":["كرايسلر"],
     "citroën":["سيتروين","ستروين"],"cupra":["كوبرا"],"daewoo":["دايو"],"daihatsu":["دايهاتسو"],
-    "dodge":["دودج"],"dongfeng":["دونج فينج","دونغ فينغ"],"fiat":["فيات"],"ford":["فورد"],
+    "dodge":["دودج"],"dongfeng":["دونج فينج","دونج فنج","دونغ فينغ"],"fiat":["فيات"],"ford":["فورد"],
     "forthing":["فورثينج"],"geely":["جيلي","جيلى"],"honda":["هوندا"],"hyundai":["هيونداي","هيونداى"],
-    "im":["ايم"],"infiniti":["انفينيتي","انفينيتى"],"jaguar":["جاجوار","جاكوار"],"jeep":["جيب"],
-    "jetour":["جيتور"],"kgm":["كي جي ام"],"kia":["كيا"],"lada":["لادا"],"land rover":["لاند روفر"],
+    "im":["ايم","اي ام"],"infiniti":["انفينيتي","انفينيتى"],"jaguar":["جاجوار","جاكوار"],"jeep":["جيب"],
+    "jetour":["جيتور"],"kgm":["كي جي ام","سانج يونج / KGM"],"kia":["كيا"],"lada":["لادا"],"land rover":["لاند روفر"],
     "lifan":["ليفان"],"lynkco":["لينك اند كو","لينك كو"],"mg":["ام جي","إم جي","ام جى"],
     "mazda":["مازدا"],"mercedes":["مرسيدس","مرسيدس بنز"],"mini":["ميني"],"mitsubishi":["ميتسوبيشي"],
     "nissan":["نيسان"],"opel":["اوبل"],"peugeot":["بيجو"],"porsche":["بورش"],"proton":["بروتون"],
     "renault":["رينو"],"rox":["روكس"],"saipa":["سايبا"],"seat":["سيات"],"skoda":["سكودا"],
-    "soueast":["سوإيست","ساوايست"],"speranza":["سبيرانزا"],"ssang yong":["سانج يونج","سانج يونغ"],
+    "soueast":["سوإيست","ساوايست"],"speranza":["سبيرانزا","إسبيرانزا"],"ssang yong":["سانج يونج","سانج يونغ","سانج يونج / KGM"],
     "subaru":["سوبارو"],"suzuki":["سوزوكي"],"toyota":["تويوتا"],"volkswagen":["فولكس فاجن","فولكس واجن"],
     "volvo":["فولفو"]
   };
-  function brandKey(value) {
+  function brandKey(value, year=null) {
     const n = norm(value);
+    if (n.includes("سانج يونج") && n.includes("kgm")) return Number(year) && Number(year)<2023 ? "ssang yong" : "kgm";
     if (!n) return "";
     for (const [key, aliases] of Object.entries(BRAND_ALIASES)) {
       if (n === norm(key) || aliases.some(a => n === norm(a))) return norm(key);
@@ -46,11 +47,11 @@
     while (t.length > 1 && TRIM_SUFFIX.has(t[t.length - 1])) t.pop();
     return t.join(" ");
   }
-  function modelInfo(raw) {
+  function modelInfo(raw, year) {
     let match = null;
     try { if (typeof global.matchModel === "function") match = global.matchModel(raw); } catch (_) {}
     if (!match || !match.brand) return { ok:false, reason:"لم يتم التعرف بثقة على الماركة والموديل من قاعدة معايرة M-Tech." };
-    const brand = brandKey(match.brand);
+    const brand = brandKey(match.brand, year);
     const label = clean(match.matchedLabel);
     let labelWithoutBrand = norm(label);
     const b = norm(match.brand);
@@ -97,7 +98,7 @@
     const year = Number(String(fields && fields.modelYear || "").replace(/[^0-9٠-٩۰-۹]/g,"").replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)));
     if (!raw || !Number.isInteger(year) || year < 1980 || year > new Date().getFullYear()+1)
       return { ok:false, status:"missing", reason:"أدخل الماركة والموديل وسنة الصنع أولاً لبدء التسعير." };
-    const info = modelInfo(raw);
+    const info = modelInfo(raw, year);
     if (!info.ok) return { ok:false, status:"unmatched", reason:info.reason, brand:info.brandLabel, model:info.modelLabel };
     let all = DB.records.filter(r => brandKey(r.brand)===info.brand && norm(r.carModel)===norm(info.model));
     let rows = all.filter(r=>Number(r.year)===year), referenceYear=year, yearMode="مطابقة نفس سنة الصنع", variantMerged=false;
