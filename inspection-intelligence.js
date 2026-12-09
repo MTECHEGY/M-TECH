@@ -22,6 +22,7 @@
     {id:"water_drainage",title:"مصارف المياه وآثار التسريب",priority:"متوسطة",area:"أسفل الزجاج، مجاري الأبواب، فتحات التصريف، أرضية الصالون والشنطة",why:"ابحث عن انسداد المصارف، ترسبات، رائحة رطوبة، آثار مياه أسفل الفرش، وصدأ حول نقاط دخول الأسلاك. لا تكتفِ بجفاف السطح وقت الفحص.",terms:["زجاج","سقف","فتحة","شنطة","أرضية"]},
     {id:"engine_mounts",title:"قواعد المحرك والتعليق",priority:"متوسطة",area:"قواعد المحرك والفتيس، قواعد المساعدين، مسامير الحوامل",why:"راجع آثار فك حديث أو عدم تماثل أو شرخ حول نقاط التثبيت، مع فحص تسريب السوائل وحالة الجلب. لا تحكم على القاعدة من الاهتزاز وحده.",terms:["محرك","موتور","فتيس","مساعد","قاعدة"]},
     {id:"transmission_general",title:"ناقل الحركة — فحص أساسي",priority:"عالية",area:"اختبار بارد وساخن، التعشيق، بيانات الأعطال وLive Data",why:"حدد نوع الفتيس أولاً، ثم راقب التأخير والنتش والانزلاق والأصوات وحرارة التشغيل. راجع مستوى/حالة الزيت بالطريقة المعتمدة لهذا الناقل، ولا تشخّصه من تجربة قصيرة وحدها.",terms:["فتيس","ناقل حركة","جير"]},
+    {id:"panel_dents",title:"الخبطات والتطبيقات والتموجات",priority:"عالية",area:"خطوط جسم الأبواب والرفارف والكبوت والسقف وباب الشنطة والحواف السفلية",why:"افحص انعكاس الضوء على سطح الصاج، استقامة خطوط التصميم، انتظام الفواصل، آثار الطرق أو السحب، اختلاف الميكرون، ورذاذ الدهان خلف الحواف. افحص الجهة المقابلة للمقارنة، ولا تعتبر الخدش أو خبطة سطحية دليلًا على إصلاح هيكلي.",terms:["خبطة","تطبيق","بعجة","تموج","باب","رفرف","كبوت","سقف"]},
     {id:"fasteners_panels",title:"المسامير والفواصل وآثار الفك",priority:"متوسطة",area:"مفصلات الأبواب، الكبوت، الشنطة، الرفارف، أقفال الأبواب",why:"قارن علامات المفاتيح، ترتيب الورنيش حول المسامير، انتظام الفواصل، وتاريخ الزجاج عند الحاجة. الفك قد يكون صيانة عادية؛ اربطه بباقي الأدلة.",terms:["مسمار","فاصل","باب","كبوت","شنطة"]}
   ];
   const modelRules = [
@@ -48,10 +49,10 @@
       sill_r:["pillars_sills","underbody_corrosion"],sill_l:["pillars_sills","underbody_corrosion"],
       trunk_floor:["rear_floor","underbody_corrosion"],
       engine_cond:["engine_mounts"],transmission_cond:["cvt_models","dct_models","transmission_general"],
-      ext_hood:["psa_materials","premium_aluminum"],ext_fr_fender:["psa_materials","premium_aluminum"],
-      ext_fl_fender:["psa_materials","premium_aluminum"],ext_trunk:["psa_materials"],
-      ext_fr_door:["premium_aluminum"],ext_fl_door:["premium_aluminum"],
-      ext_rr_door:["premium_aluminum"],ext_rl_door:["premium_aluminum"]
+      ext_hood:["panel_dents","psa_materials","premium_aluminum"],ext_fr_fender:["panel_dents","psa_materials","premium_aluminum"],
+      ext_fl_fender:["panel_dents","psa_materials","premium_aluminum"],ext_trunk:["panel_dents","psa_materials"],
+      ext_fr_door:["panel_dents","premium_aluminum"],ext_fl_door:["panel_dents","premium_aluminum"],
+      ext_rr_door:["panel_dents","premium_aluminum"],ext_rl_door:["panel_dents","premium_aluminum"]
     };
     const candidates=(map[id]||[]).map(x=>find(x)).filter(Boolean);
     const generic = /باب|رفرف|كبوت|شنطة|قائم|عتب|شاسيه|حوض|موتور|فتيس|أرضية|بطاحة|قنطرة/i.test(name);
