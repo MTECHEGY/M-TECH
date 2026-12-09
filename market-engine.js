@@ -133,7 +133,7 @@
     const finalReady = !!(ev && ev.isFinal && Number.isFinite(Number(ev.score)));
     const conditionPct = finalReady ? clamp((Number(ev.score)-85)*0.5,-15,5) : 0;
     const center = average*0.55 + q3*0.45;
-    const fair = roundPrice(center*(1+mileagePct/100)*(1+conditionPct/100));
+    const fair = Math.min(Math.round(max),roundPrice(center*(1+mileagePct/100)*(1+conditionPct/100)));
     return { ok:true,status:"priced",brand:info.brandLabel,model:info.model,modelLabel:info.modelLabel,year,
       count:summary.count,referenceYear,yearMode,min:Math.round(min),average:Math.round(average),max:Math.round(max),
       fair,baseFair:roundPrice(center),mileagePct,conditionPct,currentKm:Number.isFinite(currentKm)?currentKm:null,
