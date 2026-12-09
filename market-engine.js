@@ -115,8 +115,9 @@
     const ref = fields && fields.marketReference;
     if (!ref || !info || !info.brand || !info.model) return null;
     const refBrand = brandKey(ref.brand || "");
-    const refModel = norm(ref.model || "");
-    if (refBrand !== info.brand || refModel !== norm(info.model) || Number(ref.year) !== year) return null;
+    const refModel = norm(ref.modelLabel || ref.model || "");
+    const expectedModel = norm(ref.modelLabel ? (info.modelLabel || info.model) : info.model);
+    if (refBrand !== info.brand || refModel !== expectedModel || Number(ref.year) !== year) return null;
     const min = Number(ref.min), average = Number(ref.average), max = Number(ref.max);
     if (![min,average,max].every(n=>Number.isFinite(n)&&n>=10000&&n<=100000000) || min>average || average>max) return null;
     const updatedAt = clean(ref.updatedAt);
