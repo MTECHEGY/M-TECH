@@ -56,9 +56,10 @@ const engine = global.window.MTechMarketEngine;
     { carModel: "هيونداي توسان NX4", modelYear: "2019", carKm: "90000" },
     { isFinal: true, score: 85 }
   );
-  assert.equal(tucson.ok, true, "same-core Tucson variants may be merged only when exact comparables are insufficient");
-  assert.equal(tucson.count, 5);
-  assert.match(tucson.yearMode, /دمج فئات/);
+  assert.equal(tucson.ok, false, "different Tucson generations/variants must not be merged to manufacture a price");
+  assert.equal(tucson.status, "insufficient");
+  assert.equal(tucson.available, 3, "only three sparse Tucson listings exist across the nearby years");
+  assert.match(tucson.reason, /لا توجد 3 إعلانات مقارنة موثوقة/);
 
   const sunny = engine.evaluate(
     { carModel: "نيسان صني N17", modelYear: "2020", carKm: "120000" },
