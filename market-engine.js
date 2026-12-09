@@ -83,8 +83,7 @@
       if (labelWithoutBrand && full === labelWithoutBrand) score = 130;
       if (rawNorm && (rawNorm === full || rawNorm.endsWith(" " + full))) score = Math.max(score, 115);
       if (keywords && ((" " + keywords + " ").includes(" " + full + " "))) score = Math.max(score, 110);
-      if (core && keywords && ((" " + keywords + " ").includes(" " + core + " "))) score = Math.max(score, 100);
-      if (labelWithoutBrand && core === modelCore(labelWithoutBrand)) score = Math.max(score, 105);
+      // Deliberately do not collapse trim/grade suffixes: similarly named grades remain distinct.
       return { name:r.carModel, score };
     });
     const ranked = [...new Map(candidates.filter(x=>x.score>0).map(x=>[x.name,{name:x.name,score:x.score}])).values()]
@@ -141,14 +140,10 @@
       return { ok:false, status:"missing", reason:"أدخل الماركة والموديل وسنة الصنع أولاً لبدء التسعير." };
     const info = modelInfo(raw, year);
     if (!info.ok) { const ref=manualReference(fields,info,year,ev); if(ref)return ref; return { ok:false, status:"unmatched", reason:info.reason, brand:info.brandLabel, model:info.modelLabel }; }
+    // Strict model isolation: never merge different trims/generations merely because
+    // their names share a shortened core (e.g. grade suffixes or EV/non-EV variants).
     let all = DB.records.filter(r => brandKey(r.brand)===info.brand && norm(r.carModel)===norm(info.model));
-    let rows = all.filter(r=>Number(r.year)===year), referenceYear=year, yearMode="مطابقة نفس سنة الصنع", variantMerged=false;
-    if (rows.length < 3) {
-      const variants = DB.records.filter(r=>brandKey(r.brand)===info.brand && modelCore(r.carModel)===modelCore(info.model));
-      const variantRows = variants.filter(r=>Number(r.year)===year);
-      if (variantRows.length >= 3) { all=variants; rows=variantRows; variantMerged=variants.some(r=>norm(r.carModel)!==norm(info.model)); }
-      else if (variants.length > all.length) { all=variants; variantMerged=true; }
-    }
+    let rows = all.filter(r=>Number(r.year)===year), referenceYear=year, yearMode="مطابقة نفس سنة الصنع";
     if (rows.length < 3) {
       const years = [...new Set(all.map(r=>Number(r.year)))].filter(y=>Math.abs(y-year)<=2)
         .map(y=>({year:y,count:all.filter(r=>Number(r.year)===y).length,delta:Math.abs(y-year)}))
@@ -160,8 +155,7 @@
     }
     const summary = stats(rows,year);
     if (!summary) { const ref=manualReference(fields,info,year,ev); if(ref)return ref; return { ok:false,status:"insufficient",reason:"عدد الإعلانات الصالحة أقل من 3؛ يمكنك إضافة نطاق مرجعي من عروض السوق المصري.",brand:info.brandLabel,model:info.model,year }; }
-    if (variantMerged) yearMode += " · دمج فئات الموديل الأساسي لنقص المقارنات المطابقة";
-    const benchmark = variantMerged ? null : DB.benchmarks.find(b=>brandKey(b.brand)===info.brand && norm(b.carModel)===norm(info.model) && Number(b.year)===referenceYear);
+    const benchmark = DB.benchmarks.find(b=>brandKey(b.brand)===info.brand && norm(b.carModel)===norm(info.model) && Number(b.year)===referenceYear);
     const min = benchmark && referenceYear===year ? Number(benchmark.min) : summary.min;
     const average = benchmark && referenceYear===year ? Number(benchmark.average) : summary.average;
     const max = benchmark && referenceYear===year ? Number(benchmark.max) : summary.max;
