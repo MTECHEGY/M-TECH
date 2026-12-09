@@ -76,14 +76,18 @@
       labelWithoutBrand = rawNorm.slice(found.alias.length).trim().replace(/\\b(?:19|20)\\d{2}\\b/g,"").trim();
       if (!labelWithoutBrand) return { ok:false, reason:"اكتب اسم الموديل بعد الماركة حتى يمكن مطابقته مع مكتبة الأسعار.", brand:brandLabel };
     }
+    const keywordHaystack = keywords ? " " + keywords + " " : "";
     const candidates = DB.records.filter(r => brandKey(r.brand) === brand).map(r => {
       const full = norm(r.carModel);
-      const core = modelCore(r.carModel);
       let score = 0;
       if (labelWithoutBrand && full === labelWithoutBrand) score = 130;
       if (rawNorm && (rawNorm === full || rawNorm.endsWith(" " + full))) score = Math.max(score, 115);
-      // Model keywords are trim/generation hints, not proof that two market model names are interchangeable.
-      // Deliberately do not collapse trim/grade suffixes: similarly named grades remain distinct.
+      // The vehicle catalog may label a model in Arabic while Egyptian listings use
+      // its Latin market name (e.g. تيجو 7 -> Tiggo 7). Accept only a complete,
+      // contiguous model phrase explicitly supplied by matchModel keywords.
+      // Never match a loose token or merge trim/generation names by fuzzy similarity.
+      if (keywordHaystack && keywordHaystack.includes(" " + full + " "))
+        score = Math.max(score, 95 + full.split(" ").length);
       return { name:r.carModel, score };
     });
     const ranked = [...new Map(candidates.filter(x=>x.score>0).map(x=>[x.name,{name:x.name,score:x.score}])).values()]
