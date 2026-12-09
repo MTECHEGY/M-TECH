@@ -20,5 +20,5 @@ const arabicEv = intel.build({carModel:"بي واي دي أتو 3",modelYear:"20
 assert.ok(arabicEv.checks.some(x=>x.id==="ev_hybrid"), "hybrid/EV origin activates high-voltage safety guidance");
 const active = intel.build({carModel:"Nissan Qashqai",modelYear:"2020",originRegion:"asian_japanese",zincProfile:"none"},{id:"transmission_cond",name:"الفتيس"});
 assert.ok(active.currentFocus && active.currentFocus.title.includes("الفتيس"), "current inspection item receives live guidance");
-assert.ok(active.currentFocus.modelHint.includes("CVT"), "model-specific transmission hint is attached to active item");
+assert.ok(active.currentFocus.why.includes("CVT"), "model-specific transmission hint is attached to active item");
 console.log("Inspection intelligence regression tests passed.");
