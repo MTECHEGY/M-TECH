@@ -82,7 +82,7 @@
       let score = 0;
       if (labelWithoutBrand && full === labelWithoutBrand) score = 130;
       if (rawNorm && (rawNorm === full || rawNorm.endsWith(" " + full))) score = Math.max(score, 115);
-      if (keywords && ((" " + keywords + " ").includes(" " + full + " "))) score = Math.max(score, 110);
+      // Model keywords are trim/generation hints, not proof that two market model names are interchangeable.
       // Deliberately do not collapse trim/grade suffixes: similarly named grades remain distinct.
       return { name:r.carModel, score };
     });
