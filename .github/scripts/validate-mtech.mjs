@@ -5,7 +5,14 @@ const scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(x=
 let failed=0;
 for(let i=0;i<scripts.length;i++){
   try { new vm.Script(scripts[i],{filename:"index.html:inline-script-"+i}); console.log("PASS inline script",i,"bytes",scripts[i].length); }
-  catch(e){ failed++; console.error("FAIL inline script",i,e.stack||e.message); }
+  catch(e){
+    failed++;
+    const stack=String(e.stack||"").split("\n");
+    const caret=stack.findIndex(x=>x.includes("^"));
+    const src=caret>0?stack[caret-1]:"";
+    const col=caret>=0?stack[caret].indexOf("^"):-1;
+    console.error("FAIL inline script",i,"message",e.message,"sourceLine",stack[caret-2]||"","column",col,"context",src.slice(Math.max(0,col-160),col+160));
+  }
 }
 try {
  const db=JSON.parse(fs.readFileSync("market-database.json","utf8"));
