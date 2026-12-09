@@ -21,6 +21,7 @@
     {id:"rear_floor",title:"أرضية الشنطة والجزء الخلفي",priority:"متوسطة",area:"تجويف الاستبن، الزوايا الخلفية، نهايات الشاسيه، لحامات الخلفية",why:"ارفع الفرش عند السماح وافحص آثار مياه أو صدأ، تموجات أرضية الشنطة، لحامات غير مصنعّية، وآثار إصلاح خلفي أو تغيير باب الشنطة.",terms:["شنطة","استبن","خلفي","قرن الشاسيه"]},
     {id:"water_drainage",title:"مصارف المياه وآثار التسريب",priority:"متوسطة",area:"أسفل الزجاج، مجاري الأبواب، فتحات التصريف، أرضية الصالون والشنطة",why:"ابحث عن انسداد المصارف، ترسبات، رائحة رطوبة، آثار مياه أسفل الفرش، وصدأ حول نقاط دخول الأسلاك. لا تكتفِ بجفاف السطح وقت الفحص.",terms:["زجاج","سقف","فتحة","شنطة","أرضية"]},
     {id:"engine_mounts",title:"قواعد المحرك والتعليق",priority:"متوسطة",area:"قواعد المحرك والفتيس، قواعد المساعدين، مسامير الحوامل",why:"راجع آثار فك حديث أو عدم تماثل أو شرخ حول نقاط التثبيت، مع فحص تسريب السوائل وحالة الجلب. لا تحكم على القاعدة من الاهتزاز وحده.",terms:["محرك","موتور","فتيس","مساعد","قاعدة"]},
+    {id:"transmission_general",title:"ناقل الحركة — فحص أساسي",priority:"عالية",area:"اختبار بارد وساخن، التعشيق، بيانات الأعطال وLive Data",why:"حدد نوع الفتيس أولاً، ثم راقب التأخير والنتش والانزلاق والأصوات وحرارة التشغيل. راجع مستوى/حالة الزيت بالطريقة المعتمدة لهذا الناقل، ولا تشخّصه من تجربة قصيرة وحدها.",terms:["فتيس","ناقل حركة","جير"]},
     {id:"fasteners_panels",title:"المسامير والفواصل وآثار الفك",priority:"متوسطة",area:"مفصلات الأبواب، الكبوت، الشنطة، الرفارف، أقفال الأبواب",why:"قارن علامات المفاتيح، ترتيب الورنيش حول المسامير، انتظام الفواصل، وتاريخ الزجاج عند الحاجة. الفك قد يكون صيانة عادية؛ اربطه بباقي الأدلة.",terms:["مسمار","فاصل","باب","كبوت","شنطة"]}
   ];
   const modelRules = [
@@ -46,7 +47,7 @@
       pillar_rr:["pillars_sills"],pillar_rl:["pillars_sills"],
       sill_r:["pillars_sills","underbody_corrosion"],sill_l:["pillars_sills","underbody_corrosion"],
       trunk_floor:["rear_floor","underbody_corrosion"],
-      engine_cond:["engine_mounts"],transmission_cond:["cvt_models","dct_models","engine_mounts"],
+      engine_cond:["engine_mounts"],transmission_cond:["cvt_models","dct_models","transmission_general"],
       ext_hood:["psa_materials","premium_aluminum"],ext_fr_fender:["psa_materials","premium_aluminum"],
       ext_fl_fender:["psa_materials","premium_aluminum"],ext_trunk:["psa_materials"],
       ext_fr_door:["premium_aluminum"],ext_fl_door:["premium_aluminum"],
@@ -74,7 +75,7 @@
     const zinc=({full:"زنك كامل بالسيارة",doors_only:"أربع أبواب فقط",none:"غير مطبق من المصنع",manual:"تحديد يدوي بواسطة الفني"})[zincRaw]||zincRaw;
     const checks=baseChecks.map((r,i)=>({...r,rank:i+1,modelSpecific:false}));
     const notes=[];
-    for(const r of modelRules) if(has(q,r.re)) checks.unshift({...r,rank:0,modelSpecific:true});
+    for(const r of modelRules) if((r.id==="ev_hybrid"&&originRaw==="hybrid_ev")||has(q,r.re)) checks.unshift({...r,rank:0,modelSpecific:true});
     if(/sunroof|بانوراما|فتحة سقف|فتحة/.test(q)) {
       checks.unshift({id:"sunroof_drains",title:"فتحة السقف البانورامية ومصارفها",priority:"عالية",area:"مجاري السقف والخراطيم والقوائم وبطانة السقف",why:"اختبر حركة الفتحة وإحكامها، وافحص مسارات التصريف وآثار البلل عند القوائم والفرش. لا تصب مياهًا بكميات كبيرة داخل المقصورة أثناء الفحص.",verify:"وجود فتحة سقف لا يعني وجود تسريب؛ يلزم اختبار فعلي آمن.",kind:"water",modelSpecific:true});
     }
