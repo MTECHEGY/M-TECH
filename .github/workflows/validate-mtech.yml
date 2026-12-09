@@ -1,0 +1,21 @@
+name: M-TECH validation
+on:
+  push:
+    branches:
+      - work/MTECH-generation-guidance
+  pull_request:
+    branches:
+      - work/MTECH-generation-guidance
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate inline JavaScript and market data
+        run: node .github/scripts/validate-mtech.mjs
