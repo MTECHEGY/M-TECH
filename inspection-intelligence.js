@@ -21,11 +21,20 @@
   function build(fields) {
     const f=fields||{}, model=clean(f.carModel), year=Number(String(f.modelYear||"").replace(/[^0-9٠-٩۰-۹]/g,"")
       .replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)));
-    const origin=clean(f.originRegion), zinc=clean(f.zincProfile);
+    const originRaw=clean(f.originRegion), zincRaw=clean(f.zincProfile);
+    const origin=({
+      asian_japanese:"آسيوي — ياباني",asian_korean:"آسيوي — كوري",chinese:"صيني",
+      european:"أوروبي",american:"أمريكي",malaysian:"ماليزي",hybrid_ev:"هايبرد / كهربائي",
+      russian_other:"روسي / منشأ آخر",other:"غير محدد"
+    })[originRaw]||originRaw;
+    const zinc=({
+      full:"زنك كامل بالسيارة",doors_only:"أربع أبواب فقط",
+      none:"غير مطبق من المصنع",manual:"تحديد يدوي بواسطة الفني"
+    })[zincRaw]||zincRaw;
     const brand=norm(model).split(" ")[0]||"";
     const out=rules.map((r,i)=>({...r,rank:i+1}));
     const notes=[];
-    if(/electric|ev|e6|اتوماتيك كهرب|كهربائي|كهربائية/.test(norm(model))) {
+    if(/\\b(electric|ev|phev|bev|tesla|leaf)\\b|atto 3|dolphin|seal|yuan plus|e6|كهربائي|كهربائية|هايبرد/.test(norm(model))) {
       notes.push("لو السيارة كهربائية: افحص غطاء وحماية أرضية البطارية وآثار الخبط أو التآكل من الخارج فقط، ولا تفك أو تلمس مكونات الجهد العالي دون تأهيل وإجراءات عزل معتمدة.");
     }
     if(/sunroof|بانوراما|فتحة سقف/.test(norm(model))) {
