@@ -1,0 +1,36 @@
+name: M-Tech market engine validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "market-engine.js"
+      - "market-database.json"
+      - "tests/test_market_engine.js"
+      - "scripts/check_html_scripts.py"
+      - ".github/workflows/test-market-engine.yml"
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check inline application JavaScript
+        run: python scripts/check_html_scripts.py
+      - name: Check market engine syntax
+        run: node --check market-engine.js
+      - name: Run market valuation regression tests
+        run: node tests/test_market_engine.js
