@@ -30,7 +30,40 @@
     {id:"premium_aluminum",re:/(?:mercedes|مرسيدس|bmw|بي ام|audi|اودي|porsche|بورش|range rover|رينج روفر|land rover|لاند روفر|jaguar|جاكوار|volvo|فولفو|tesla|تيسلا)/,title:"القطع غير الحديدية في الفئات الأعلى",priority:"متوسطة",area:"الكبوت والرفارف والأبواب وباب الشنطة",why:"قد تختلف خامة القطع بين الفئات والسنوات؛ اختبر استجابة المغناطيس وتأكد من إعداد جهاز NFe عند ثبوت الألومنيوم، ولا تعتبر عدم قراءة الزنك على الألومنيوم أو الكمبوزيت عيبًا.",verify:"الخامة تُثبت لكل قطعة على حدة؛ لا تعمم خامة جزء على السيارة كلها.",kind:"construction"},
     {id:"ev_hybrid",re:/(?:electric|\bev\b|phev|bev|tesla|leaf|atto 3|dolphin|seal|yuan plus|e6|byd|zeekr|زيكر|كهربائي|كهربائية|هايبرد|هجين|ioniq|ايونيك|mg4)/,title:"منظومة الهايبرد/الكهرباء",priority:"عالية",area:"قاع السيارة وغطاء البطارية ونقاط التثبيت ونظام التبريد",why:"افحص من الخارج آثار الخبط أو الانبعاج أو التآكل حول غطاء حزمة البطارية، قواعدها، ومسارات التبريد الظاهرة، واقرأ أكواد النظام بوسيلة متوافقة. لا تفك أو تلمس موصلات الجهد العالي دون تأهيل وإجراءات عزل معتمدة.",verify:"تأكيد نوع المنظومة وإجراءات الشركة قبل أي تدخل؛ الفحص هنا بصري/تشخيصي آمن فقط.",kind:"safety"}
   ];
-  function build(fields) {
+  function currentGuidance(fields, item, checks) {
+    if (!item || !item.id) return null;
+    const id=String(item.id), name=clean(item.name);
+    const find=(...ids)=>checks.find(c=>ids.includes(c.id));
+    const map={
+      front_core_support:["front_structure"],
+      engine_bay:["front_structure","engine_mounts"],
+      chassis_leg_fr:["chassis_rails","underbody_corrosion"],
+      chassis_leg_fl:["chassis_rails","underbody_corrosion"],
+      chassis_leg_rr:["chassis_rails","underbody_corrosion"],
+      chassis_leg_rl:["chassis_rails","underbody_corrosion"],
+      pillar_fr:["pillars_sills"],pillar_fl:["pillars_sills"],
+      pillar_mr:["pillars_sills"],pillar_ml:["pillars_sills"],
+      pillar_rr:["pillars_sills"],pillar_rl:["pillars_sills"],
+      sill_r:["pillars_sills","underbody_corrosion"],sill_l:["pillars_sills","underbody_corrosion"],
+      trunk_floor:["rear_floor","underbody_corrosion"],
+      engine_cond:["engine_mounts"],transmission_cond:["cvt_models","dct_models","engine_mounts"],
+      ext_hood:["psa_materials","premium_aluminum"],ext_fr_fender:["psa_materials","premium_aluminum"],
+      ext_fl_fender:["psa_materials","premium_aluminum"],ext_trunk:["psa_materials"],
+      ext_fr_door:["premium_aluminum"],ext_fl_door:["premium_aluminum"],
+      ext_rr_door:["premium_aluminum"],ext_rl_door:["premium_aluminum"]
+    };
+    const candidates=(map[id]||[]).map(x=>find(x)).filter(Boolean);
+    const generic = /باب|رفرف|كبوت|شنطة|قائم|عتب|شاسيه|حوض|موتور|فتيس|أرضية|بطاحة|قنطرة/i.test(name);
+    if (!candidates.length && !generic) return null;
+    const chosen=candidates[0]||find("fasteners_panels","underbody_corrosion");
+    if (!chosen) return null;
+    let extra="";
+    if (/^ext_/.test(id)) extra="تأكد أولًا من خامة القطعة (حديد/ألومنيوم/كمبوزيت) قبل تفسير الميكرون أو الزنك.";
+    if (/^pillar_|^sill_|^chassis_leg_|^trunk_floor/.test(id)) extra="صوّر أي أثر غير طبيعي، وقارن الجهة المقابلة قبل تحديد شدة الضرر.";
+    if (id==="transmission_cond") extra="حدد نوع ورمز ناقل الحركة من بيانات السيارة قبل تطبيق أي قائمة أعطال خاصة.";
+    return {title:"تركيز الفحص الحالي: "+name,area:chosen.area,why:chosen.why,extra,modelHint:candidates.find(x=>x.modelSpecific)?.title||""};
+  }
+  function build(fields, currentItem) {
     const f=fields||{}, model=clean(f.carModel), q=norm(model);
     const yearDigits=String(f.modelYear||"").replace(/[^0-9٠-٩۰-۹]/g,"")
       .replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632))
@@ -57,6 +90,7 @@
     return {
       model,year:validYear?year:null,
       checks,
+      currentFocus:currentGuidance(f,currentItem,checks),
       notes,
       disclaimer:"التوجيهات تحدد أماكن تستحق تركيزًا إضافيًا ولا تثبت وجود عيب. لا تُسجل عيبًا ولا تخصم من التقييم إلا بعد معاينة فعلية وتوثيق. أي معلومة تختلف حسب الفئة/السوق/سنة الجيل يجب تأكيدها برقم VIN أو مواصفة المصنع."
     };
