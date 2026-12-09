@@ -93,6 +93,20 @@
       return { ok:false, reason:"اسم الموديل يطابق أكثر من فئة في مكتبة الأسعار؛ يلزم تحديد الفئة قبل اعتماد المرجع السعري.", brand:brand, brandLabel:brandLabel, modelLabel:label, model:labelWithoutBrand };
     return { ok:true, brand:brand, brandLabel:brandLabel, model:ranked[0].name, modelLabel:label, matchScore:ranked[0].score };
   }
+  function resolveInfo(fields, year) {
+    const info = modelInfo(clean(fields && fields.carModel), year);
+    if (!info || !info.ok) return info;
+    const mapped = fields && fields.marketModelMatch;
+    if (!mapped || norm(mapped.paintModelLabel) !== norm(info.modelLabel)) return info;
+    const mappedPaintBrand = brandKey(mapped.paintBrand || info.brandLabel, year);
+    const mappedMarketBrand = brandKey(mapped.marketBrand || "", year);
+    const marketModel = clean(mapped.marketModel);
+    if (!marketModel || mappedPaintBrand !== info.brand || mappedMarketBrand !== info.brand) return info;
+    const exists = DB.records.some(r => brandKey(r.brand, year) === info.brand && norm(r.carModel) === norm(marketModel));
+    if (!exists) return info;
+    return { ...info, model:marketModel, matchScore:1000, manualMarketMatch:true,
+      marketMatchLabel:clean(mapped.marketBrand)+" — "+marketModel };
+  }
   function stats(rows, targetYear) {
     const vals = rows.map(r => {
       const diff = targetYear - Number(r.year);
@@ -138,7 +152,7 @@
     const year = Number(String(fields && fields.modelYear || "").replace(/[^0-9٠-٩۰-۹]/g,"").replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)));
     if (!raw || !Number.isInteger(year) || year < 1980 || year > new Date().getFullYear()+1)
       return { ok:false, status:"missing", reason:"أدخل الماركة والموديل وسنة الصنع أولاً لبدء التسعير." };
-    const info = modelInfo(raw, year);
+    const info = resolveInfo(fields, year);
     if (!info.ok) { const ref=manualReference(fields,info,year,ev); if(ref)return ref; return { ok:false, status:"unmatched", reason:info.reason, brand:info.brandLabel, model:info.modelLabel }; }
     // Strict model isolation: never merge different trims/generations merely because
     // their names share a shortened core (e.g. grade suffixes or EV/non-EV variants).
@@ -194,5 +208,5 @@
     } catch (_) {}
     return {records:DB.records.length,updatedAt:DB.updatedAt};
   })();
-  global.MTechMarketEngine = { ready, evaluate, identify:fields=>modelInfo(clean(fields&&fields.carModel),Number(String(fields&&fields.modelYear||"").replace(/[^0-9٠-٩۰-۹]/g,"").replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)))), databaseInfo:()=>({records:DB.records.length,updatedAt:DB.updatedAt,benchmarks:DB.benchmarks.length}) };
+  global.MTechMarketEngine = { ready, evaluate, identify:fields=>resolveInfo(fields,Number(String(fields&&fields.modelYear||"").replace(/[^0-9٠-٩۰-۹]/g,"").replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)))), normalizeBrand:brandKey, listMarketModels:()=>[...new Map(DB.records.map(r=>[brandKey(r.brand)+"|"+norm(r.carModel),{brand:r.brand,model:r.carModel,brandKey:brandKey(r.brand)}])).values()].sort((a,b)=>a.brand.localeCompare(b.brand)||a.model.localeCompare(b.model)), databaseInfo:()=>({records:DB.records.length,updatedAt:DB.updatedAt,benchmarks:DB.benchmarks.length}) };
 })(window);
