@@ -362,6 +362,34 @@ async function getMarketDatabase(){
   })();
   return __mtechMarketDbPromise;
 }
+function marketModelAliasNames(info){
+  const brand=marketNorm(info&&info.brand||"");
+  const target=marketNorm(info&&info.target||"");
+  const isHyundai=brand==="هيونداي"||brand==="hyundai";
+  const isTucson=isHyundai&&(target.includes("توسان")||target.includes("tucson"));
+  if(!isTucson)return [String(info&&info.target||"")].filter(Boolean);
+  const year=Number(info&&info.year);
+  const explicitTL=/(^|\\s)tl($|\\s)/.test(target);
+  const explicitNX4=/(^|\\s)nx4($|\\s)/.test(target);
+  if(explicitTL)return year>=2016&&year<=2020?["Tucson GDI"]:[];
+  if(explicitNX4)return year>=2021&&year<=2026?["Tucson"]:[];
+  if(year>=2016&&year<=2020)return ["Tucson GDI"];
+  if(year>=2021&&year<=2026)return ["Tucson"];
+  return [String(info&&info.target||"")].filter(Boolean);
+}
+function marketModelMatchesName(info,name){
+  const aliases=marketModelAliasNames(info);
+  if(!aliases.length)return false;
+  const n=marketNorm(name);
+  if(aliases.some(alias=>marketNorm(alias)===n))return true;
+  if(aliases.length===1&&aliases[0]!==String(info&&info.target||""))return false;
+  const target=marketNorm(info&&info.target||"");
+  if(!n||!target)return false;
+  if(n===target||n.includes(target)||target.includes(n))return true;
+  const tokens=target.split(" ").filter(t=>t.length>1);
+  const overlap=tokens.filter(t=>n.split(" ").includes(t)).length;
+  return overlap>=Math.min(2,tokens.length)&&tokens.length>0;
+}
 function marketModelInfo(fields){
   const raw=String(fields.carModel||"").trim();
   let hit=null;
@@ -395,15 +423,7 @@ function marketCompare(fields,db){
   const info=marketModelInfo(fields);
   if(!info.target||!info.brand)return{ok:false,message:"اختَر ماركة وموديل السيارة من بيانات الفحص أولاً."};
   const brandKey=marketNorm(info.brand);
-  const tokens=info.target.split(" ").filter(t=>t.length>1);
-  const matchModelName=name=>{
-    const n=marketNorm(name);
-    if(!n)return false;
-    if(n===info.target||n.includes(info.target)||info.target.includes(n))return true;
-    const overlap=tokens.filter(t=>n.split(" ").includes(t)).length;
-    return overlap>=Math.min(2,tokens.length)&&tokens.length>0;
-  };
-  let rows=(db.records||[]).filter(r=>marketNorm(r.brand)===brandKey&&matchModelName(r.carModel)&&Number(r.price)>0);
+  let rows=(db.records||[]).filter(r=>marketNorm(r.brand)===brandKey&&marketModelMatchesName(info,r.carModel)&&Number(r.price)>0);
   if(info.year!==null)rows=rows.filter(r=>Number.isFinite(Number(r.year))&&Math.abs(Number(r.year)-info.year)<=5);
   if(!rows.length){
     let bench=(db.benchmarks||[]).filter(r=>marketNorm(r.brand)===brandKey&&matchModelName(r.carModel)&&Number(r.median)>0);
