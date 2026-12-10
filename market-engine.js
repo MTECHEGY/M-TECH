@@ -91,7 +91,7 @@
     "5008":["٥٠٠٨"]
   };
   function compactModel(value) {
-    return norm(value).replace(/\\s+/g,"");
+    return norm(value).replace(/\s+/g,"");
   }
   function editDistance(a,b) {
     if (Math.abs(a.length-b.length)>2) return 99;
@@ -143,7 +143,7 @@
       if (!found) return { ok:false, reason:"لم يتم التعرف بثقة على الماركة والموديل من قاعدة معايرة M-Tech." };
       brand = norm(found.alias).includes("سانج يونج") && Number(year) ? (Number(year)<2023 ? "ssang yong" : "kgm") : brandKey(found.key, year);
       brandLabel = DB.records.find(r=>brandKey(r.brand)===brand)?.brand || found.key;
-      labelWithoutBrand = rawNorm.slice(found.alias.length).trim().replace(/\\b(?:19|20)\\d{2}\\b/g,"").trim();
+      labelWithoutBrand = rawNorm.slice(found.alias.length).trim().replace(/\b(?:19|20)\\d{2}\b/g,"").trim();
       if (!labelWithoutBrand) return { ok:false, reason:"اكتب اسم الموديل بعد الماركة حتى يمكن مطابقته مع مكتبة الأسعار.", brand:brandLabel };
     }
     const candidatesByName = new Map();
@@ -159,7 +159,7 @@
     ]);
     const keywordPhrases = (() => {
       const out=new Set(keywords.split(/[;,|/]/).map(norm).filter(Boolean));
-      const words=keywords.split(/\\s+/).map(norm).filter(Boolean);
+      const words=keywords.split(/\s+/).map(norm).filter(Boolean);
       // Catalog keyword fields are not always comma-separated; compare short
       // contiguous phrases rather than loose single tokens such as "5" or "3".
       for(let size=2;size<=4;size++)for(let i=0;i+size<=words.length;i++){
