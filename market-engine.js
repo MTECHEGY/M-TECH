@@ -248,6 +248,14 @@
       mileageCount:kms.length,medianKm:kms.length?quantile(kms,.5):null};
   }
   function roundPrice(n) { return Math.round(n/5000)*5000; }
+  function isRecentMarketMonth(value) {
+    const match = /^(\\d{4})-(\\d{2})$/.exec(clean(value));
+    if (!match) return false;
+    const now = new Date();
+    const currentMonth = now.getFullYear() * 12 + now.getMonth();
+    const targetMonth = Number(match[1]) * 12 + Number(match[2]) - 1;
+    return targetMonth <= currentMonth && targetMonth >= currentMonth - 2;
+  }
   function manualReference(fields, info, year, ev) {
     const ref = fields && fields.marketReference;
     if (!ref || !info || !info.brand || !info.model) return null;
@@ -292,7 +300,9 @@
     let yearMode = exactYearSample ? "مطابقة نفس سنة الصنع" : "مطابقة الموديل مع معايرة سنة الصنع";
     if (rows.length < 3) {
       // Prefer an exact-year published index before extrapolating adjacent-year ads.
-      const exactIndex=(DB.marketRanges||[]).find(x=>brandKey(x.brand)===info.brand && norm(x.carModel)===norm(info.model) && Number(x.year)===year && /^2026-(09|10|11)$/.test(String(x.month||"")));
+      const exactIndex=(DB.marketRanges||[])
+        .filter(x=>brandKey(x.brand)===info.brand && norm(x.carModel)===norm(info.model) && Number(x.year)===year && isRecentMarketMonth(x.month))
+        .sort((a,b)=>String(b.month||"").localeCompare(String(a.month||"")))[0];
       if(exactIndex && [exactIndex.min,exactIndex.average,exactIndex.max].every(v=>Number.isFinite(Number(v))&&Number(v)>0) && Number(exactIndex.min)<=Number(exactIndex.average) && Number(exactIndex.average)<=Number(exactIndex.max)){
         const finalReady=!!(ev&&ev.isFinal&&Number.isFinite(Number(ev.score)));
         const conditionPct=finalReady?clamp((Number(ev.score)-85)*0.5,-15,5):0;
