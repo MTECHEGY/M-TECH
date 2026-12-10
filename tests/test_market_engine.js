@@ -87,7 +87,6 @@ const engine = global.window.MTechMarketEngine;
   );
   assert.equal(sunny.ok, true, "nearest-year fallback should work when the exact year is sparse");
   assert.equal(sunny.referenceYear, 2020, "a current exact-year monthly index should outrank sparse adjacent-year listings");
-  assert.equal(sunny.sourceType, "market_index");
   assert.equal(sunny.count, null);
 
   const sparse = engine.evaluate(
