@@ -708,6 +708,27 @@ if(isPicantoSA||isPicantoTA||isPicantoJA){
  const note=notes[itemId];
  return note?{text:modelName+" — "+note,source,url,extraName,extraUrl,level:"manual-index"}:null;
 }
+const isLanosT150=label.includes(normModel("شيفروليه لانوس (تجميع مصري)"))&&Number.isFinite(year)&&year>=2009&&year<=2010;
+if(isLanosT150){
+ const lanos={
+  front_core_support:"لانوس T150 — الصدر والواجهة: افحص الـ front panel والعارضة وحوامل الردياتير والفوانيس واتصالها بالـ integral front side rails. راجع صفوف اللحام والسيلر وآثار استبدال الصدر، وقارن نقاط التثبيت بالجانب الآخر؛ الهيكل أحادي التحميل وليس شاسيه منفصل.",
+  engine_bay:"لانوس T150 — الحوض والبطاحات: دليل الخدمة يوضح أن الـ front suspension strut towers يجب أن تكون أبعادها صحيحة بالنسبة لباقي الـ underbody للحفاظ على زوايا caster/camber. افحص قواعد المساعد والرفارف الداخلية والـ cowl، وقارن القياسات بالـ tram gauge قبل الحكم على الاعوجاج.",
+  chassis_leg_fr:"لانوس T150 — فردة الشاسيه الأمامية يمين: افحص الـ integral front side rail من مقدمة السيارة حتى قواعد المقصات ونقاط تثبيت المحرك والتعليق. راجع الطيات والالتواء وآثار السحب أو اللحام، وقس من مراكز ثقوب الـ gauge holes مع ضبط ارتفاع مؤشر القياس.",
+  chassis_leg_fl:"لانوس T150 — فردة الشاسيه الأمامية شمال: افحص الـ integral front side rail والسطح السفلي ونقاط تثبيت المقصات والتعليق. قارن القياسات المباشرة والقطرية بالجانب الأيمن، وافحص أي آثار تسخين أو فرد أو إصلاح عند قواعد التعليق.",
+  chassis_leg_rr:"لانوس T150 — العضو الطولي الخلفي يمين: افحص امتداد الـ rear side rail واتصاله بأرضية الشنطة واللوح الخلفي وقواعد التعليق. راجع التجاعيد وآثار السحب أو الوصل، وقارن أبعاد الـ underbody والقطريات مع مخطط Notchback أو Hatchback الصحيح.",
+  chassis_leg_rl:"لانوس T150 — العضو الطولي الخلفي شمال: افحص امتداد الـ rear side rail واتصاله بأرضية الشنطة واللوح الخلفي وقواعد التعليق. قارن نقاط القياس والقطريات بالجانب الآخر، وابحث عن آثار فرد أو لحام أو تسخين.",
+  pillar_fr:"لانوس T150 — القائم A يمين: افحص اتصال القائم بالسقف والعتب وحافة الزجاج الأمامي وإطار فتحة الباب. راجع اللحامات والسيلر وآثار فصل الزجاج أو القص أو الوصل، وقارن هندسة الفتحة بالجانب الآخر.",
+  pillar_fl:"لانوس T150 — القائم A شمال: افحص اتصال القائم بالسقف والعتب وحافة الزجاج الأمامي وإطار فتحة الباب. راجع الفلنشات الداخلية وآثار الإصلاح خلف الكسوات، وقارن أبعاد الفتحة بالجانب الأيمن.",
+  sill_r:"لانوس T150 — العتب الأيمن: افحص الـ side sill والفلنشة السفلية ونقاط الرفع واتصال العتب بالقائمين A وB. راجع آثار الكوريك أو السحق أو القص واللحام، وافحص الحماية من الصدأ والسيلر عند الوصلات.",
+  sill_l:"لانوس T150 — العتب الأيسر: افحص الـ side sill والفلنشة السفلية ونقاط الرفع واتصال العتب بالقائمين A وB. قارن استقامة العتب وآثار الرفع بالجانب الآخر، وافحص السيلر والحماية الداخلية.",
+  ext_rr_fender:"لانوس T150 — الربع الخلفي وقوس العجلة: افحص الـ side outer والـ rear wheelhouse والفلنشة حول القوس واتصالها بالعتب والقائم C. راجع آثار الطرق أو اللحام البديل، وقارن شكل القوس والفتحات مع نوع الجسم.",
+  ext_rl_fender:"لانوس T150 — الربع الخلفي وقوس العجلة: افحص الـ side outer والـ rear wheelhouse والفلنشة حول القوس واتصالها بالعتب والقائم C. راجع آثار الطرق أو اللحام البديل، وقارن التماثل بالجانب الآخر.",
+  trunk_floor:"لانوس T150 — أرضية الشنطة والخلفية: افحص الـ rear frame والـ underbody وحوض الاستبن واللوح الخلفي ونهايات الأعضاء الطولية. قارن القطريات على الجانبين كما يوصي دليل القياس، واختر مخطط Notchback أو Hatchback الصحيح.",
+  roof:"لانوس T150 — السقف وفتحات الزجاج: افحص مجاري السقف واتصالها بالقائمين A وB وC وحواف الزجاج الأمامي والخلفي. راجع آثار فك الزجاج أو إصلاح القوائم أو إعادة السيلر، وقارن تماثل الفتحات."
+ };
+ const note=lanos[itemId];
+ return note?{text:"شيفروليه لانوس T150 (مرجع 2009–2010) — "+note,source:"Daewoo/Chevrolet Lanos T150 Service Manual — Frame and Underbody dimensions, alignment checking and unitized body construction",url:"https://www.marekfatas.sk/download/manualy/manual_daewoo_lanos_servisny_manual_eng.pdf#page=1870",extraName:"Chevrolet Lanos T150 — Body Structure and Body Dimensions (2000–2010)",extraUrl:"https://cargeometry.org/chevrolet/1215-chevrolet-lanos-t150-20002010-body-dimensions.html",level:"manual-index"}:null;
+}
 const isElantraHD=label.includes(normModel("هيونداي إلنترا HD"));
 const isCorollaE210=label.includes(normModel("تويوتا كورولا E210"));
 if(isElantraHD&&Number.isFinite(year)&&year>=2007&&year<=2011){
