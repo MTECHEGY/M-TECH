@@ -307,7 +307,7 @@
         const finalReady=!!(ev&&ev.isFinal&&Number.isFinite(Number(ev.score)));
         const conditionPct=finalReady?clamp((Number(ev.score)-85)*0.5,-15,5):0;
         const fair=Math.min(Number(exactIndex.max),Math.max(Number(exactIndex.min),roundPrice(Number(exactIndex.average)*(1+conditionPct/100))));
-        return {ok:true,status:"priced",sourceType:"market_index",brand:info.brandLabel,model:info.model,modelLabel:info.modelLabel,year,
+        return {ok:true,status:"priced",sourceType:"market_index",brand:info.brandLabel,model:info.model,modelLabel:info.modelLabel,year,referenceYear:year,
           count:null,yearMode:"مؤشر أسعار شهري منشور لنفس الموديل والسنة",min:Number(exactIndex.min),average:Number(exactIndex.average),max:Number(exactIndex.max),
           fair,baseFair:roundPrice(Number(exactIndex.average)),mileagePct:0,conditionPct,currentKm:null,medianKm:null,mileageSampleCount:0,
           modelMatchScore:info.matchScore||0,confidence:"مرجعي محدود",finalReady,score:finalReady?Number(ev.score):null,
