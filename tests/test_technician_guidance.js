@@ -31,7 +31,8 @@ const cases = [
   ["شيفروليه أفيو (تجميع مصري)", 2015, "trunk_floor", "أفيو T300"],
   ["كيا بيكانتو", 2008, "engine_bay", "بيكانتو SA"],
   ["كيا بيكانتو", 2014, "chassis_leg_fr", "بيكانتو TA"],
-  ["كيا بيكانتو", 2020, "pillar_fr", "بيكانتو JA"]
+  ["كيا بيكانتو", 2020, "pillar_fr", "بيكانتو JA"],
+  ["شيفروليه لانوس (تجميع مصري)", 2010, "chassis_leg_fr", "لانوس T150"]
 ];
 
 for (const [model, year, itemId, expectedText] of cases) {
@@ -51,7 +52,8 @@ for (const [model, year] of [
   ["شيفروليه أفيو (تجميع مصري)", 2019],
   ["شيفروليه أوبترا (الشكل القديم 2005–2013)", 2014],
   ["كيا بيكانتو", 2004],
-  ["كيا بيكانتو", 2024]
+  ["كيا بيكانتو", 2024],
+  ["شيفروليه لانوس (تجميع مصري)", 2011]
 ]) {
   const result = guidance(model, year, "engine_bay");
   assert.notEqual(result?.level, "manual-index", `generation/year leakage for ${model} ${year}`);
