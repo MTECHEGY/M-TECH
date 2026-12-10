@@ -369,8 +369,9 @@ function marketModelAliasNames(info){
   const isTucson=isHyundai&&(target.includes("توسان")||target.includes("tucson"));
   if(!isTucson)return [String(info&&info.target||"")].filter(Boolean);
   const year=Number(info&&info.year);
-  const explicitTL=/(^|\s)tl($|\s)/.test(target);
-  const explicitNX4=/(^|\s)nx4($|\s)/.test(target);
+  const targetTokens=target.split(" ").filter(Boolean);
+  const explicitTL=targetTokens.includes("tl");
+  const explicitNX4=targetTokens.includes("nx4");
   if(explicitTL)return year>=2016&&year<=2020?["Tucson GDI"]:[];
   if(explicitNX4)return year>=2021&&year<=2026?["Tucson"]:[];
   if(year>=2016&&year<=2020)return ["Tucson GDI"];
