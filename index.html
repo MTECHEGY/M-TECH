@@ -487,14 +487,6 @@ function marketModelAliasNames(info){
   if(brand==="mg"&&(target==="5"||target.includes("ام جي 5")||target.includes("mg 5")))aliases.push("5");
   return [...new Set(aliases.map(marketNorm).filter(Boolean))];
 }
-function marketModelMatchesName(info,name){
-  const n=marketNorm(name);
-  if(!n)return false;
-  if(marketModelAliasNames(info).includes(n))return true;
-  const keywordTokens=marketNorm(info&&info.keywords||"").split(/\s+/).filter(Boolean);
-  const candidateTokens=n.split(/\s+/).filter(Boolean);
-  return candidateTokens.length>0&&candidateTokens.every(token=>keywordTokens.includes(token)||(/^\d{3,4}$/.test(token)&&keywordTokens.some(k=>new RegExp("^"+token+"[a-z]$","i").test(k))));
-}
 function marketYearAllowed(info,year){
   const y=Number(year),range=info&&info.modelYears;
   return Number.isFinite(y)&&(!range||(y>=range.min&&y<=range.max));
@@ -524,17 +516,26 @@ function marketHasEnoughListings(rows){
   return keys.length?new Set(keys).size>=3:(rows||[]).length>=3;
 }
 function marketModelMatchesName(info,name){
-  const aliases=marketModelAliasNames(info);
-  if(!aliases.length)return false;
   const n=marketNorm(name);
-  if(aliases.some(alias=>marketNorm(alias)===n))return true;
-  if(aliases.length===1&&aliases[0]!==String(info&&info.target||""))return false;
-  const target=marketNorm(info&&info.target||"");
-  if(!n||!target)return false;
-  if(n===target||n.includes(target)||target.includes(n))return true;
-  const tokens=target.split(" ").filter(t=>t.length>1);
-  const overlap=tokens.filter(t=>n.split(" ").includes(t)).length;
-  return overlap>=Math.min(2,tokens.length)&&tokens.length>0;
+  if(!n||!info)return false;
+  const aliases=marketModelAliasNames(info).map(marketNorm).filter(Boolean);
+  if(aliases.includes(n))return true;
+  const selectedGeneration=marketGenerationCode(info.model||info.target||"");
+  const candidateGeneration=marketGenerationCode(n);
+  // A named generation must never borrow listings from a different named generation.
+  if(candidateGeneration&&selectedGeneration&&candidateGeneration!==selectedGeneration)return false;
+  if(candidateGeneration&&!selectedGeneration)return false;
+  const brandTokens=new Set([
+    ...marketNorm(info.brand||"").split(/\s+/),
+    ...marketBrandKey(info.brand||"").split(/\s+/)
+  ].filter(Boolean));
+  const candidateTokens=n.split(/\s+/).filter(token=>token&&!brandTokens.has(token));
+  if(!candidateTokens.length)return false;
+  const keywordTokens=new Set(marketNorm(info.keywords||"").split(/\s+/).filter(Boolean));
+  const targetTokens=new Set(marketNorm(info.target||"").split(/\s+/).filter(Boolean));
+  // Require every meaningful token in the market name to exist in the selected
+  // micron model's own keywords/label; never match on a loose shared word.
+  return candidateTokens.every(token=>keywordTokens.has(token)||targetTokens.has(token));
 }
 function marketModelInfo(fields){
   const raw=String(fields.carModel||"").trim();
