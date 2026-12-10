@@ -30,8 +30,9 @@ vm.runInNewContext(
   extractFunction("marketModelAliasNames") + "\n" +
   extractFunction("marketModelMatchesName") + "\n" +
   extractFunction("marketMonthIsRecent") + "\n" +
-  extractFunction("marketMonthlyIndexFor") +
-  "\nthis.brandKey = marketBrandKey; this.aliasNames = marketModelAliasNames; this.matches = marketModelMatchesName; this.monthlyIndex = marketMonthlyIndexFor;",
+  extractFunction("marketMonthlyIndexFor") + "\n" +
+  extractFunction("marketHasEnoughListings") +
+  "\nthis.brandKey = marketBrandKey; this.aliasNames = marketModelAliasNames; this.matches = marketModelMatchesName; this.monthlyIndex = marketMonthlyIndexFor; this.enough = marketHasEnoughListings;",
   context
 );
 
@@ -63,6 +64,27 @@ assert.equal(context.brandKey("هيونداي"), "hyundai");
 assert.equal(context.brandKey("Hyundai"), "hyundai");
 assert.equal(context.brandKey("نيسان"), "nissan");
 assert.equal(context.brandKey("Nissan"), "nissan");
+
+
+const marketDb = JSON.parse(fs.readFileSync("market-database.json", "utf8"));
+const tucson2018Rows = marketDb.records.filter(r =>
+  context.brandKey(r.brand) === context.brandKey(tl2018.brand) &&
+  context.matches(tl2018, r.carModel) && Number(r.year) === 2018
+);
+assert.equal(tucson2018Rows.length, 3, "Tucson TL 2018 must resolve to the three real Tucson GDI listings");
+assert.deepEqual(tucson2018Rows.map(r => Number(r.price)).sort((a,b)=>a-b), [1200000,1280000,1325000]);
+
+const tucson2019Rows = marketDb.records.filter(r =>
+  context.brandKey(r.brand) === context.brandKey(tl2019.brand) &&
+  context.matches(tl2019, r.carModel) && Number(r.year) === 2019
+);
+assert.equal(tucson2019Rows.length, 4, "Tucson TL 2019 must resolve to its four exact-year GDI listings");
+assert.deepEqual(tucson2019Rows.map(r => Number(r.price)).sort((a,b)=>a-b), [1180000,1330000,1330000,1450000]);
+
+assert.equal(context.enough([{listing_id:"1"},{listing_id:"2"}]), false);
+assert.equal(context.enough([{listing_id:"1"},{listing_id:"2"},{listing_id:"3"}]), true);
+assert.equal(context.enough([{listing_id:"1"},{listing_id:"1"},{listing_id:"2"}]), false,
+  "duplicate listing IDs must not count as independent market comparables");
 
 const sunny2020 = { brand: "نيسان", target: "صني n17", year: 2020 };
 const currentSunnyIndex = {
