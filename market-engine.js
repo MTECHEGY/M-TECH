@@ -112,20 +112,36 @@
       marketMatchLabel:clean(mapped.marketBrand)+" — "+marketModel };
   }
   function stats(rows, targetYear) {
+    // Keep source listings intact; reject implausible values only during calculation.
     const vals = rows.map(r => {
       const diff = targetYear - Number(r.year);
       const yearAdjusted = Number(r.price) * Math.pow(1.045, diff);
-      return { price:yearAdjusted, km:Number.isFinite(Number(r.km)) && r.km !== null ? Number(r.km) : null };
-    }).filter(x => Number.isFinite(x.price) && x.price > 10000);
+      const km = r.km == null || r.km === "" ? null : Number(r.km);
+      return { price:yearAdjusted, km:Number.isFinite(km) && km >= 0 ? km : null };
+    }).filter(x => Number.isFinite(x.price) && x.price >= 50000 && x.price <= 50000000);
     if (vals.length < 3) return null;
-    const prices = vals.map(x=>x.price).sort((a,b)=>a-b);
-    const mean = prices.reduce((a,b)=>a+b,0)/prices.length;
-    const median = prices[Math.floor((prices.length-1)/2)];
-    const q1 = prices[Math.floor((prices.length-1)*0.25)];
-    const q3 = prices[Math.ceil((prices.length-1)*0.75)];
-    const kms = vals.map(x=>x.km).filter(x=>x!==null).sort((a,b)=>a-b);
-    return { count:prices.length, min:prices[0], average:mean, max:prices[prices.length-1], median, q1, q3,
-      medianKm:kms.length?kms[Math.floor((kms.length-1)/2)]:null };
+    const ordered = vals.map(x=>x.price).sort((a,b)=>a-b);
+    const quantile = (a,p) => a[Math.min(a.length-1,Math.max(0,Math.floor((a.length-1)*p)))];
+    let usable = vals;
+    // IQR + median guard, only with >=5 observations; retain at least 3 comparables.
+    if (ordered.length >= 5) {
+      const q1Fence=quantile(ordered,.25), q3Fence=quantile(ordered,.75);
+      const spread=q3Fence-q1Fence, med=quantile(ordered,.5);
+      if (spread>0) {
+        const low=Math.max(q1Fence-1.5*spread,med*.45);
+        const high=Math.min(q3Fence+1.5*spread,med*2.2);
+        const filtered=vals.filter(x=>x.price>=low && x.price<=high);
+        if (filtered.length>=3) usable=filtered;
+      }
+    }
+    const prices=usable.map(x=>x.price).sort((a,b)=>a-b);
+    const mean=prices.reduce((a,b)=>a+b,0)/prices.length;
+    const median=quantile(prices,.5), q1=quantile(prices,.25), q3=quantile(prices,.75);
+    // Implausible odometers stay in source data but never calibrate mileage.
+    const kms=usable.map(x=>x.km).filter(x=>x!==null && x<=600000).sort((a,b)=>a-b);
+    return {count:prices.length,rawCount:vals.length,rejectedPriceCount:vals.length-usable.length,
+      min:prices[0],average:mean,max:prices[prices.length-1],median,q1,q3,
+      mileageCount:kms.length,medianKm:kms.length?quantile(kms,.5):null};
   }
   function roundPrice(n) { return Math.round(n/5000)*5000; }
   function manualReference(fields, info, year, ev) {
@@ -191,7 +207,10 @@
     return { ok:true,status:"priced",brand:info.brandLabel,model:info.model,modelLabel:info.modelLabel,year,
       count:summary.count,referenceYear,yearMode,min:Math.round(min),average:Math.round(average),max:Math.round(max),
       fair,baseFair:roundPrice(center),mileagePct,conditionPct,currentKm:Number.isFinite(currentKm)?currentKm:null,
-      medianKm:summary.medianKm===null?null:Math.round(summary.medianKm),finalReady,score:finalReady?Number(ev.score):null,
+      medianKm:summary.medianKm===null?null:Math.round(summary.medianKm),mileageSampleCount:summary.mileageCount,
+      rawCount:summary.rawCount,rejectedPriceCount:summary.rejectedPriceCount,modelMatchScore:info.matchScore||0,
+      confidence:summary.count>=8 && Math.abs(referenceYear-year)<=1 && (info.matchScore||0)>=100 ? "مرتفع" : summary.count>=4 ? "متوسط" : "محدود",
+      finalReady,score:finalReady?Number(ev.score):null,
       source:DB.source||"قاعدة M-Tech المحلية",updatedAt:DB.updatedAt||"",observedAt:rows.map(r=>r.observed_at).sort().slice(-1)[0]||"",
       disclaimer:"الأسعار هي أسعار طلب منشورة وليست أسعار صفقات بيع نهائية؛ السعر النهائي يتأثر بالفئة والتجهيزات وحالة السيارة والمعاينة."
     };
