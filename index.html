@@ -561,6 +561,21 @@ function rememberMissingMarketModel(info){
 function missingMarketModelCount(){
   try{const rows=JSON.parse(localStorage.getItem(MARKET_MISSING_KEY)||"[]");return Array.isArray(rows)?rows.filter(r=>r&&r.status!=="added").length:0}catch{return 0}
 }
+function marketFindGenerationConflict(info,db){
+  if(!info||!info.generation||info.year===null)return null;
+  const pool=[...(db.marketRanges||[]),...(db.records||[]),...(db.benchmarks||[])];
+  const hits=pool.filter(row=>{
+    const rowYear=Number(row.year);
+    const otherGeneration=marketGenerationCode(row.carModel||"");
+    return marketBrandKey(row.brand)===marketBrandKey(info.brand)&&
+      Number.isFinite(rowYear)&&Math.abs(rowYear-info.year)<=1&&
+      otherGeneration&&otherGeneration!==info.generation&&
+      marketSameModelFamily({brand:info.brand,keywords:info.keywords},{brand:info.brand,keywords:String(row.carModel||"")});
+  });
+  if(!hits.length)return null;
+  const first=hits[0];
+  return{carModel:first.carModel,year:first.year,generation:marketGenerationCode(first.carModel),count:hits.length};
+}
 function marketCompare(fields,db){
   const info=marketModelInfo(fields);
   if(info.ambiguousGeneration||info.yearOutOfRange)return{ok:false,found:false,info:info,message:info.message};
@@ -595,7 +610,12 @@ function marketCompare(fields,db){
       const nearest=Math.min(...bench.map(r=>Math.abs(Number(r.year)-info.year)));
       bench=bench.filter(r=>Math.abs(Number(r.year)-info.year)===nearest);
     }
-    if(!bench.length){const missingCount=rememberMissingMarketModel(info);return{ok:true,found:false,info:info,missingRecorded:missingCount!==null,message:"لا توجد 3 إعلانات مقارنة موثوقة أو مؤشر سوق منشور لهذا الموديل والسنة. تم تسجيله تلقائياً ضمن قائمة تحديث مكتبة الأسعار ("+(missingCount===null?"تعذر حفظ القائمة":missingCount+" موديل") +"). لن يتم اختراع سعر أو تثبيت تقدير غير موثق؛ يمكنك إدخال سعر موثق يدوياً."}};
+    if(!bench.length){
+      const conflict=marketFindGenerationConflict(info,db);
+      if(conflict)return{ok:true,found:false,info:info,generationConflict:conflict,message:"تنبيه مطابقة بين المكتبتين: توجد بيانات سعرية باسم "+conflict.carModel+" لسنة "+conflict.year+"، لكن موديل الميكرون المختار هو "+info.model+" ("+info.generation.toUpperCase()+"). لم نخلط الجيلين أو نعتمد سعراً غير مطابق. راجع الجيل المسجل أو بيانات مصدر السعر."};
+      const missingCount=rememberMissingMarketModel(info);
+      return{ok:true,found:false,info:info,missingRecorded:missingCount!==null,message:"لا توجد 3 إعلانات مقارنة موثوقة أو مؤشر سوق منشور لهذا الموديل والسنة. تم تسجيله تلقائياً ضمن قائمة تحديث مكتبة الأسعار ("+(missingCount===null?"تعذر حفظ القائمة":missingCount+" موديل") +"). لن يتم اختراع سعر أو تثبيت تقدير غير موثق؛ يمكنك إدخال سعر موثق يدوياً."}
+    };
     rows=bench.map(r=>({carModel:r.carModel,year:r.year,price:r.median,source:"Benchmark M-Tech",observed_at:r.month||db.updatedAt,km:null,city:""}));
   }
   rows=rows.sort((a,b)=>Math.abs(Number(a.year||info.year)-info.year)-Math.abs(Number(b.year||info.year)-info.year)||String(b.observed_at||"").localeCompare(String(a.observed_at||"")));
@@ -620,6 +640,10 @@ function renderMarketBands(result){
   const countLabel=result.count===null?"مؤشر سوق شهري":"عدد المقارنات: "+result.count;
   const meta=h("p",{class:"xs mut b",style:"margin:7px 0 0;line-height:1.6"},countLabel+" · سنوات المرجع: "+(result.years.join("، ")||"غير محدد")+" · "+result.source);
   box.appendChild(meta);
+  if(result.info&&result.info.micronReference){
+    const mr=result.info.micronReference;
+    box.appendChild(h("p",{class:"xs mut b",style:"margin:4px 0 0;line-height:1.6"},"هوية الموديل من مكتبة الميكرون: "+result.info.model+" · نطاق الدهان المرجعي: "+mr.min+"–"+mr.max+" ميكرون · تمت مطابقة الجيل قبل قراءة الأسعار."));
+  }
   if(result.suggested){
     const reason=result.score===null?"الوسيط لعدم توفر نتيجة فحص":result.score>=90?"الحد الأعلى كمرجع تفاوضي لحالة فنية ممتازة":result.score>=78?"الوسيط كمرجع تفاوضي لحالة جيدة جداً":"الحد الأدنى كمرجع تحفظي للحالة المسجلة";
     box.appendChild(h("div",{class:"alert sky",style:"margin-top:8px"},"المرجع المقترح: "+marketEgp(result.suggested)+" — "+reason));
