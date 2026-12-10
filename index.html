@@ -536,7 +536,7 @@ const matched=matchModel(carModel||"");
 if(!matched)return null;
 const year=parseInt(String(modelYear||"").replace(/[^0-9٠-٩۰-۹]/g,"").replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)),10);
 const label=normModel(matched.matchedLabel);
-const isElantraMD=label.includes(normModel("هيونداي إلنترا MD"))&&Number.isFinite(year)&&year>=2012&&year<=2016;
+const isElantraMD=label.includes(normModel("هيونداي إلنترا MD"))&&Number.isFinite(year)&&year>=2012&&year<=2015;
 if(isElantraMD){
  const md={
   front_core_support:"إلنترا MD — الصدر والواجهة الأمامية: افحص الـ radiator support والحوامل الجانبية والعارضة، واتصالها بالـ fender apron والـ front side member. راجع انتظام نقاط اللحام والسيلر وقواعد الفوانيس، وقارن القطرين ونقاط التثبيت يميناً ويساراً. افصل بين الجزء الأمامي القابل للاستبدال وبين عضو الشاسيه الطولي.",
@@ -557,7 +557,7 @@ if(isElantraMD){
  const note=md[itemId];
  return note?{text:"هيونداي إلنترا MD (2012–2016) — "+note,source:"Hyundai Elantra MD Body Repair Manual (2012–2016) — أبعاد الهيكل ونقاط القياس وإجراءات الألواح",url:"https://cargeometry.org/hyundai/1073-hyundai-elantra-md-2012-2015-body-dimensions.html",extraName:"Hyundai Elantra MD Service Manual — Measurement Method and General Body Dimensions",extraUrl:"https://www.hemanual.org/measurement_method-1939.html",level:"manual-index"}:null;
 }
-const isOptra=label.includes(normModel("شيفروليه أوبترا (الشكل القديم 2005–2013)"))&&Number.isFinite(year)&&year>=2005&&year<=2013;
+const isOptra=label.includes(normModel("شيفروليه أوبترا (الشكل القديم 2005–2013)"))&&Number.isFinite(year)&&year>=2005&&year<=2009;
 if(isOptra){
  const optra={
   front_core_support:"أوبترا القديمة — الصدر والواجهة: مرجع Nubira/Lacetti/Optra يفصل FRONT PANEL عن ENGINE ROOM وFRONT FRAME. افحص حامل الردياتير والعارضة وحوامل الفوانيس واتصالها بالرفارف الداخلية وأطراف الشاسيه؛ راجع آثار استبدال الصدر أو تغيير مواضع التثبيت، ولا تخلط بين الصدر الأمامي والعضو الطولي الحامل.",
@@ -577,10 +577,10 @@ if(isOptra){
   roof:"أوبترا القديمة — السقف وفتحات الزجاج: راجع إطار الزجاج الأمامي والخلفي ومجاري السقف واتصالها بالقائمين A وC. دليل الجسم يفصل WINDSHIELD AND REAR GLASS ضمن رسومات إصلاح الفتحات؛ افحص آثار فك الزجاج أو تغيير الإطار أو إعادة السيلر وقارن تماثل الفتحات."
  };
  const note=optra[itemId];
- return note?{text:"شيفروليه أوبترا القديمة (2005–2013) — "+note,source:"Daewoo Nubira / Lacetti / Chevrolet Optra Body Repair & Service Manual (2004) — Body Repair Procedures and Body Dimensions; تطابق النسخة والسوق مطلوب",url:"https://www.eserviceinfo.com/downloadsm/17951/Daewoo_Nubira/Lacetti.html",extraName:"Chevrolet Optra / Lacetti — Body Dimensions: Underbody, Front Panel, Engine Room, Back Panel Lower, Side Outer and Gap Chart",extraUrl:"https://www.eserviceinfo.com/preview_html.php?fileid=17940&previewid=8865",level:"manual-index"}:null;
+ return note?{text:"شيفروليه أوبترا القديمة (2005–2009) — "+note,source:"GM Chevrolet Optra Service Manual (2005–2009) — Body Repair, body dimensions, pillar/quarter/floor sectioning and radiator support",url:"https://gm.saturn.team/Chevrolet/Optra/2005/50/30/4303",extraName:"Chevrolet Optra — Front/Rear Frame and Floor Reference Dimensions",extraUrl:"https://gm.saturn.team/Chevrolet/Optra/2005/50/30/4307/47338",level:"manual-index"}:null;
 }
 const isRioUB=label.includes(normModel("كيا ريو UB (سيدان / هاتشباك)"))&&Number.isFinite(year)&&year>=2012&&year<=2017;
-const isRioYB=label.includes(normModel("كيا ريو YB"))&&Number.isFinite(year)&&year>=2018&&year<=2024;
+const isRioYB=label.includes(normModel("كيا ريو YB"))&&Number.isFinite(year)&&year>=2018&&year<=2023;
 const isAveoT250=label.includes(normModel("شيفروليه أفيو (تجميع مصري)"))&&Number.isFinite(year)&&year>=2007&&year<=2011;
 const isAveoT300=label.includes(normModel("شيفروليه أفيو (تجميع مصري)"))&&Number.isFinite(year)&&year>=2013&&year<=2018;
 if(isRioUB||isRioYB||isAveoT250||isAveoT300){
@@ -1043,7 +1043,7 @@ const isAccentRB=label.includes(normModel("هيونداي أكسنت RB (تجم�
 const isQashqaiJ11=(label.includes(normModel("نيسان قشقاي J10 / J11"))&&Number.isFinite(year)&&year>=2014&&year<=2017)||(label.includes(normModel("نيسان قشقاي J11 فيس ليفت"))&&Number.isFinite(year)&&year>=2018&&year<=2020);
 const isPeugeot301=label.includes(normModel("بيجو 301"))&&Number.isFinite(year)&&year>=2014&&year<=2022;
 const isQashqaiJ12ICE=label.includes(normModel("نيسان قشقاي J12 (الشكل الجديد / e-Power)"))&&Number.isFinite(year)&&year>=2022&&year<=2023;
-const isCeratoTD=label.includes(normModel("كيا سيراتو TD (2009–2013)"))&&Number.isFinite(year)&&year>=2009&&year<=2013;
+const isCeratoTD=label.includes(normModel("كيا سيراتو TD (2009–2013)"))&&Number.isFinite(year)&&year>=2009&&year<=2012;
 const isCamryXV50=label.includes(normModel("تويوتا كامري XV40 / XV50"))&&Number.isFinite(year)&&year>=2012&&year<=2017;
 const isCeratoYD=label.includes(normModel("كيا سيراتو YD / K3 (2014–2018)"))&&Number.isFinite(year)&&year>=2014&&year<=2018;
 const isAstraK=label.includes(normModel("أوبل أسترا K / L"))&&Number.isFinite(year)&&year>=2018&&year<=2021;
