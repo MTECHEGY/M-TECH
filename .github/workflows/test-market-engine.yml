@@ -37,6 +37,8 @@ jobs:
         run: node --check market-engine.js
       - name: Run market valuation regression tests
         run: node tests/test_market_engine.js
+      - name: Run market UI model matching regression tests
+        run: node tests/test_market_ui_matching.js
       - name: Run model-specific technician guidance regression tests
         run: node tests/test_technician_guidance.js
       - name: Check inspection intelligence syntax
