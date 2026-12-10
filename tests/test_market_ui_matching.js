@@ -113,9 +113,12 @@ const currentSunnyIndex = {
   min: 553000, average: 577000, max: 601000, month: "2026-11",
   source: "Hatla2ee monthly used-price index"
 };
-const currentDb = { marketRanges: [currentSunnyIndex] };
+const currentDb = { updatedAt: "2026-12-06T00:00:00.000Z", marketRanges: [currentSunnyIndex] };
 assert.equal(context.monthlyIndex(sunny2020, currentDb), currentSunnyIndex,
   "a fresh exact-year monthly index should be selected through Arabic model and brand aliases");
+assert.equal(context.monthIsRecent("2026-10", "2026-12-06T00:00:00.000Z"), true);
+assert.equal(context.monthIsRecent("2026-09", "2026-12-06T00:00:00.000Z"), false,
+  "the rolling three-month window must use the database snapshot date rather than a device clock");
 assert.equal(context.monthlyIndex(sunny2020, { marketRanges: [{ ...currentSunnyIndex, month: "2026-08" }] }), null,
   "monthly indexes older than the rolling three-month window must be ignored");
 assert.equal(context.monthlyIndex(sunny2020, { marketRanges: [{ ...currentSunnyIndex, month: "2027-01" }] }), null,
