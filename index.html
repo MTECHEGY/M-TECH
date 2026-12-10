@@ -383,27 +383,26 @@ function marketBrandKey(value){
 function marketModelAliasNames(info){
   const brand=marketBrandKey(info&&info.brand||"");
   const target=marketNorm(info&&info.target||"");
-  const isHyundai=brand==="hyundai";
-  const isTucson=isHyundai&&(target.includes("توسان")||target.includes("tucson"));
-  if(!isTucson)return [String(info&&info.target||"")].filter(Boolean);
-  const year=Number(info&&info.year);
-  const targetTokens=target.split(" ").filter(Boolean);
-  const explicitTL=targetTokens.includes("tl");
-  const explicitNX4=targetTokens.includes("nx4");
-  if(explicitTL)return year>=2016&&year<=2020?["Tucson GDI"]:[];
-  if(explicitNX4)return year>=2021&&year<=2026?["Tucson"]:[];
-  if(year>=2016&&year<=2020)return ["Tucson GDI"];
-  if(year>=2021&&year<=2026)return ["Tucson"];
+  if(brand==="hyundai"&&(target.includes("توسان")||target.includes("tucson"))){
+    const year=Number(info&&info.year);
+    const targetTokens=target.split(" ").filter(Boolean);
+    const explicitTL=targetTokens.includes("tl");
+    const explicitNX4=targetTokens.includes("nx4");
+    if(explicitTL)return year>=2016&&year<=2020?["Tucson GDI"]:[];
+    if(explicitNX4)return year>=2021&&year<=2026?["Tucson"]:[];
+    if(year>=2016&&year<=2020)return ["Tucson GDI"];
+    if(year>=2021&&year<=2026)return ["Tucson"];
+  }
   if(brand==="nissan"&&(target.includes("صني")||target.includes("sunny")))return ["Sunny"];
   if(brand==="kia"&&(target.includes("سبورتاج")||target.includes("sportage")))return ["Sportage"];
   if(brand==="kia"&&(target.includes("سيراتو")||target.includes("cerato")))return ["Cerato"];
   if(brand==="toyota"&&(target.includes("كورولا")||target.includes("corolla")))return ["Corolla"];
   if(brand==="renault"&&(target.includes("لوجان")||target.includes("logan")))return ["Logan"];
-  if(brand==="mg"&&(target==="5"||target.includes(" ام جي 5")||target.includes("mg 5")))return ["5"];
+  if(brand==="mg"&&(target==="5"||target.includes("ام جي 5")||target.includes("mg 5")))return ["5"];
   return [String(info&&info.target||"")].filter(Boolean);
 }
 function marketMonthIsRecent(value){
-  const match=/^(\\d{4})-(\\d{2})$/.exec(String(value||"").trim());
+  const match=/^(\d{4})-(\d{2})$/.exec(String(value||"").trim());
   if(!match)return false;
   const now=new Date();
   const currentMonth=now.getFullYear()*12+now.getMonth();
