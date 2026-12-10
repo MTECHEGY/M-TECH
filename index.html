@@ -557,6 +557,28 @@ if(isElantraMD){
  const note=md[itemId];
  return note?{text:"هيونداي إلنترا MD (2012–2016) — "+note,source:"Hyundai Elantra MD Body Repair Manual (2012–2016) — أبعاد الهيكل ونقاط القياس وإجراءات الألواح",url:"https://cargeometry.org/hyundai/1073-hyundai-elantra-md-2012-2015-body-dimensions.html",extraName:"Hyundai Elantra MD Service Manual — Measurement Method and General Body Dimensions",extraUrl:"https://www.hemanual.org/measurement_method-1939.html",level:"model-oem-reference"}:null;
 }
+const isOptra=label.includes(normModel("شيفروليه أوبترا (الشكل القديم 2005–2013)"))&&Number.isFinite(year)&&year>=2005&&year<=2013;
+if(isOptra){
+ const optra={
+  front_core_support:"أوبترا القديمة — الصدر والواجهة: مرجع Nubira/Lacetti/Optra يفصل FRONT PANEL عن ENGINE ROOM وFRONT FRAME. افحص حامل الردياتير والعارضة وحوامل الفوانيس واتصالها بالرفارف الداخلية وأطراف الشاسيه؛ راجع آثار استبدال الصدر أو تغيير مواضع التثبيت، ولا تخلط بين الصدر الأمامي والعضو الطولي الحامل.",
+  engine_bay:"أوبترا القديمة — الحوض والبطاحات: افحص ENGINE ROOM ومواضع الـ shock absorber housing والرفارف الداخلية واتصالها بالـ front frame والـ cowl. راجع تماثل قواعد المساعد وصفوف اللحام والسيلر، وابحث عن آثار سحب أو استبدال أو تشوه ممتد إلى إطار الباب أو الأرضية.",
+  chassis_leg_fr:"أوبترا القديمة — فردة الشاسيه الأمامية يمين: افحص الـ front frame والـ underbody من منطقة الصدر حتى نقاط تثبيت التعليق والـ subframe. راجع الطيات والالتواء وآثار السحب أو الوصل، واستخدم نقاط القياس المرجعية والقطريات المطابقة لنسخة الجسم؛ لا تنقل قياسات الهاتشباك إلى السيدان.",
+  chassis_leg_fl:"أوبترا القديمة — فردة الشاسيه الأمامية شمال: افحص الـ front frame والـ underbody من الصدر إلى نقاط تثبيت التعليق، مع مراجعة السطح السفلي والفلنشات. قارن القياسات القطرية والتماثل مع الجانب الأيمن، وابحث عن لحام أو تسخين أو إصلاح سابق غير متجانس.",
+  pillar_fr:"أوبترا القديمة — القائم A يمين وفتحة الباب: دليل الجسم يدرج FRAME DOOR OPENING كمنطقة بنيوية مستقلة. افحص اتصال القائم بالسقف والعتب وحافة الزجاج، وصفوف اللحام الداخلية؛ راجع هل امتد الضرر إلى inner roof frame أو inner door-opening frame أو الأرضية قبل اعتبار الإصلاح سطحياً.",
+  pillar_fl:"أوبترا القديمة — القائم A شمال وفتحة الباب: افحص اتصال القائم بالسقف والعتب وحافة الزجاج الأمامي، والفلنشات الداخلية خلف الكسوات. راجع آثار سحب أو قطع أو وصل، وتأكد أن inner door-opening frame والأرضية لم يتأثرا؛ قارن أبعاد الفتحة بالجانب الآخر.",
+  pillar_mr:"أوبترا القديمة — القائم B يمين: افحص إطار فتحة الباب من السقف حتى العتب، واتصال الـ side outer بالـ inner door-opening frame. راجع استمرارية اللحامات والسيلر وآثار فصل أو وصل القائم، وافحص قواعد الحزام واستقامة فتحتي الباب الأمامي والخلفي.",
+  pillar_ml:"أوبترا القديمة — القائم B شمال: افحص إطار فتحة الباب من السقف حتى العتب، واتصال الـ side outer بالـ inner door-opening frame. راجع استمرارية اللحامات والسيلر وآثار فصل أو وصل القائم، وقارن هندسة الفتحات وقواعد الحزام بالجانب الأيمن.",
+  sill_r:"أوبترا القديمة — العتب الأيمن: افحص الـ side outer والعتب الداخلي والفلنشة السفلية ونقاط الرفع، واتصالها بإطار فتحة الباب عند القائمين A وB. راجع آثار الكوريك أو السحق أو القص واللحام، وتأكد من عدم امتداد الضرر إلى الأرضية أو التقوية الداخلية.",
+  sill_l:"أوبترا القديمة — العتب الأيسر: افحص الـ side outer والعتب الداخلي والفلنشة السفلية ونقاط الرفع، واتصالها بإطار فتحة الباب عند القائمين A وB. قارن استقامة العتب وآثار الإصلاح بالجانب الآخر، وافحص امتداد الضرر إلى الأرضية والتقويات الداخلية.",
+  ext_rr_fender:"أوبترا القديمة — الربع الخلفي والرفرف الجانبي: افحص SIDE OUTER حول قوس العجلة والفلنشة الداخلية ووصلة الربع بالعتب والقائم C. راجع آثار الطرق أو التخريم أو اللحام البديل، وقارن شكل القوس والفتحات والسيلر. تأكد من اختيار مخطط Notchback للسيدان أو Hatchback للهاتشباك.",
+  ext_rl_fender:"أوبترا القديمة — الربع الخلفي والرفرف الجانبي: افحص SIDE OUTER حول قوس العجلة والفلنشة الداخلية ووصلة الربع بالعتب والقائم C. راجع آثار الطرق أو التخريم أو اللحام البديل، وقارن شكل القوس والفتحات والسيلر. تأكد من اختيار مخطط Notchback للسيدان أو Hatchback للهاتشباك.",
+  trunk_floor:"أوبترا القديمة — أرضية الشنطة والخلفية: افحص BACK PANEL LOWER والـ rear frame والـ underbody وحوض الاستبن، ثم اتصال الأرضية بالجانبين واللوح الخلفي. راجع التجاعيد والقطريات وآثار سحب أو استبدال الجزء الخلفي، وافحص وجود مياه أو صدأ داخل الحوض.",
+  ext_trunk:"أوبترا القديمة — غطاء الشنطة وفتحتها: قارن الفواصل وفق Gap Chart الخاص بنسخة Notchback، وافحص قواعد المفصلات والقفل والـ striker والرف الخلفي واللوح الخلفي. لا تعتبر ضبط الغطاء وحده دليلاً على خبطة؛ اربط الفواصل بآثار الإصلاح في الربع والأرضية.",
+  roof:"أوبترا القديمة — السقف وفتحات الزجاج: راجع إطار الزجاج الأمامي والخلفي ومجاري السقف واتصالها بالقائمين A وC. دليل الجسم يفصل WINDSHIELD AND REAR GLASS ضمن رسومات إصلاح الفتحات؛ افحص آثار فك الزجاج أو تغيير الإطار أو إعادة السيلر وقارن تماثل الفتحات."
+ };
+ const note=optra[itemId];
+ return note?{text:"شيفروليه أوبترا القديمة (2005–2013) — "+note,source:"Daewoo Nubira / Lacetti / Chevrolet Optra Body Repair & Service Manual (2004) — Body Repair Procedures and Body Dimensions; تطابق النسخة والسوق مطلوب",url:"https://www.eserviceinfo.com/downloadsm/17951/Daewoo_Nubira/Lacetti.html",extraName:"Chevrolet Optra / Lacetti — Body Dimensions: Underbody, Front Panel, Engine Room, Back Panel Lower, Side Outer and Gap Chart",extraUrl:"https://www.eserviceinfo.com/preview_html.php?fileid=17940&previewid=8865",level:"model-oem-reference"}:null;
+}
 const isElantraHD=label.includes(normModel("هيونداي إلنترا HD"));
 const isCorollaE210=label.includes(normModel("تويوتا كورولا E210"));
 if(isElantraHD&&Number.isFinite(year)&&year>=2007&&year<=2011){
