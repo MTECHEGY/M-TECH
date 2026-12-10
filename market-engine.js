@@ -251,10 +251,14 @@
   function isRecentMarketMonth(value) {
     const match = /^(\d{4})-(\d{2})$/.exec(clean(value));
     if (!match) return false;
-    const now = new Date();
-    const currentMonth = now.getFullYear() * 12 + now.getMonth();
+    // Anchor the rolling window to the database snapshot, not the device clock.
+    // This keeps tests and field devices deterministic when their clock/timezone is wrong.
+    const snapshot = /^(\d{4})-(\d{2})/.exec(clean(DB && DB.updatedAt));
+    const reference = snapshot ? new Date(Number(snapshot[1]), Number(snapshot[2]) - 1, 1) : new Date();
+    const currentMonth = reference.getFullYear() * 12 + reference.getMonth();
     const targetMonth = Number(match[1]) * 12 + Number(match[2]) - 1;
-    return targetMonth <= currentMonth && targetMonth >= currentMonth - 2;
+    return Number(match[2]) >= 1 && Number(match[2]) <= 12 &&
+      targetMonth <= currentMonth && targetMonth >= currentMonth - 2;
   }
   function manualReference(fields, info, year, ev) {
     const ref = fields && fields.marketReference;
