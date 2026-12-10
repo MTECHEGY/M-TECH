@@ -33,7 +33,7 @@ for (const [name, exposed] of [
   ["marketMonthlyIndexFor", "monthlyIndex"],
   ["marketHasEnoughListings", "enough"]
 ]) {
-  vm.runInNewContext(extractFunction(name) + "\nthis." + exposed + " = " + name + ";", context);
+  vm.runInNewContext(extractFunction(name) + "\nthis." + name + " = " + name + "; this." + exposed + " = " + name + ";", context);
 }
 
 
@@ -68,6 +68,10 @@ assert.equal(context.brandKey("Nissan"), "nissan");
 
 
 const marketDb = JSON.parse(fs.readFileSync("market-database.json", "utf8"));
+context.marketModelInfo = fields => fields.info;
+context.evNow = () => null;
+context.rememberMissingMarketModel = () => 1;
+vm.runInNewContext(extractFunction("marketCompare") + "\nthis.compare = marketCompare;", context);
 const tucson2018Rows = marketDb.records.filter(r =>
   context.brandKey(r.brand) === context.brandKey(tl2018.brand) &&
   context.matches(tl2018, r.carModel) && Number(r.year) === 2018
@@ -88,6 +92,22 @@ assert.equal(context.enough([{listing_id:"1"},{listing_id:"1"},{listing_id:"2"}]
   "duplicate listing IDs must not count as independent market comparables");
 
 const sunny2020 = { brand: "نيسان", target: "صني n17", year: 2020 };
+
+const uiTucson2018 = context.compare({ info: tl2018 }, marketDb);
+assert.equal(uiTucson2018.found, true);
+assert.equal(uiTucson2018.count, 3);
+assert.equal(uiTucson2018.low, 1200000);
+assert.equal(uiTucson2018.average, 1268333);
+assert.equal(uiTucson2018.high, 1325000);
+
+const uiTucson2019 = context.compare({ info: tl2019 }, marketDb);
+assert.equal(uiTucson2019.found, true);
+assert.equal(uiTucson2019.count, 4);
+assert.equal(uiTucson2019.low, 1180000);
+assert.equal(uiTucson2019.average, 1322500);
+assert.equal(uiTucson2019.high, 1450000);
+
+
 const currentSunnyIndex = {
   brand: "Nissan", carModel: "Sunny", year: 2020,
   min: 553000, average: 577000, max: 601000, month: "2026-11",
@@ -102,5 +122,15 @@ assert.equal(context.monthlyIndex(sunny2020, { marketRanges: [{ ...currentSunnyI
   "future monthly indexes must be ignored");
 assert.equal(context.monthlyIndex(sunny2020, { marketRanges: [{ ...currentSunnyIndex, min: 700000, average: 600000 }] }), null,
   "invalid price ordering must never be accepted");
+
+const uiSunny2020 = context.compare({ info: sunny2020 }, marketDb);
+assert.equal(uiSunny2020.found, true);
+assert.equal(uiSunny2020.marketIndex, true);
+assert.equal(uiSunny2020.count, null);
+assert.equal(uiSunny2020.low, 553000);
+assert.equal(uiSunny2020.average, 577000);
+assert.equal(uiSunny2020.high, 601000);
+
+
 
 console.log("Market UI model, brand and monthly-index matching regression tests passed.");
