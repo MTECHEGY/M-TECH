@@ -1,0 +1,32 @@
+name: M-Tech technician guidance validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "tests/test_technician_guidance.js"
+      - "scripts/check_html_scripts.py"
+      - ".github/workflows/test-technician-guidance.yml"
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check inline application JavaScript
+        run: python scripts/check_html_scripts.py
+      - name: Run model-specific technician guidance regression tests
+        run: node tests/test_technician_guidance.js
