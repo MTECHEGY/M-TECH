@@ -32,7 +32,9 @@ const cases = [
   ["كيا بيكانتو", 2008, "engine_bay", "بيكانتو SA"],
   ["كيا بيكانتو", 2014, "chassis_leg_fr", "بيكانتو TA"],
   ["كيا بيكانتو", 2020, "pillar_fr", "بيكانتو JA"],
-  ["شيفروليه لانوس (تجميع مصري)", 2010, "chassis_leg_fr", "لانوس T150"]
+  ["شيفروليه لانوس (تجميع مصري)", 2010, "chassis_leg_fr", "لانوس T150"],
+  ["هيونداي فيرنا (تجميع مصري)", 2005, "front_core_support", "فيرنا LC"],
+  ["هيونداي فيرنا (تجميع مصري)", 2009, "pillar_mr", "فيرنا MC"]
 ];
 
 for (const [model, year, itemId, expectedText] of cases) {
@@ -53,7 +55,8 @@ for (const [model, year] of [
   ["شيفروليه أوبترا (الشكل القديم 2005–2013)", 2014],
   ["كيا بيكانتو", 2004],
   ["كيا بيكانتو", 2024],
-  ["شيفروليه لانوس (تجميع مصري)", 2011]
+  ["شيفروليه لانوس (تجميع مصري)", 2011],
+  ["هيونداي فيرنا (تجميع مصري)", 2012]
 ]) {
   const result = guidance(model, year, "engine_bay");
   assert.notEqual(result?.level, "manual-index", `generation/year leakage for ${model} ${year}`);
