@@ -28,7 +28,7 @@ const context = { marketNorm, String, Number };
 vm.runInNewContext(
   extractFunction("marketModelAliasNames") + "\n" +
   extractFunction("marketModelMatchesName") +
-  "\\nthis.aliasNames = marketModelAliasNames; this.matches = marketModelMatchesName;",
+  "\nthis.aliasNames = marketModelAliasNames; this.matches = marketModelMatchesName;",
   context
 );
 
