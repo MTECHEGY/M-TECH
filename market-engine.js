@@ -177,23 +177,27 @@
     // Strict model isolation: never merge different trims/generations merely because
     // their names share a shortened core (e.g. grade suffixes or EV/non-EV variants).
     let all = DB.records.filter(r => brandKey(r.brand)===info.brand && norm(r.carModel)===norm(info.model));
-    let rows = all.filter(r=>Number(r.year)===year), referenceYear=year, yearMode="مطابقة نفس سنة الصنع";
+    let rows = all.filter(r=>Number(r.year)===year), referenceYear=year;
+    const exactYearSample = rows.length >= 3;
+    let yearMode = exactYearSample ? "مطابقة نفس سنة الصنع" : "مطابقة الموديل مع معايرة سنة الصنع";
     if (rows.length < 3) {
-      const years = [...new Set(all.map(r=>Number(r.year)))].filter(y=>Math.abs(y-year)<=2)
-        .map(y=>({year:y,count:all.filter(r=>Number(r.year)===y).length,delta:Math.abs(y-year)}))
-        .filter(x=>x.count>=3).sort((a,b)=>a.delta-b.delta || b.count-a.count);
-      if (!years.length) { const ref=manualReference(fields,info,year,ev); if(ref)return ref; return { ok:false, status:"insufficient", reason:"لا توجد 3 إعلانات مقارنة موثوقة لنفس الموديل والسنة أو لسنة قريبة. يمكنك إضافة نطاق مرجعي من عروض السوق المصري.", brand:info.brandLabel, model:info.model, year, available:all.length }; }
-      referenceYear=years[0].year;
-      rows=all.filter(r=>Number(r.year)===referenceYear);
-      yearMode=referenceYear===year?"مطابقة نفس سنة الصنع":"مقارنة سنة "+referenceYear+" مع معايرة فرق السنة إلى "+year;
+      // Same exact model only: combine sparse listings from adjacent years (±2),
+      // adjusting each listing individually to the inspected vehicle's year.
+      // Never borrow a different generation or trim to inflate the sample.
+      rows = all.filter(r=>Math.abs(Number(r.year)-year)<=2);
+      if (rows.length < 3) {
+        const ref=manualReference(fields,info,year,ev); if(ref)return ref;
+        return { ok:false, status:"insufficient", reason:"لا توجد 3 إعلانات مقارنة كافية لنفس الموديل ضمن نطاق سنتين؛ لم نخلط أجيالاً أو فئات مختلفة. يمكنك إضافة نطاق مرجعي من عروض السوق المصري.", brand:info.brandLabel, model:info.model, year, available:rows.length };
+      }
+      yearMode = "دمج عروض نفس الموديل من سنوات قريبة بعد معايرة فرق كل سنة";
     }
     const summary = stats(rows,year);
     if (!summary) { const ref=manualReference(fields,info,year,ev); if(ref)return ref; return { ok:false,status:"insufficient",reason:"عدد الإعلانات الصالحة أقل من 3؛ يمكنك إضافة نطاق مرجعي من عروض السوق المصري.",brand:info.brandLabel,model:info.model,year }; }
-    const benchmark = DB.benchmarks.find(b=>brandKey(b.brand)===info.brand && norm(b.carModel)===norm(info.model) && Number(b.year)===referenceYear);
-    const min = benchmark && referenceYear===year ? Number(benchmark.min) : summary.min;
-    const average = benchmark && referenceYear===year ? Number(benchmark.average) : summary.average;
-    const max = benchmark && referenceYear===year ? Number(benchmark.max) : summary.max;
-    const q3 = benchmark && referenceYear===year ? Number(benchmark.q3) : summary.q3;
+    const benchmark = exactYearSample ? DB.benchmarks.find(b=>brandKey(b.brand)===info.brand && norm(b.carModel)===norm(info.model) && Number(b.year)===year) : null;
+    const min = benchmark ? Number(benchmark.min) : summary.min;
+    const average = benchmark ? Number(benchmark.average) : summary.average;
+    const max = benchmark ? Number(benchmark.max) : summary.max;
+    const q3 = benchmark ? Number(benchmark.q3) : summary.q3;
     let mileagePct = 0;
     const kmRaw = String(fields.carKm||"");
     const kmDigits = kmRaw.replace(/[^0-9٠-٩۰-۹]/g,"").replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776));
@@ -211,7 +215,7 @@
       fair,baseFair:roundPrice(center),mileagePct,conditionPct,currentKm:Number.isFinite(currentKm)?currentKm:null,
       medianKm:summary.medianKm===null?null:Math.round(summary.medianKm),mileageSampleCount:summary.mileageCount,
       rawCount:summary.rawCount,rejectedPriceCount:summary.rejectedPriceCount,modelMatchScore:info.matchScore||0,
-      confidence:summary.count>=8 && Math.abs(referenceYear-year)<=1 && (info.matchScore||0)>=100 ? "مرتفع" : summary.count>=4 ? "متوسط" : "محدود",
+      confidence:exactYearSample && summary.count>=8 && (info.matchScore||0)>=100 ? "مرتفع" : summary.count>=4 && (info.matchScore||0)>=100 ? "متوسط" : "محدود",
       finalReady,score:finalReady?Number(ev.score):null,
       source:DB.source||"قاعدة M-Tech المحلية",updatedAt:DB.updatedAt||"",observedAt:rows.map(r=>r.observed_at).sort().slice(-1)[0]||"",
       disclaimer:"الأسعار هي أسعار طلب منشورة وليست أسعار صفقات بيع نهائية؛ السعر النهائي يتأثر بالفئة والتجهيزات وحالة السيارة والمعاينة."
