@@ -23,10 +23,10 @@ function extractFunction(name) {
   throw new Error("Unclosed function: " + name);
 }
 
-const marketNorm = value => String(value || "").toLowerCase().replace(/\\s+/g, " ").trim();
+const marketNorm = value => String(value || "").toLowerCase().replace(/\s+/g, " ").trim();
 const context = { marketNorm, String, Number };
 vm.runInNewContext(
-  extractFunction("marketModelAliasNames") + "\\n" +
+  extractFunction("marketModelAliasNames") + "\n" +
   extractFunction("marketModelMatchesName") +
   "\\nthis.aliasNames = marketModelAliasNames; this.matches = marketModelMatchesName;",
   context
