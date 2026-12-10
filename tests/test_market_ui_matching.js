@@ -25,16 +25,17 @@ function extractFunction(name) {
 
 const marketNorm = value => String(value || "").toLowerCase().replace(/\s+/g, " ").trim();
 const context = { marketNorm, String, Number };
-vm.runInNewContext(
-  extractFunction("marketBrandKey") + "\n" +
-  extractFunction("marketModelAliasNames") + "\n" +
-  extractFunction("marketModelMatchesName") + "\n" +
-  extractFunction("marketMonthIsRecent") + "\n" +
-  extractFunction("marketMonthlyIndexFor") + "\n" +
-  extractFunction("marketHasEnoughListings") +
-  "\nthis.brandKey = marketBrandKey; this.aliasNames = marketModelAliasNames; this.matches = marketModelMatchesName; this.monthlyIndex = marketMonthlyIndexFor; this.enough = marketHasEnoughListings;",
-  context
-);
+for (const [name, exposed] of [
+  ["marketBrandKey", "brandKey"],
+  ["marketModelAliasNames", "aliasNames"],
+  ["marketModelMatchesName", "matches"],
+  ["marketMonthIsRecent", "monthIsRecent"],
+  ["marketMonthlyIndexFor", "monthlyIndex"],
+  ["marketHasEnoughListings", "enough"]
+]) {
+  vm.runInNewContext(extractFunction(name) + "\\nthis." + exposed + " = " + name + ";", context);
+}
+
 
 const tl2018 = { brand: "هيونداي", target: "توسان tl", year: 2018 };
 assert.deepEqual(Array.from(context.aliasNames(tl2018)), ["Tucson GDI"]);
