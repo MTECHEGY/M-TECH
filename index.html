@@ -535,7 +535,7 @@ function marketModelMatchesName(info,name){
   const targetTokens=new Set(marketNorm(info.target||"").split(/\s+/).filter(Boolean));
   // Require every meaningful token in the market name to exist in the selected
   // micron model's own keywords/label; never match on a loose shared word.
-  return candidateTokens.every(token=>keywordTokens.has(token)||targetTokens.has(token));
+  return candidateTokens.every(token=>keywordTokens.has(token)||targetTokens.has(token)||(/^\d{3,4}$/.test(token)&&[...keywordTokens,...targetTokens].some(k=>new RegExp("^"+token+"[a-z]$","i").test(k))));
 }
 function marketModelInfo(fields){
   const raw=String(fields.carModel||"").trim();
