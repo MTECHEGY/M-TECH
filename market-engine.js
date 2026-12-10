@@ -249,7 +249,7 @@
   }
   function roundPrice(n) { return Math.round(n/5000)*5000; }
   function isRecentMarketMonth(value) {
-    const match = /^(\\d{4})-(\\d{2})$/.exec(clean(value));
+    const match = /^(\d{4})-(\d{2})$/.exec(clean(value));
     if (!match) return false;
     const now = new Date();
     const currentMonth = now.getFullYear() * 12 + now.getMonth();
