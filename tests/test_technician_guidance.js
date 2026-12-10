@@ -24,6 +24,7 @@ function guidance(model, year, itemId) {
 
 const cases = [
   ["هيونداي إلنترا MD", 2015, "engine_bay", "إلنترا MD"],
+  ["هيونداي إلنترا MD", "٢٠١٥", "engine_bay", "إلنترا MD"],
   ["شيفروليه أوبترا (الشكل القديم 2005–2013)", 2010, "trunk_floor", "أوبترا القديمة"],
   ["كيا ريو UB (سيدان / هاتشباك)", 2015, "chassis_leg_fr", "كيا ريو UB"],
   ["كيا ريو YB", 2020, "pillar_mr", "كيا ريو YB"],
