@@ -157,7 +157,17 @@
       ...modelAliasForms(keywords),
       ...modelAliasForms(rawNorm)
     ]);
-    const keywordPhrases = keywords.split(/[;,|]/).map(norm).filter(Boolean);
+    const keywordPhrases = (() => {
+      const out=new Set(keywords.split(/[;,|/]/).map(norm).filter(Boolean));
+      const words=keywords.split(/\\s+/).map(norm).filter(Boolean);
+      // Catalog keyword fields are not always comma-separated; compare short
+      // contiguous phrases rather than loose single tokens such as "5" or "3".
+      for(let size=2;size<=4;size++)for(let i=0;i+size<=words.length;i++){
+        const phrase=words.slice(i,i+size).join(" ");
+        if(phrase.length>=4)out.add(phrase);
+      }
+      return [...out];
+    })();
     const ranked=[];
     for(const [key,name] of candidatesByName){
       const forms=modelAliasForms(name);
