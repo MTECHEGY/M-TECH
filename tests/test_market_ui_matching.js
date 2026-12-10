@@ -33,7 +33,7 @@ for (const [name, exposed] of [
   ["marketMonthlyIndexFor", "monthlyIndex"],
   ["marketHasEnoughListings", "enough"]
 ]) {
-  vm.runInNewContext(extractFunction(name) + "\\nthis." + exposed + " = " + name + ";", context);
+  vm.runInNewContext(extractFunction(name) + "\nthis." + exposed + " = " + name + ";", context);
 }
 
 
