@@ -8,6 +8,7 @@ on:
       - "market-engine.js"
       - "inspection-intelligence.js"
       - "tests/test_inspection_intelligence.js"
+      - "tests/test_technician_guidance.js"
       - "market-database.json"
       - "tests/test_market_engine.js"
       - "scripts/check_html_scripts.py"
