@@ -1,0 +1,37 @@
+name: Audit M-Tech market database (offline)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - market-database-audit
+    paths:
+      - "scripts/audit_market_database.py"
+      - ".github/workflows/audit-market.yml"
+      - "market-database.json"
+
+permissions:
+  contents: read
+
+jobs:
+  audit-market:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run offline audit unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Audit local database without external API calls
+        run: python scripts/audit_market_database.py
+      - name: Upload audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: mtech-market-audit
+          path: market-audit-report.json
+          if-no-files-found: error
+          retention-days: 30
