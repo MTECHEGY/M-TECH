@@ -415,26 +415,74 @@ function marketBrandKey(value){
   };
   return aliases[key]||key;
 }
+function marketParseYearRange(value){
+  const m=String(value||"").match(/(19\d{2}|20\d{2})\s*[–—-]\s*(19\d{2}|20\d{2})/);
+  return m?{min:Number(m[1]),max:Number(m[2])}:null;
+}
+function marketGenerationCode(label){
+  const s=marketNorm(label);
+  const codes=["nx4","nq5","n17","n16","j300","c100","cn7","a8","a7","a5","a4","ql","sl","yd","td","bd","md","hd","ad","xd","tl"];
+  return codes.find(code=>new RegExp("(?:^|[^a-z0-9])"+code+"(?=$|[^a-z0-9])","i").test(s))||"";
+}
+function marketCoreTokens(model){
+  const brandTokens=marketNorm(model&&model.brand||"").split(/\s+/).filter(Boolean);
+  const source=marketNorm(model&&model.keywords||"");
+  return [...new Set(source.split(/\s+/).filter(t=>t.length>=3&&!brandTokens.includes(t)))];
+}
+function marketSameModelFamily(a,b){
+  const aa=marketCoreTokens(a),bb=marketCoreTokens(b);
+  return aa.some(t=>bb.includes(t));
+}
+function marketResolveMasterModel(record,brand,year){
+  if(!record||year===null)return{record:record,ambiguous:false,outOfRange:false};
+  const directRange=marketParseYearRange(record.years);
+  if(marketGenerationCode(record.label)){
+    return{record:record,ambiguous:false,outOfRange:!!(directRange&&(year<directRange.min||year>directRange.max))};
+  }
+  const candidates=MODELS.filter(m=>{
+    const r=marketParseYearRange(m.years);
+    return marketBrandKey(m.brand)===marketBrandKey(brand)&&marketSameModelFamily(record,m)&&r&&year>=r.min&&year<=r.max&&marketGenerationCode(m.label);
+  });
+  if(!candidates.length)return{record:record,ambiguous:false,outOfRange:!!(directRange&&(year<directRange.min||year>directRange.max))};
+  const generations=[...new Set(candidates.map(m=>marketGenerationCode(m.label)))];
+  if(generations.length>1)return{record:record,ambiguous:true,outOfRange:false,generations:generations};
+  const code=generations[0];
+  const sameGeneration=candidates.filter(m=>marketGenerationCode(m.label)===code);
+  sameGeneration.sort((a,b)=>{
+    const ar=marketParseYearRange(a.years),br=marketParseYearRange(b.years);
+    return (br.max-br.min)-(ar.max-ar.min)||a.label.length-b.label.length;
+  });
+  return{record:sameGeneration[0],ambiguous:false,outOfRange:false,resolvedFrom:record.label};
+}
 function marketModelAliasNames(info){
+  const aliases=[String(info&&info.target||"")].filter(Boolean);
   const brand=marketBrandKey(info&&info.brand||"");
   const target=marketNorm(info&&info.target||"");
   if(brand==="hyundai"&&(target.includes("توسان")||target.includes("tucson"))){
-    const year=Number(info&&info.year);
-    const targetTokens=target.split(" ").filter(Boolean);
-    const explicitTL=targetTokens.includes("tl");
-    const explicitNX4=targetTokens.includes("nx4");
-    if(explicitTL)return year>=2016&&year<=2020?["Tucson GDI"]:[];
-    if(explicitNX4)return year>=2021&&year<=2026?["Tucson"]:[];
-    if(year>=2016&&year<=2020)return ["Tucson GDI"];
-    if(year>=2021&&year<=2026)return ["Tucson"];
+    const code=marketGenerationCode(info&&info.model||"");
+    if(code==="tl"||Number(info&&info.year)>=2016&&Number(info&&info.year)<=2020)aliases.push("Tucson GDI");
+    if(code==="nx4"||Number(info&&info.year)>=2021&&Number(info&&info.year)<=2026)aliases.push("Tucson");
   }
-  if(brand==="nissan"&&(target.includes("صني")||target.includes("sunny")))return ["Sunny"];
-  if(brand==="kia"&&(target.includes("سبورتاج")||target.includes("sportage")))return ["Sportage"];
-  if(brand==="kia"&&(target.includes("سيراتو")||target.includes("cerato")))return ["Cerato"];
-  if(brand==="toyota"&&(target.includes("كورولا")||target.includes("corolla")))return ["Corolla"];
-  if(brand==="renault"&&(target.includes("لوجان")||target.includes("logan")))return ["Logan"];
-  if(brand==="mg"&&(target==="5"||target.includes("ام جي 5")||target.includes("mg 5")))return ["5"];
-  return [String(info&&info.target||"")].filter(Boolean);
+  if(brand==="kia"&&(target.includes("جراند سيراتو")||target.includes("grand cerato")))aliases.push("Cerato","Grand Cerato");
+  if(brand==="nissan"&&(target.includes("صني")||target.includes("sunny")))aliases.push("Sunny");
+  if(brand==="kia"&&(target.includes("سبورتاج")||target.includes("sportage")))aliases.push("Sportage");
+  if(brand==="kia"&&(target.includes("سيراتو")||target.includes("cerato")))aliases.push("Cerato");
+  if(brand==="toyota"&&(target.includes("كورولا")||target.includes("corolla")))aliases.push("Corolla");
+  if(brand==="renault"&&(target.includes("لوجان")||target.includes("logan")))aliases.push("Logan");
+  if(brand==="mg"&&(target==="5"||target.includes("ام جي 5")||target.includes("mg 5")))aliases.push("5");
+  return [...new Set(aliases.map(marketNorm).filter(Boolean))];
+}
+function marketModelMatchesName(info,name){
+  const n=marketNorm(name);
+  if(!n)return false;
+  if(marketModelAliasNames(info).includes(n))return true;
+  const keywordTokens=marketNorm(info&&info.keywords||"").split(/\s+/).filter(Boolean);
+  const candidateTokens=n.split(/\s+/).filter(Boolean);
+  return candidateTokens.length>0&&candidateTokens.every(token=>keywordTokens.includes(token));
+}
+function marketYearAllowed(info,year){
+  const y=Number(year),range=info&&info.modelYears;
+  return Number.isFinite(y)&&(!range||(y>=range.min&&y<=range.max));
 }
 function marketMonthIsRecent(value,snapshot){
   const match=/^(\d{4})-(\d{2})$/.exec(String(value||"").trim());
@@ -475,13 +523,24 @@ function marketModelMatchesName(info,name){
 }
 function marketModelInfo(fields){
   const raw=String(fields.carModel||"").trim();
+  const yearValue=Number.parseInt(digits(fields.modelYear||""),10);
+  const year=Number.isFinite(yearValue)&&yearValue>=1950&&yearValue<=2100?yearValue:null;
+  let record=MODELS.find(m=>marketNorm(m.label)===marketNorm(raw))||null;
   let hit=null;
-  try{hit=matchModel(raw)}catch{}
-  const model=hit?.matchedLabel||raw;
-  const brand=hit?.brand||(MODELS.find(m=>marketNorm(m.label)===marketNorm(raw))||{}).brand||"";
+  if(!record){try{hit=matchModel(raw)}catch{}}
+  if(!record&&hit)record=MODELS.find(m=>marketNorm(m.label)===marketNorm(hit.matchedLabel)&&marketBrandKey(m.brand)===marketBrandKey(hit.brand))||null;
+  const brand=record?.brand||hit?.brand||(MODELS.find(m=>marketNorm(m.label)===marketNorm(raw))||{}).brand||"";
+  if(record&&year!==null){
+    const resolved=marketResolveMasterModel(record,brand,year);
+    record=resolved.record||record;
+    if(resolved.ambiguous)return{ok:false,ambiguousGeneration:true,generations:resolved.generations||[],brand:brand,year:year,model:record.label,inputModel:raw,target:marketNorm(record.label),keywords:record.keywords||"",message:"سنة السيارة تقع بين أكثر من جيل مسجل لهذا الموديل. اختَر الجيل الصحيح من قائمة الموديلات حتى لا نقارن أسعار جيل مختلف."};
+    if(resolved.outOfRange)return{ok:false,yearOutOfRange:true,brand:brand,year:year,model:record.label,inputModel:raw,target:marketNorm(record.label),keywords:record.keywords||"",modelYears:marketParseYearRange(record.years),message:"سنة الصنع خارج نطاق الموديل المختار في مكتبة الميكرون. راجع اختيار الجيل قبل اعتماد أي سعر."};
+  }
+  const model=record?.label||hit?.matchedLabel||raw;
   const target=brand?stripBrand(marketNorm(model),marketNorm(brand)):marketNorm(model);
-  const year=Number.parseInt(digits(fields.modelYear||""),10);
-  return{brand:brand,target:target,year:Number.isFinite(year)&&year>=1950&&year<=2100?year:null,model:model};
+  const range=marketParseYearRange(record?.years||"");
+  return{brand:brand,target:target,year:year,model:model,inputModel:raw,keywords:record?.keywords||"",modelYears:range,
+    generation:marketGenerationCode(record?.label||""),micronReference:record?{min:Number(record.min),max:Number(record.max),zinc:record.zinc,matchedLabel:record.label}:null};
 }
 const MARKET_MISSING_KEY="mtech_market_missing_models_v1";
 function rememberMissingMarketModel(info){
@@ -504,6 +563,7 @@ function missingMarketModelCount(){
 }
 function marketCompare(fields,db){
   const info=marketModelInfo(fields);
+  if(info.ambiguousGeneration||info.yearOutOfRange)return{ok:false,found:false,info:info,message:info.message};
   if(!info.target||!info.brand)return{ok:false,message:"اختَر ماركة وموديل السيارة من بيانات الفحص أولاً."};
   const brandKey=marketBrandKey(info.brand);
   const monthlyIndex=marketMonthlyIndexFor(info,db);
@@ -515,25 +575,25 @@ function marketCompare(fields,db){
       score:score,years:[Number(info.year)],source:"مؤشر سوق شهري منشور — "+String(monthlyIndex.source||"مصدر السوق")+" ("+String(monthlyIndex.month||"")+")",
       marketIndex:true,records:[]};
   }
-  let rows=(db.records||[]).filter(r=>marketBrandKey(r.brand)===brandKey&&marketModelMatchesName(info,r.carModel)&&Number(r.price)>0);
+  let rows=(db.records||[]).filter(r=>marketBrandKey(r.brand)===brandKey&&marketModelMatchesName(info,r.carModel)&&Number(r.price)>0&&marketYearAllowed(info,r.year));
   if(info.year!==null){
-    rows=rows.filter(r=>Number.isFinite(Number(r.year))&&Math.abs(Number(r.year)-info.year)<=5);
+    rows=rows.filter(r=>Math.abs(Number(r.year)-info.year)<=2);
     if(rows.length){
       const exactYearRows=rows.filter(r=>Number(r.year)===info.year);
       if(marketHasEnoughListings(exactYearRows)){
         rows=exactYearRows;
       }else{
         const nearest=Math.min(...rows.map(r=>Math.abs(Number(r.year)-info.year)));
-        rows=rows.filter(r=>Math.abs(Number(r.year)-info.year)<=Math.min(2,nearest+1));
+        rows=rows.filter(r=>Math.abs(Number(r.year)-info.year)===nearest);
       }
     }
   }
   if(!marketHasEnoughListings(rows)){
-    let bench=(db.benchmarks||[]).filter(r=>marketBrandKey(r.brand)===brandKey&&marketModelMatchesName(info,r.carModel)&&Number(r.median)>0);
-    if(info.year!==null)bench=bench.filter(r=>Math.abs(Number(r.year)-info.year)<=5);
+    let bench=(db.benchmarks||[]).filter(r=>marketBrandKey(r.brand)===brandKey&&marketModelMatchesName(info,r.carModel)&&Number(r.median)>0&&marketYearAllowed(info,r.year));
+    if(info.year!==null)bench=bench.filter(r=>Math.abs(Number(r.year)-info.year)<=2);
     if(info.year!==null&&bench.length){
       const nearest=Math.min(...bench.map(r=>Math.abs(Number(r.year)-info.year)));
-      bench=bench.filter(r=>Math.abs(Number(r.year)-info.year)<=Math.min(2,nearest+1));
+      bench=bench.filter(r=>Math.abs(Number(r.year)-info.year)===nearest);
     }
     if(!bench.length){const missingCount=rememberMissingMarketModel(info);return{ok:true,found:false,info:info,missingRecorded:missingCount!==null,message:"لا توجد 3 إعلانات مقارنة موثوقة أو مؤشر سوق منشور لهذا الموديل والسنة. تم تسجيله تلقائياً ضمن قائمة تحديث مكتبة الأسعار ("+(missingCount===null?"تعذر حفظ القائمة":missingCount+" موديل") +"). لن يتم اختراع سعر أو تثبيت تقدير غير موثق؛ يمكنك إدخال سعر موثق يدوياً."}};
     rows=bench.map(r=>({carModel:r.carModel,year:r.year,price:r.median,source:"Benchmark M-Tech",observed_at:r.month||db.updatedAt,km:null,city:""}));
