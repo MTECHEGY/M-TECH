@@ -181,25 +181,27 @@
     const exactYearSample = rows.length >= 3;
     let yearMode = exactYearSample ? "مطابقة نفس سنة الصنع" : "مطابقة الموديل مع معايرة سنة الصنع";
     if (rows.length < 3) {
+      // Prefer an exact-year published index before extrapolating adjacent-year ads.
+      const exactIndex=(DB.marketRanges||[]).find(x=>brandKey(x.brand)===info.brand && norm(x.carModel)===norm(info.model) && Number(x.year)===year && /^2026-(09|10|11)$/.test(String(x.month||"")));
+      if(exactIndex && [exactIndex.min,exactIndex.average,exactIndex.max].every(v=>Number.isFinite(Number(v))&&Number(v)>0) && Number(exactIndex.min)<=Number(exactIndex.average) && Number(exactIndex.average)<=Number(exactIndex.max)){
+        const finalReady=!!(ev&&ev.isFinal&&Number.isFinite(Number(ev.score)));
+        const conditionPct=finalReady?clamp((Number(ev.score)-85)*0.5,-15,5):0;
+        const fair=Math.min(Number(exactIndex.max),Math.max(Number(exactIndex.min),roundPrice(Number(exactIndex.average)*(1+conditionPct/100))));
+        return {ok:true,status:"priced",sourceType:"market_index",brand:info.brandLabel,model:info.model,modelLabel:info.modelLabel,year,
+          count:null,yearMode:"مؤشر أسعار شهري منشور لنفس الموديل والسنة",min:Number(exactIndex.min),average:Number(exactIndex.average),max:Number(exactIndex.max),
+          fair,baseFair:roundPrice(Number(exactIndex.average)),mileagePct:0,conditionPct,currentKm:null,medianKm:null,mileageSampleCount:0,
+          modelMatchScore:info.matchScore||0,confidence:"مرجعي محدود",finalReady,score:finalReady?Number(ev.score):null,
+          source:exactIndex.source||"مؤشر أسعار السوق المصري",sourceName:"Hatla2ee",sourceUrl:exactIndex.url||"",updatedAt:exactIndex.observed_at||exactIndex.month,
+          disclaimer:"هذا نطاق سوق شهري منشور للموديل والسنة، وليس عينة إعلانات مفردة ولا صفقات بيع نهائية. لا يتوفر منه ضبط مستقل للعداد أو الفئة؛ لذلك الثقة مرجعية محدودة."
+        };
+      }
       // Same exact model only: combine sparse listings from adjacent years (±2),
       // adjusting each listing individually to the inspected vehicle's year.
       // Never borrow a different generation or trim to inflate the sample.
       rows = all.filter(r=>Math.abs(Number(r.year)-year)<=2);
       if (rows.length < 3) {
         const ref=manualReference(fields,info,year,ev); if(ref)return ref;
-        const index=(DB.marketRanges||[]).find(x=>brandKey(x.brand)===info.brand && norm(x.carModel)===norm(info.model) && Number(x.year)===year && /^2026-(09|10|11)$/.test(String(x.month||"")));
-        if(index && [index.min,index.average,index.max].every(v=>Number.isFinite(Number(v))&&Number(v)>0) && Number(index.min)<=Number(index.average) && Number(index.average)<=Number(index.max)){
-          const finalReady=!!(ev&&ev.isFinal&&Number.isFinite(Number(ev.score)));
-          const conditionPct=finalReady?clamp((Number(ev.score)-85)*0.5,-15,5):0;
-          const fair=Math.min(Number(index.max),Math.max(Number(index.min),roundPrice(Number(index.average)*(1+conditionPct/100))));
-          return {ok:true,status:"priced",sourceType:"market_index",brand:info.brandLabel,model:info.model,modelLabel:info.modelLabel,year,
-            count:null,yearMode:"مؤشر أسعار شهري منشور لنفس الموديل والسنة",min:Number(index.min),average:Number(index.average),max:Number(index.max),
-            fair,baseFair:roundPrice(Number(index.average)),mileagePct:0,conditionPct,currentKm:null,medianKm:null,mileageSampleCount:0,
-            modelMatchScore:info.matchScore||0,confidence:"مرجعي محدود",finalReady,score:finalReady?Number(ev.score):null,
-            source:index.source||"مؤشر أسعار السوق المصري",sourceName:"Hatla2ee",sourceUrl:index.url||"",updatedAt:index.observed_at||index.month,
-            disclaimer:"هذا نطاق سوق شهري منشور للموديل والسنة، وليس عينة إعلانات مفردة ولا صفقات بيع نهائية. لا يتوفر منه ضبط مستقل للعداد أو الفئة؛ لذلك الثقة مرجعية محدودة."
-          };
-        }
+
         return { ok:false, status:"insufficient", reason:"لا توجد 3 إعلانات مقارنة كافية لنفس الموديل ضمن نطاق سنتين، ولا يوجد مؤشر سوق موثق مطابق للسنة. لم نخلط أجيالاً أو فئات مختلفة.", brand:info.brandLabel, model:info.model, year, available:rows.length };
       }
       yearMode = "دمج عروض نفس الموديل من سنوات قريبة بعد معايرة فرق كل سنة";
