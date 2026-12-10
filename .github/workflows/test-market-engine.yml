@@ -33,13 +33,13 @@ jobs:
           python-version: "3.12"
       - name: Check inline application JavaScript
         run: python scripts/check_html_scripts.py
+      - name: Check market engine syntax
+        run: node --check market-engine.js
+      - name: Run market valuation regression tests
+        run: node tests/test_market_engine.js
       - name: Run model-specific technician guidance regression tests
         run: node tests/test_technician_guidance.js
       - name: Check inspection intelligence syntax
         run: node --check inspection-intelligence.js
       - name: Run inspection intelligence regression tests
         run: node tests/test_inspection_intelligence.js
-      - name: Check market engine syntax
-        run: node --check market-engine.js
-      - name: Run market valuation regression tests
-        run: node tests/test_market_engine.js
