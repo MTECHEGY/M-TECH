@@ -95,17 +95,19 @@ const sunny2020 = { brand: "نيسان", target: "صني n17", year: 2020 };
 
 const uiTucson2018 = context.compare({ info: tl2018 }, marketDb);
 assert.equal(uiTucson2018.found, true);
-assert.equal(uiTucson2018.count, 3);
-assert.equal(uiTucson2018.low, 1200000);
-assert.equal(uiTucson2018.average, 1268333);
-assert.equal(uiTucson2018.high, 1325000);
+assert.equal(uiTucson2018.marketIndex, true);
+assert.equal(uiTucson2018.count, null);
+assert.equal(uiTucson2018.low, 1213000);
+assert.equal(uiTucson2018.average, 1228000);
+assert.equal(uiTucson2018.high, 1242000);
 
 const uiTucson2019 = context.compare({ info: tl2019 }, marketDb);
 assert.equal(uiTucson2019.found, true);
-assert.equal(uiTucson2019.count, 4);
-assert.equal(uiTucson2019.low, 1180000);
-assert.equal(uiTucson2019.average, 1322500);
-assert.equal(uiTucson2019.high, 1450000);
+assert.equal(uiTucson2019.marketIndex, true);
+assert.equal(uiTucson2019.count, null);
+assert.equal(uiTucson2019.low, 1242000);
+assert.equal(uiTucson2019.average, 1282000);
+assert.equal(uiTucson2019.high, 1334000);
 
 
 const currentSunnyIndex = {
