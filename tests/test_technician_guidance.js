@@ -37,7 +37,7 @@ const cases = [
 for (const [model, year, itemId, expectedText] of cases) {
   const result = guidance(model, year, itemId);
   assert.ok(result, `missing guidance for ${model} ${year} / ${itemId}`);
-  assert.equal(result.level, "model-oem-reference");
+  assert.equal(result.level, "manual-index");
   assert.ok(result.text.includes(expectedText), `wrong generation note for ${model} ${year}`);
   assert.ok(result.url.startsWith("https://"), `missing source URL for ${model}`);
   assert.ok(result.extraUrl.startsWith("https://"), `missing secondary source URL for ${model}`);
@@ -54,7 +54,7 @@ for (const [model, year] of [
   ["كيا بيكانتو", 2024]
 ]) {
   const result = guidance(model, year, "engine_bay");
-  assert.notEqual(result?.level, "model-oem-reference", `generation/year leakage for ${model} ${year}`);
+  assert.notEqual(result?.level, "manual-index", `generation/year leakage for ${model} ${year}`);
 }
 
 console.log("Model-specific technician guidance regression tests passed.");
