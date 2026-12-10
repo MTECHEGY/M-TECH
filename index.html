@@ -401,19 +401,20 @@ function marketModelAliasNames(info){
   if(brand==="mg"&&(target==="5"||target.includes("ام جي 5")||target.includes("mg 5")))return ["5"];
   return [String(info&&info.target||"")].filter(Boolean);
 }
-function marketMonthIsRecent(value){
+function marketMonthIsRecent(value,snapshot){
   const match=/^(\d{4})-(\d{2})$/.exec(String(value||"").trim());
   if(!match)return false;
-  const now=new Date();
-  const currentMonth=now.getFullYear()*12+now.getMonth();
+  const snapshotMonth=/^(\d{4})-(\d{2})/.exec(String(snapshot||"").trim());
+  const reference=snapshotMonth?new Date(Number(snapshotMonth[1]),Number(snapshotMonth[2])-1,1):new Date();
+  const currentMonth=reference.getFullYear()*12+reference.getMonth();
   const targetMonth=Number(match[1])*12+Number(match[2])-1;
-  return targetMonth<=currentMonth&&targetMonth>=currentMonth-2;
+  return Number(match[2])>=1&&Number(match[2])<=12&&targetMonth<=currentMonth&&targetMonth>=currentMonth-2;
 }
 function marketMonthlyIndexFor(info,db){
   if(!info||info.year===null||!Number.isFinite(Number(info.year)))return null;
   const brand=marketBrandKey(info.brand);
   const row=(db&&Array.isArray(db.marketRanges)?db.marketRanges:[])
-    .filter(x=>marketBrandKey(x.brand)===brand&&marketModelMatchesName(info,x.carModel)&&Number(x.year)===Number(info.year)&&marketMonthIsRecent(x.month))
+    .filter(x=>marketBrandKey(x.brand)===brand&&marketModelMatchesName(info,x.carModel)&&Number(x.year)===Number(info.year)&&marketMonthIsRecent(x.month,db.updatedAt))
     .sort((a,b)=>String(b.month||"").localeCompare(String(a.month||"")))[0];
   if(!row)return null;
   const min=Number(row.min),average=Number(row.average),max=Number(row.max);
