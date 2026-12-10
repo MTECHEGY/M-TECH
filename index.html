@@ -463,7 +463,9 @@ function renderMarketCard(showEmpty=false){
     ? "📌 السعر معتمد من مهندس M-Tech استنادًا إلى متوسط السوق المصري والمعاينة الفنية · تاريخ الاعتماد: "+String(r.updatedAt||"").slice(0,10)
     : r.sourceType==="market_reference"
       ? "📌 "+(r.sourceName?"استنادًا إلى عروض منشورة على "+r.sourceName+" بالسوق المصري":"استنادًا إلى عروض السيارات المتداولة في السوق المصري")+" · تاريخ المراجعة: "+String(r.updatedAt||"").slice(0,10)
-      : "📊 "+r.count+" إعلانات مقارنة · "+r.yearMode+" · آخر تحديث للقاعدة: "+String(r.updatedAt||"").slice(0,10);
+      : r.sourceType==="market_index"
+        ? "📈 مؤشر أسعار شهري منشور من "+(r.sourceName||"السوق المصري")+" · تحديث: "+String(r.updatedAt||"").slice(0,7)+" · لا يمثل إعلانات مفردة"
+        : "📊 "+r.count+" إعلانات مقارنة · "+r.yearMode+" · آخر تحديث للقاعدة: "+String(r.updatedAt||"").slice(0,10);
   card.appendChild(h("p",{class:"market-source"},sourceText));
   card.appendChild(h("p",{class:"market-disclaimer"},r.disclaimer));
   if(r.approvedFair)card.appendChild(h("p",{class:"market-source"},"✓ "+r.approvedFairNote+" · تاريخ الاعتماد: "+String(r.approvedFairUpdatedAt||"").slice(0,10)));
