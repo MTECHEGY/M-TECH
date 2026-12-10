@@ -548,19 +548,19 @@ async function refreshMarketPriceLookup(){
 function renderMarketPricingPanel(){
   const saved=S.fields.marketPrice&&S.fields.marketPrice.saved?S.fields.marketPrice:null;
   const panel=h("section",{class:"card no-print",style:"margin-top:12px",id:"marketPricingPanel"},
-    h("div",{class:"between"},h("h2",{class:"sec"},"💰 تسعير السيارة — مكتبة M-Tech والسعر اليدوي"),h("span",{class:"badge blue"},"مرتبط برقم التقرير")),
+    h("div",{class:"between"},h("h2",{class:"sec"},"💰 تسعير السيارة — مكتبة M-Tech والسعر المعتمد"),h("span",{class:"badge blue"},"مرتبط برقم التقرير")),
     h("p",{class:"xs mut b",style:"margin:5px 0 9px;line-height:1.6"},"المقارنات من ملف مكتبة الأسعار المحلي. عند غياب سعر مطابق يُسجّل الموديل تلقائياً لقائمة التحديث، ولا يخترع البرنامج سعراً أو يثبّت تقديراً غير موثق. يمكنك إدخال سعر تحققت منه بنفسك."),
     h("div",{class:"alert amb",style:"margin-bottom:8px"},"📚 موديلات مسجلة لتحديث المكتبة على هذا الجهاز: "+missingMarketModelCount()),
     h("div",{id:"marketPriceLookupStatus",class:"alert sky"},"جارٍ تجهيز مكتبة الأسعار..."),
     h("div",{id:"marketPriceBands",style:"margin-top:6px"}),
     h("button",{type:"button",class:"btn sm skyo",style:"margin-top:8px",onclick:refreshMarketPriceLookup},"🔄 تحديث المقارنات من المكتبة"),
     h("div",{style:"margin-top:12px"},
-      h("label",{class:"lb",htmlFor:"marketManualPrice"},"السعر المعتمد بالجنيه المصري"),
+      h("label",{class:"lb",htmlFor:"marketManualPrice"},"سعر يدوي اختياري بالجنيه (اتركه فارغاً لاعتماد السعر المقترح من المكتبة)"),
       h("input",{id:"marketManualPrice",class:"tx",type:"number",inputmode:"numeric",min:"1",step:"1000",placeholder:"مثال: 450000",value:saved?String(saved.amount):""}),
       h("div",{class:"grid2",style:"margin-top:8px"},
         h("div",null,h("label",{class:"lb",htmlFor:"marketPriceSource"},"مصدر السعر"),h("input",{id:"marketPriceSource",class:"tx",type:"text",placeholder:"مثال: مواقع بيع موثوقة / تقييمات مشابهة",value:saved?saved.source||"":""})),
         h("div",null,h("label",{class:"lb",htmlFor:"marketPriceNote"},"ملاحظة التقييم"),h("input",{id:"marketPriceNote",class:"tx",type:"text",placeholder:"مثال: بناءً على تقييمات مشابهة",value:saved?saved.note||"":""}))),
-      h("button",{type:"button",class:"btn grn bb",style:"width:100%;margin-top:10px;min-height:46px",onclick:saveMarketPrice},"💾 حفظ السعر مع التقرير"),
+      h("button",{type:"button",class:"btn grn bb",style:"width:100%;margin-top:10px;min-height:46px",onclick:saveMarketPrice},"💾 حفظ أسعار السوق والسعر المقترح مع التقرير"),
       saved?h("div",{class:"alert grn",style:"margin-top:8px"},"✓ السعر المحفوظ حالياً: "+marketEgp(saved.amount)+" · "+(saved.mode==="manual"?"إدخال يدوي":"مكتبة الأسعار")+" · "+String(saved.savedAt||"").slice(0,16).replace("T"," ")):null
     )
   );
@@ -576,7 +576,7 @@ async function saveMarketPrice(){
     low:Number(live.low)||0,average:Number(live.average??live.median)||0,median:Number(live.median??live.average)||0,
     high:Number(live.high)||0,suggested:Number(live.suggested??live.average??live.median)||0,
     score:live.score??null,count:live.count??0,years:Array.isArray(live.years)?live.years:[],source:String(live.source||"مكتبة أسعار M-Tech")
-  }:(S.fields.marketPrice?.comparison||null);
+  }:(S.fields.marketPrice&&S.fields.marketPrice.carModel===S.fields.carModel&&String(S.fields.marketPrice.modelYear||"")===String(S.fields.modelYear||"")?S.fields.marketPrice.comparison:null);
   const librarySuggested=Number(savedComparison?.suggested||savedComparison?.average||savedComparison?.median||0);
   const amount=typed?manualAmount:librarySuggested;
   if(!Number.isFinite(amount)||amount<=0){toast("⚠️ لم يتم العثور على سعر موثق في المكتبة. أدخل سعراً تحققت منه يدوياً أو حدّث المقارنات أولاً.");input?.focus();return}
