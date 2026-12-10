@@ -596,7 +596,6 @@ function marketCompare(fields,db){
   const info=marketModelInfo(fields);
   if(info.ambiguousGeneration||info.yearOutOfRange)return{ok:false,found:false,info:info,message:info.message};
   if(!info.target||!info.brand)return{ok:false,message:"اختَر ماركة وموديل السيارة من بيانات الفحص أولاً."};
-  const brandKey=marketBrandKey(info.brand);
   const monthlyIndex=marketMonthlyIndexFor(info,db);
   if(monthlyIndex){
     const low=Number(monthlyIndex.min),median=Number(monthlyIndex.average),high=Number(monthlyIndex.max);
