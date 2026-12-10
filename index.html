@@ -362,10 +362,28 @@ async function getMarketDatabase(){
   })();
   return __mtechMarketDbPromise;
 }
+function marketBrandKey(value){
+  const key=marketNorm(value);
+  const aliases={
+    "هيونداي":"hyundai","نيسان":"nissan","كيا":"kia","تويوتا":"toyota",
+    "رينو":"renault","شيفروليه":"chevrolet","ام جي":"mg","شيري":"chery",
+    "سكودا":"skoda","بيجو":"peugeot","فولكس فاجن":"volkswagen","ميتسوبيشي":"mitsubishi",
+    "هوندا":"honda","مرسيدس":"mercedes","بي ام دبليو":"bmw","اوبل":"opel","أوبل":"opel",
+    "فورد":"ford","سوزوكي":"suzuki","بي واي دي":"byd","جيب":"jeep","فيات":"fiat",
+    "دايو":"daewoo","اسبرانزا":"speranza","بروتون":"proton","جيلي":"geely",
+    "شانجان":"changan","بايك":"baic","جاك":"jac","سيتروين":"citroën","سيات":"seat",
+    "اودي":"audi","أودي":"audi","لاند روفر":"land rover","جاكوار":"jaguar",
+    "فولفو":"volvo","بورشه":"porsche","ميني":"mini","كوبرا":"cupra",
+    "سانج يونج":"ssang yong","دايهاتسو":"daihatsu","لادا":"lada","بريليانس":"brilliance",
+    "سايبا":"saipa","دونج فينج":"dongfeng","دونغ فينغ":"dongfeng","افاتر":"avatr",
+    "روكس":"rox","جيتور":"jetour","فورثينج":"forthing","لينك اند كو":"lynkco"
+  };
+  return aliases[key]||key;
+}
 function marketModelAliasNames(info){
-  const brand=marketNorm(info&&info.brand||"");
+  const brand=marketBrandKey(info&&info.brand||"");
   const target=marketNorm(info&&info.target||"");
-  const isHyundai=brand==="هيونداي"||brand==="hyundai";
+  const isHyundai=brand==="hyundai";
   const isTucson=isHyundai&&(target.includes("توسان")||target.includes("tucson"));
   if(!isTucson)return [String(info&&info.target||"")].filter(Boolean);
   const year=Number(info&&info.year);
@@ -423,11 +441,11 @@ function missingMarketModelCount(){
 function marketCompare(fields,db){
   const info=marketModelInfo(fields);
   if(!info.target||!info.brand)return{ok:false,message:"اختَر ماركة وموديل السيارة من بيانات الفحص أولاً."};
-  const brandKey=marketNorm(info.brand);
-  let rows=(db.records||[]).filter(r=>marketNorm(r.brand)===brandKey&&marketModelMatchesName(info,r.carModel)&&Number(r.price)>0);
+  const brandKey=marketBrandKey(info.brand);
+  let rows=(db.records||[]).filter(r=>marketBrandKey(r.brand)===brandKey&&marketModelMatchesName(info,r.carModel)&&Number(r.price)>0);
   if(info.year!==null)rows=rows.filter(r=>Number.isFinite(Number(r.year))&&Math.abs(Number(r.year)-info.year)<=5);
   if(!rows.length){
-    let bench=(db.benchmarks||[]).filter(r=>marketNorm(r.brand)===brandKey&&matchModelName(r.carModel)&&Number(r.median)>0);
+    let bench=(db.benchmarks||[]).filter(r=>marketBrandKey(r.brand)===brandKey&&matchModelName(r.carModel)&&Number(r.median)>0);
     if(info.year!==null)bench=bench.filter(r=>Math.abs(Number(r.year)-info.year)<=5);
     if(!bench.length){const missingCount=rememberMissingMarketModel(info);return{ok:true,found:false,info:info,missingRecorded:missingCount!==null,message:"لا توجد إعلانات مقارنة كافية لهذا الموديل والسنة. تم تسجيله تلقائياً ضمن قائمة تحديث مكتبة الأسعار ("+(missingCount===null?"تعذر حفظ القائمة":missingCount+" موديل") +"). لن يتم اختراع سعر أو تثبيت تقدير غير موثق؛ يمكنك إدخال سعر موثق يدوياً."}};
     rows=bench.map(r=>({carModel:r.carModel,year:r.year,price:r.median,source:"Benchmark M-Tech",observed_at:r.month||db.updatedAt,km:null,city:""}));
