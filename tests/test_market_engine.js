@@ -9,8 +9,10 @@ global.window = {
       return { brand: "كيا", matchedLabel: "كيا سبورتاج NQ5", keywords: "sportage nq5 ql" };
     if (s.includes("corolla") || s.includes("كورولا"))
       return { brand: "تويوتا", matchedLabel: "تويوتا كورولا E210", keywords: "corolla e170 e210" };
-    if (s.includes("tucson") || s.includes("توسان"))
-      return { brand: "هيونداي", matchedLabel: "هيونداي توسان NX4", keywords: "tucson nx4 tl" };
+    if (s.includes("tucson") || s.includes("توسان")) {
+      if (s.includes("nx4")) return { brand: "هيونداي", matchedLabel: "هيونداي توسان NX4", keywords: "tucson nx4" };
+      return { brand: "هيونداي", matchedLabel: "هيونداي توسان TL", keywords: "tucson tl gdi" };
+    }
     if (s.includes("sunny") || s.includes("صني"))
       return { brand: "نيسان", matchedLabel: "نيسان صني N17", keywords: "sunny n17 n16" };
     return null;
@@ -52,14 +54,32 @@ const engine = global.window.MTechMarketEngine;
   assert.equal(corolla.currentKm, null, "blank mileage must not be treated as zero");
   assert.equal(corolla.mileagePct, 0);
 
-  const tucson = engine.evaluate(
-    { carModel: "هيونداي توسان NX4", modelYear: "2019", carKm: "90000" },
+  const tucson2019 = engine.evaluate(
+    { carModel: "هيونداي توسان TL", modelYear: "2019", carKm: "90000" },
     { isFinal: true, score: 85 }
   );
-  assert.equal(tucson.ok, false, "different Tucson generations/variants must not be merged to manufacture a price");
-  assert.equal(tucson.status, "insufficient");
-  assert.equal(tucson.available, 3, "only three sparse Tucson listings exist across the nearby years");
-  assert.match(tucson.reason, /لا توجد 3 إعلانات مقارنة موثوقة/);
+  assert.equal(tucson2019.ok, true, "Tucson TL 2019 should use exact-generation market data");
+  assert.equal(tucson2019.count, 4);
+  assert.equal(tucson2019.min, 1180000);
+  assert.equal(tucson2019.average, 1322500);
+  assert.equal(tucson2019.max, 1450000);
+
+  const tucson2018 = engine.evaluate(
+    { carModel: "هيونداي توسان TL", modelYear: "2018", carKm: "120000" },
+    { isFinal: true, score: 85 }
+  );
+  assert.equal(tucson2018.ok, true, "Tucson TL 2018 should use exact-generation market data");
+  assert.equal(tucson2018.count, 3);
+  assert.equal(tucson2018.min, 1200000);
+  assert.equal(tucson2018.average, 1268333);
+  assert.equal(tucson2018.max, 1325000);
+
+  const tucsonNx4 = engine.evaluate(
+    { carModel: "هيونداي توسان NX4", modelYear: "2021", carKm: "50000" },
+    { isFinal: true, score: 85 }
+  );
+  assert.equal(tucsonNx4.ok, false, "NX4 must not borrow TL/GDI prices");
+  assert.equal(tucsonNx4.status, "insufficient");
 
   const sunny = engine.evaluate(
     { carModel: "نيسان صني N17", modelYear: "2020", carKm: "120000" },
