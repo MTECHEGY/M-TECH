@@ -28,7 +28,10 @@ const cases = [
   ["كيا ريو UB (سيدان / هاتشباك)", 2015, "chassis_leg_fr", "كيا ريو UB"],
   ["كيا ريو YB", 2020, "pillar_mr", "كيا ريو YB"],
   ["شيفروليه أفيو (تجميع مصري)", 2010, "engine_bay", "أفيو T250"],
-  ["شيفروليه أفيو (تجميع مصري)", 2015, "trunk_floor", "أفيو T300"]
+  ["شيفروليه أفيو (تجميع مصري)", 2015, "trunk_floor", "أفيو T300"],
+  ["كيا بيكانتو", 2008, "engine_bay", "بيكانتو SA"],
+  ["كيا بيكانتو", 2014, "chassis_leg_fr", "بيكانتو TA"],
+  ["كيا بيكانتو", 2020, "pillar_fr", "بيكانتو JA"]
 ];
 
 for (const [model, year, itemId, expectedText] of cases) {
@@ -46,7 +49,9 @@ for (const [model, year] of [
   ["كيا ريو YB", 2017],
   ["شيفروليه أفيو (تجميع مصري)", 2012],
   ["شيفروليه أفيو (تجميع مصري)", 2019],
-  ["شيفروليه أوبترا (الشكل القديم 2005–2013)", 2014]
+  ["شيفروليه أوبترا (الشكل القديم 2005–2013)", 2014],
+  ["كيا بيكانتو", 2004],
+  ["كيا بيكانتو", 2024]
 ]) {
   const result = guidance(model, year, "engine_bay");
   assert.notEqual(result?.level, "model-oem-reference", `generation/year leakage for ${model} ${year}`);
