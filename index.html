@@ -475,7 +475,7 @@ function marketCompare(fields,db){
     const low=Number(monthlyIndex.min),median=Number(monthlyIndex.average),high=Number(monthlyIndex.max);
     const ev=evNow(),score=ev?Number(ev.score):null;
     const suggested=score===null?median:score>=90?high:score>=78?median:low;
-    return{ok:true,found:true,info:info,count:null,low:low,median:median,high:high,suggested:suggested,
+    return{ok:true,found:true,info:info,count:null,low:low,average:median,median:median,high:high,suggested:suggested,
       score:score,years:[Number(info.year)],source:"مؤشر سوق شهري منشور — "+String(monthlyIndex.source||"مصدر السوق")+" ("+String(monthlyIndex.month||"")+")",
       marketIndex:true,records:[]};
   }
@@ -501,10 +501,11 @@ function marketCompare(fields,db){
   const values=rows.map(r=>Number(r.price)).filter(n=>Number.isFinite(n)&&n>0).sort((a,b)=>a-b);
   if(!values.length){const missingCount=rememberMissingMarketModel(info);return{ok:true,found:false,info:info,missingRecorded:missingCount!==null,message:"لم يتم العثور على أسعار رقمية صالحة. تم تسجيل الموديل ضمن قائمة تحديث المكتبة ("+(missingCount===null?"تعذر حفظ القائمة":missingCount+" موديل")+"). لن يتم اعتماد سعر تلقائي؛ الإدخال اليدوي الموثق متاح."}};
   const median=values.length%2?values[(values.length-1)/2]:Math.round((values[values.length/2-1]+values[values.length/2])/2);
+  const average=Math.round(values.reduce((sum,value)=>sum+value,0)/values.length);
   const ev=evNow(),score=ev?Number(ev.score):null;
-  const suggested=score===null?median:score>=90?values[values.length-1]:score>=78?median:values[0];
+  const suggested=score===null?average:score>=90?values[values.length-1]:score>=78?average:values[0];
   const years=[...new Set(rows.map(r=>Number(r.year)).filter(Number.isFinite))].sort((a,b)=>a-b);
-  return{ok:true,found:true,info:info,count:values.length,low:values[0],median:median,high:values[values.length-1],suggested:suggested,score:score,years:years,source:"مكتبة أسعار M-Tech — "+String(db.updatedAt||"آخر تحديث غير محدد"),records:rows.slice(0,8)};
+  return{ok:true,found:true,info:info,count:values.length,low:values[0],average:average,median:median,high:values[values.length-1],suggested:suggested,score:score,years:years,source:"مكتبة أسعار M-Tech — "+String(db.updatedAt||"آخر تحديث غير محدد"),records:rows.slice(0,8)};
 }
 function renderMarketBands(result){
   const box=$("#marketPriceBands");if(!box)return;
@@ -512,7 +513,7 @@ function renderMarketBands(result){
   if(!result||!result.ok||!result.found){box.textContent=result?.message||"اضغط بحث لقراءة مكتبة الأسعار.";return}
   const grid=h("div",{class:"grid3",style:"margin-top:8px"},
     h("div",{class:"stat",style:"border-color:#0f766e;background:#f0fdfa"},h("div",{class:"k",style:"color:#0f766e"},"أقل سعر مقارن"),h("div",{class:"v num",style:"font-size:16px;color:#0f766e"},marketEgp(result.low))),
-    h("div",{class:"stat",style:"border-color:#1d4ed8;background:#eff6ff"},h("div",{class:"k",style:"color:#1d4ed8"},"متوسط/وسيط السوق"),h("div",{class:"v num",style:"font-size:16px;color:#1d4ed8"},marketEgp(result.median))),
+    h("div",{class:"stat",style:"border-color:#1d4ed8;background:#eff6ff"},h("div",{class:"k",style:"color:#1d4ed8"},"متوسط السوق"),h("div",{class:"v num",style:"font-size:16px;color:#1d4ed8"},marketEgp(result.average??result.median))),
     h("div",{class:"stat",style:"border-color:#7e22ce;background:#faf5ff"},h("div",{class:"k",style:"color:#7e22ce"},"أعلى سعر مقارن"),h("div",{class:"v num",style:"font-size:16px;color:#7e22ce"},marketEgp(result.high))));
   box.appendChild(grid);
   const countLabel=result.count===null?"مؤشر سوق شهري":"عدد المقارنات: "+result.count;
