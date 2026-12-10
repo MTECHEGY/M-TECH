@@ -555,7 +555,7 @@ if(isElantraMD){
   roof:"إلنترا MD — السقف ومجاريه: افحص مجاري السقف الجانبية واتصالها بالقائمين A وB وC وحواف الزجاج الأمامي والخلفي. راجع استمرارية السيلر وآثار فك الزجاج أو قطع/استبدال السقف، وقارن ارتفاع السقف والفتحات يميناً ويساراً."
  };
  const note=md[itemId];
- return note?{text:"هيونداي إلنترا MD (2012–2016) — "+note,source:"Hyundai Elantra MD Body Repair Manual (2012–2016) — أبعاد الهيكل ونقاط القياس وإجراءات الألواح",url:"https://cargeometry.org/hyundai/1073-hyundai-elantra-md-2012-2015-body-dimensions.html",extraName:"Hyundai Elantra MD Service Manual — Measurement Method and General Body Dimensions",extraUrl:"https://www.hemanual.org/measurement_method-1939.html",level:"model-oem-reference"}:null;
+ return note?{text:"هيونداي إلنترا MD (2012–2016) — "+note,source:"Hyundai Elantra MD Body Repair Manual (2012–2016) — أبعاد الهيكل ونقاط القياس وإجراءات الألواح",url:"https://cargeometry.org/hyundai/1073-hyundai-elantra-md-2012-2015-body-dimensions.html",extraName:"Hyundai Elantra MD Service Manual — Measurement Method and General Body Dimensions",extraUrl:"https://www.hemanual.org/measurement_method-1939.html",level:"manual-index"}:null;
 }
 const isOptra=label.includes(normModel("شيفروليه أوبترا (الشكل القديم 2005–2013)"))&&Number.isFinite(year)&&year>=2005&&year<=2013;
 if(isOptra){
@@ -577,7 +577,7 @@ if(isOptra){
   roof:"أوبترا القديمة — السقف وفتحات الزجاج: راجع إطار الزجاج الأمامي والخلفي ومجاري السقف واتصالها بالقائمين A وC. دليل الجسم يفصل WINDSHIELD AND REAR GLASS ضمن رسومات إصلاح الفتحات؛ افحص آثار فك الزجاج أو تغيير الإطار أو إعادة السيلر وقارن تماثل الفتحات."
  };
  const note=optra[itemId];
- return note?{text:"شيفروليه أوبترا القديمة (2005–2013) — "+note,source:"Daewoo Nubira / Lacetti / Chevrolet Optra Body Repair & Service Manual (2004) — Body Repair Procedures and Body Dimensions; تطابق النسخة والسوق مطلوب",url:"https://www.eserviceinfo.com/downloadsm/17951/Daewoo_Nubira/Lacetti.html",extraName:"Chevrolet Optra / Lacetti — Body Dimensions: Underbody, Front Panel, Engine Room, Back Panel Lower, Side Outer and Gap Chart",extraUrl:"https://www.eserviceinfo.com/preview_html.php?fileid=17940&previewid=8865",level:"model-oem-reference"}:null;
+ return note?{text:"شيفروليه أوبترا القديمة (2005–2013) — "+note,source:"Daewoo Nubira / Lacetti / Chevrolet Optra Body Repair & Service Manual (2004) — Body Repair Procedures and Body Dimensions; تطابق النسخة والسوق مطلوب",url:"https://www.eserviceinfo.com/downloadsm/17951/Daewoo_Nubira/Lacetti.html",extraName:"Chevrolet Optra / Lacetti — Body Dimensions: Underbody, Front Panel, Engine Room, Back Panel Lower, Side Outer and Gap Chart",extraUrl:"https://www.eserviceinfo.com/preview_html.php?fileid=17940&previewid=8865",level:"manual-index"}:null;
 }
 const isRioUB=label.includes(normModel("كيا ريو UB (سيدان / هاتشباك)"))&&Number.isFinite(year)&&year>=2012&&year<=2017;
 const isRioYB=label.includes(normModel("كيا ريو YB"))&&Number.isFinite(year)&&year>=2018&&year<=2024;
@@ -651,7 +651,7 @@ if(isRioUB||isRioYB||isAveoT250||isAveoT300){
  const extraName=isRioUB?"Kia Rio UB — 4Door Underbody and Front/Side Body Measurement Points":isRioYB?"Kia Rio YB — Body Repair Manual Index and Component Procedures":isAveoT250?"Chevrolet Aveo T250 — Sedan/Hatchback Body Dimensions and Geometry":"Chevrolet Aveo T300 — Sedan/Hatchback Engine Bay, Rear Body and Door-Opening Dimensions";
  const extraUrl=isRioUB?"https://www.kirmanual.com/4door_under_body-917.html":isRioYB?"https://cargeometry.org/kia/332-kia-rio-yb-20172022-5dr-hatchback-body-repair-manual.html":isAveoT250?"https://cargeometry.org/chevrolet/1243-chevrolet-aveo-sedan-t250-2006-2012-body-dimensions.html":"https://cargeometry.org/chevrolet/1209-chevrolet-sonic-aveo-t300-2012-2018-body-dimensions.html";
  const note=notes[itemId];
- return note?{text:modelName+" — "+note,source,url,extraName,extraUrl,level:"model-oem-reference"}:null;
+ return note?{text:modelName+" — "+note,source,url,extraName,extraUrl,level:"manual-index"}:null;
 }
 const isPicantoSA=label.includes(normModel("كيا بيكانتو"))&&Number.isFinite(year)&&year>=2005&&year<=2010;
 const isPicantoTA=label.includes(normModel("كيا بيكانتو"))&&Number.isFinite(year)&&year>=2011&&year<=2016;
@@ -706,7 +706,7 @@ if(isPicantoSA||isPicantoTA||isPicantoJA){
  const extraName=isPicantoSA?"Kia Picanto SA — Body Shop Manual Contents and Repair Preparation":"Kia Picanto TA/JA — Body Geometry and Control Points";
  const extraUrl=isPicantoSA?"https://cargeometry.org/tags/Picanto/":isPicantoTA?"https://cargeometry.ru/kia-picanto-ta-2011-2017":"https://cargeometry.org/tags/Picanto/";
  const note=notes[itemId];
- return note?{text:modelName+" — "+note,source,url,extraName,extraUrl,level:"model-oem-reference"}:null;
+ return note?{text:modelName+" — "+note,source,url,extraName,extraUrl,level:"manual-index"}:null;
 }
 const isElantraHD=label.includes(normModel("هيونداي إلنترا HD"));
 const isCorollaE210=label.includes(normModel("تويوتا كورولا E210"));
