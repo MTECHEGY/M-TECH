@@ -187,7 +187,20 @@
       rows = all.filter(r=>Math.abs(Number(r.year)-year)<=2);
       if (rows.length < 3) {
         const ref=manualReference(fields,info,year,ev); if(ref)return ref;
-        return { ok:false, status:"insufficient", reason:"لا توجد 3 إعلانات مقارنة كافية لنفس الموديل ضمن نطاق سنتين؛ لم نخلط أجيالاً أو فئات مختلفة. يمكنك إضافة نطاق مرجعي من عروض السوق المصري.", brand:info.brandLabel, model:info.model, year, available:rows.length };
+        const index=(DB.marketRanges||[]).find(x=>brandKey(x.brand)===info.brand && norm(x.carModel)===norm(info.model) && Number(x.year)===year && /^2026-(09|10|11)$/.test(String(x.month||"")));
+        if(index && [index.min,index.average,index.max].every(v=>Number.isFinite(Number(v))&&Number(v)>0) && Number(index.min)<=Number(index.average) && Number(index.average)<=Number(index.max)){
+          const finalReady=!!(ev&&ev.isFinal&&Number.isFinite(Number(ev.score)));
+          const conditionPct=finalReady?clamp((Number(ev.score)-85)*0.5,-15,5):0;
+          const fair=Math.min(Number(index.max),Math.max(Number(index.min),roundPrice(Number(index.average)*(1+conditionPct/100))));
+          return {ok:true,status:"priced",sourceType:"market_index",brand:info.brandLabel,model:info.model,modelLabel:info.modelLabel,year,
+            count:null,yearMode:"مؤشر أسعار شهري منشور لنفس الموديل والسنة",min:Number(index.min),average:Number(index.average),max:Number(index.max),
+            fair,baseFair:roundPrice(Number(index.average)),mileagePct:0,conditionPct,currentKm:null,medianKm:null,mileageSampleCount:0,
+            modelMatchScore:info.matchScore||0,confidence:"مرجعي محدود",finalReady,score:finalReady?Number(ev.score):null,
+            source:index.source||"مؤشر أسعار السوق المصري",sourceName:"Hatla2ee",sourceUrl:index.url||"",updatedAt:index.observed_at||index.month,
+            disclaimer:"هذا نطاق سوق شهري منشور للموديل والسنة، وليس عينة إعلانات مفردة ولا صفقات بيع نهائية. لا يتوفر منه ضبط مستقل للعداد أو الفئة؛ لذلك الثقة مرجعية محدودة."
+          };
+        }
+        return { ok:false, status:"insufficient", reason:"لا توجد 3 إعلانات مقارنة كافية لنفس الموديل ضمن نطاق سنتين، ولا يوجد مؤشر سوق موثق مطابق للسنة. لم نخلط أجيالاً أو فئات مختلفة.", brand:info.brandLabel, model:info.model, year, available:rows.length };
       }
       yearMode = "دمج عروض نفس الموديل من سنوات قريبة بعد معايرة فرق كل سنة";
     }
@@ -237,5 +250,5 @@
     } catch (_) {}
     return {records:DB.records.length,updatedAt:DB.updatedAt};
   })();
-  global.MTechMarketEngine = { ready, evaluate, identify:fields=>resolveInfo(fields,Number(String(fields&&fields.modelYear||"").replace(/[^0-9٠-٩۰-۹]/g,"").replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)))), normalizeBrand:brandKey, listMarketModels:()=>[...new Map(DB.records.map(r=>[brandKey(r.brand)+"|"+norm(r.carModel),{brand:r.brand,model:r.carModel,brandKey:brandKey(r.brand)}])).values()].sort((a,b)=>a.brand.localeCompare(b.brand)||a.model.localeCompare(b.model)), databaseInfo:()=>({records:DB.records.length,updatedAt:DB.updatedAt,benchmarks:DB.benchmarks.length}) };
+  global.MTechMarketEngine = { ready, evaluate, identify:fields=>resolveInfo(fields,Number(String(fields&&fields.modelYear||"").replace(/[^0-9٠-٩۰-۹]/g,"").replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)))), normalizeBrand:brandKey, listMarketModels:()=>[...new Map(DB.records.map(r=>[brandKey(r.brand)+"|"+norm(r.carModel),{brand:r.brand,model:r.carModel,brandKey:brandKey(r.brand)}])).values()].sort((a,b)=>a.brand.localeCompare(b.brand)||a.model.localeCompare(b.model)), databaseInfo:()=>({records:DB.records.length,updatedAt:DB.updatedAt,benchmarks:DB.benchmarks.length,marketRanges:(DB.marketRanges||[]).length,marketRangesUpdatedAt:DB.marketRangesUpdatedAt||""}) };
 })(window);
