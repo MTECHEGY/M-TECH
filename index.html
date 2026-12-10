@@ -445,7 +445,7 @@ function marketCompare(fields,db){
   let rows=(db.records||[]).filter(r=>marketBrandKey(r.brand)===brandKey&&marketModelMatchesName(info,r.carModel)&&Number(r.price)>0);
   if(info.year!==null)rows=rows.filter(r=>Number.isFinite(Number(r.year))&&Math.abs(Number(r.year)-info.year)<=5);
   if(!rows.length){
-    let bench=(db.benchmarks||[]).filter(r=>marketBrandKey(r.brand)===brandKey&&matchModelName(r.carModel)&&Number(r.median)>0);
+    let bench=(db.benchmarks||[]).filter(r=>marketBrandKey(r.brand)===brandKey&&marketModelMatchesName(info,r.carModel)&&Number(r.median)>0);
     if(info.year!==null)bench=bench.filter(r=>Math.abs(Number(r.year)-info.year)<=5);
     if(!bench.length){const missingCount=rememberMissingMarketModel(info);return{ok:true,found:false,info:info,missingRecorded:missingCount!==null,message:"لا توجد إعلانات مقارنة كافية لهذا الموديل والسنة. تم تسجيله تلقائياً ضمن قائمة تحديث مكتبة الأسعار ("+(missingCount===null?"تعذر حفظ القائمة":missingCount+" موديل") +"). لن يتم اختراع سعر أو تثبيت تقدير غير موثق؛ يمكنك إدخال سعر موثق يدوياً."}};
     rows=bench.map(r=>({carModel:r.carModel,year:r.year,price:r.median,source:"Benchmark M-Tech",observed_at:r.month||db.updatedAt,km:null,city:""}));
