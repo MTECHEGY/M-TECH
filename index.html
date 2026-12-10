@@ -484,8 +484,13 @@ function marketCompare(fields,db){
   if(info.year!==null){
     rows=rows.filter(r=>Number.isFinite(Number(r.year))&&Math.abs(Number(r.year)-info.year)<=5);
     if(rows.length){
-      const nearest=Math.min(...rows.map(r=>Math.abs(Number(r.year)-info.year)));
-      rows=rows.filter(r=>Math.abs(Number(r.year)-info.year)<=Math.min(2,nearest+1));
+      const exactYearRows=rows.filter(r=>Number(r.year)===info.year);
+      if(marketHasEnoughListings(exactYearRows)){
+        rows=exactYearRows;
+      }else{
+        const nearest=Math.min(...rows.map(r=>Math.abs(Number(r.year)-info.year)));
+        rows=rows.filter(r=>Math.abs(Number(r.year)-info.year)<=Math.min(2,nearest+1));
+      }
     }
   }
   if(!marketHasEnoughListings(rows)){
