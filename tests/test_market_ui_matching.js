@@ -134,6 +134,22 @@ assert.equal(uiSunny2020.low, 553000);
 assert.equal(uiSunny2020.average, 577000);
 assert.equal(uiSunny2020.high, 601000);
 
+const monthlyIndexCases = [
+  [{ brand: "إم جي", target: "5", year: 2021 }, "5"],
+  [{ brand: "كيا", target: "سيراتو", year: 2017 }, "Cerato"],
+  [{ brand: "رينو", target: "لوجان", year: 2019 }, "Logan"],
+  [{ brand: "تويوتا", target: "كورولا e210", year: 2024 }, "Corolla"],
+  [{ brand: "تويوتا", target: "كورولا e210", year: 2025 }, "Corolla"],
+  [{ brand: "تويوتا", target: "كورولا e210", year: 2026 }, "Corolla"],
+  [{ brand: "كيا", target: "سبورتاج nq5", year: 2024 }, "Sportage"],
+  [{ brand: "كيا", target: "سبورتاج nq5", year: 2025 }, "Sportage"]
+];
+for (const [info, expectedModel] of monthlyIndexCases) {
+  const index = context.monthlyIndex(info, marketDb);
+  assert.ok(index, "monthly index should resolve for " + info.brand + " " + info.target + " " + info.year);
+  assert.equal(index.carModel, expectedModel);
+}
+
 
 
 console.log("Market UI model, brand and monthly-index matching regression tests passed.");
