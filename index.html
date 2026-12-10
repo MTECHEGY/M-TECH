@@ -425,7 +425,7 @@ function marketGenerationCode(label){
   return codes.find(code=>new RegExp("(?:^|[^a-z0-9])"+code+"(?=$|[^a-z0-9])","i").test(s))||"";
 }
 function marketCoreTokens(model){
-  const brandTokens=marketNorm(model&&model.brand||"").split(/\s+/).filter(Boolean);
+  const brandTokens=[...marketNorm(model&&model.brand||"").split(/\s+/),...marketBrandKey(model&&model.brand||"").split(/\s+/)].filter(Boolean);
   const source=marketNorm(model&&model.keywords||"");
   return [...new Set(source.split(/\s+/).filter(t=>t.length>=3&&!brandTokens.includes(t)))];
 }
