@@ -58,21 +58,23 @@ const engine = global.window.MTechMarketEngine;
     { carModel: "هيونداي توسان TL", modelYear: "2019", carKm: "90000" },
     { isFinal: true, score: 85 }
   );
-  assert.equal(tucson2019.ok, true, "Tucson TL 2019 should use exact-generation market data");
-  assert.equal(tucson2019.count, 4);
-  assert.equal(tucson2019.min, 1180000);
-  assert.equal(tucson2019.average, 1322500);
-  assert.equal(tucson2019.max, 1450000);
+  assert.equal(tucson2019.ok, true, "Tucson TL 2019 should use its published exact-year monthly market index");
+  assert.equal(tucson2019.sourceType, "market_index");
+  assert.equal(tucson2019.count, null);
+  assert.equal(tucson2019.min, 1242000);
+  assert.equal(tucson2019.average, 1282000);
+  assert.equal(tucson2019.max, 1334000);
 
   const tucson2018 = engine.evaluate(
     { carModel: "هيونداي توسان TL", modelYear: "2018", carKm: "120000" },
     { isFinal: true, score: 85 }
   );
-  assert.equal(tucson2018.ok, true, "Tucson TL 2018 should use exact-generation market data");
-  assert.equal(tucson2018.count, 3);
-  assert.equal(tucson2018.min, 1200000);
-  assert.equal(tucson2018.average, 1268333);
-  assert.equal(tucson2018.max, 1325000);
+  assert.equal(tucson2018.ok, true, "Tucson TL 2018 should use its published exact-year market index");
+  assert.equal(tucson2018.sourceType, "market_index");
+  assert.equal(tucson2018.count, null);
+  assert.equal(tucson2018.min, 1213000);
+  assert.equal(tucson2018.average, 1228000);
+  assert.equal(tucson2018.max, 1242000);
 
   const tucsonNx4 = engine.evaluate(
     { carModel: "هيونداي توسان NX4", modelYear: "2021", carKm: "50000" },
