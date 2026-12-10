@@ -653,6 +653,61 @@ if(isRioUB||isRioYB||isAveoT250||isAveoT300){
  const note=notes[itemId];
  return note?{text:modelName+" — "+note,source,url,extraName,extraUrl,level:"model-oem-reference"}:null;
 }
+const isPicantoSA=label.includes(normModel("كيا بيكانتو"))&&Number.isFinite(year)&&year>=2005&&year<=2010;
+const isPicantoTA=label.includes(normModel("كيا بيكانتو"))&&Number.isFinite(year)&&year>=2011&&year<=2016;
+const isPicantoJA=label.includes(normModel("كيا بيكانتو"))&&Number.isFinite(year)&&year>=2017&&year<=2023;
+if(isPicantoSA||isPicantoTA||isPicantoJA){
+ const sa={
+  front_core_support:"بيكانتو SA — الصدر والواجهة: دليل Body Shop Manual يقسم الجسم إلى BODY STRUCTURE وREPLACING BODY PANELS وBODY DIMENSIONS. افحص FRONT PANEL والعارضة وحوامل الفوانيس واتصالها بالـ front frame، وقارن نقاط التثبيت مع مخطط 3Door أو 5Door الصحيح.",
+  engine_bay:"بيكانتو SA — الحوض والبطاحات: افحص ENGINE ROOM والـ front frame ومواضع تثبيت المساعد والرفارف الداخلية. راجع تماثل البطاحتين وصفوف اللحام والسيلر، وابحث عن آثار سحب أو استبدال أو تشوه ممتد إلى إطار الباب أو الأرضية.",
+  chassis_leg_fr:"بيكانتو SA — فردة الشاسيه الأمامية يمين: افحص الـ front frame والـ underbody من الصدر حتى نقاط التعليق، وراجع الطيات والفلنشات وآثار السحب أو اللحام. قارن القياسات من نقاط المرجع الخاصة بجسم SA، ولا تستخدم أبعاد TA أو JA.",
+  chassis_leg_fl:"بيكانتو SA — فردة الشاسيه الأمامية شمال: افحص الـ front frame والسطح السفلي ونقاط تثبيت التعليق، وقارن القطريات والتماثل بالجانب الأيمن. راجع آثار التسخين أو السحب أو الوصل على الفلنشات.",
+  pillar_fr:"بيكانتو SA — القائم A يمين: افحص FRAME DOOR OPENING واتصال القائم بالسقف والعتب وحافة الزجاج، وصفوف اللحام الداخلية. راجع آثار فك الزجاج أو قص/وصل القائم، وقارن هندسة فتحة الباب بالجانب الآخر.",
+  pillar_fl:"بيكانتو SA — القائم A شمال: افحص FRAME DOOR OPENING واتصال القائم بالسقف والعتب وحافة الزجاج. راجع الفلنشات الداخلية والسيلر وآثار الإصلاح خلف الكسوات، وقارن عرض وارتفاع الفتحة بالجانب الأيمن.",
+  sill_r:"بيكانتو SA — العتب الأيمن: افحص SIDE OUTER والعتب الداخلي والفلنشة السفلية ونقاط الرفع، واتصالها بإطار فتحة الباب. راجع آثار الكوريك أو القص واللحام والحماية الداخلية، وقارن استقامة العتب بالجانب الآخر.",
+  sill_l:"بيكانتو SA — العتب الأيسر: افحص SIDE OUTER والعتب الداخلي والفلنشة السفلية ونقاط الرفع. قارن اللحامات والتماثل وآثار الرفع بالجانب الأيمن، وافحص السيلر والحماية الداخلية.",
+  ext_rr_fender:"بيكانتو SA — الربع الخلفي وقوس العجلة: افحص SIDE OUTER والـ rear wheelhouse والفلنشة حول القوس واتصالها بالعتب والقائم C. راجع آثار الطرق أو التخريم أو اللحام البديل، واختر مخطط 3Door أو 5Door المطابق.",
+  ext_rl_fender:"بيكانتو SA — الربع الخلفي وقوس العجلة: افحص SIDE OUTER والـ rear wheelhouse والفلنشة حول القوس واتصالها بالعتب والقائم C. راجع آثار الطرق أو التخريم أو اللحام البديل، وقارن التماثل بالجانب الآخر.",
+  trunk_floor:"بيكانتو SA — أرضية الخلفية: افحص REAR FRAME وBACK PANEL وحوض الاستبن والـ underbody، وراجع التجاعيد وآثار السحب أو استبدال اللوح الخلفي. قارن الأبعاد والقطريات مع نسخة الجسم الصحيحة.",
+  roof:"بيكانتو SA — السقف وفتحات الزجاج: افحص مجاري السقف واتصالها بالقائمين A وB وC وحواف الزجاج الأمامي والخلفي. راجع آثار فك الزجاج أو استبدال السقف والسيلر، وقارن تماثل الفتحات."
+ };
+ const ta={
+  front_core_support:"بيكانتو TA — الصدر والواجهة: افحص الـ front body والعارضة وحامل الردياتير واتصالها بالـ fender apron والـ front side members. راجع نقاط اللحام والسيلر وحوامل الفوانيس، وقارن أبعاد الواجهة مع مخطط TA.",
+  engine_bay:"بيكانتو TA — الحوض والبطاحات: افحص الـ fender apron والـ front shock absorber housing والـ cowl، وراجع نقاط القياس حول قواعد المساعد ومفصلات الكبوت. استخدم مخطط TA الخاص بالهيكل 3Door أو 5Door ولا تنقل أبعاد SA.",
+  chassis_leg_fr:"بيكانتو TA — فردة الشاسيه الأمامية يمين: افحص الـ front side member والـ underbody ونقاط تثبيت الـ subframe والتعليق. راجع الطيات والفلنشات وآثار السحب، وقارن نقاط القياس والقطريات بالجانب المقابل.",
+  chassis_leg_fl:"بيكانتو TA — فردة الشاسيه الأمامية شمال: افحص الـ front side member والسطح السفلي ونقاط تثبيت التعليق، وقارن القياسات المسقطة والفعلية بالجانب الأيمن. راجع آثار التسخين أو اللحام أو السحب.",
+  pillar_fr:"بيكانتو TA — القائم A يمين: افحص اتصال القائم بالسقف والعتب وحافة الزجاج الأمامي، وراجع أبعاد فتحة الباب والفلنشات الداخلية. ابحث عن آثار فك الزجاج أو القص أو إعادة السيلر.",
+  pillar_fl:"بيكانتو TA — القائم A شمال: افحص اتصال القائم بالسقف والعتب وحافة الزجاج، وقارن أبعاد فتحة الباب بالجانب الأيمن. راجع صفوف اللحام والسيلر خلف الكسوات.",
+  sill_r:"بيكانتو TA — العتب الأيمن: افحص الـ side sill الداخلي والخارجي والفلنشة السفلية ونقاط الرفع، واتصالها بالقائمين A وB. راجع آثار الكوريك أو القص واللحام والحماية الداخلية.",
+  sill_l:"بيكانتو TA — العتب الأيسر: افحص الـ side sill الداخلي والخارجي والفلنشة السفلية ونقاط الرفع. قارن استقامة العتب واللحامات بالجانب الآخر وافحص الحماية الداخلية.",
+  ext_rr_fender:"بيكانتو TA — الربع الخلفي وقوس العجلة: افحص الـ side outer والـ rear wheelhouse والفلنشة حول القوس واتصالها بالعتب والقائم C. راجع آثار الطرق أو التخريم أو اللحام البديل، وقارن التماثل.",
+  ext_rl_fender:"بيكانتو TA — الربع الخلفي وقوس العجلة: افحص الـ side outer والـ rear wheelhouse والفلنشة حول القوس واتصالها بالعتب والقائم C. راجع آثار الطرق أو التخريم أو اللحام البديل، وقارن التماثل.",
+  trunk_floor:"بيكانتو TA — أرضية الخلفية: افحص الـ rear floor واللوح الخلفي وحوض الاستبن ونهايات الأعضاء الطولية. قارن نقاط القياس والقطريات مع مخطط TA، وابحث عن آثار سحب أو لحام أو تآكل.",
+  roof:"بيكانتو TA — السقف وفتحات الزجاج: افحص مجاري السقف والقائمين A/B/C وحواف الزجاج، وراجع آثار فك الزجاج أو تغيير السقف والسيلر. لا تستخدم أبعاد JA أو SA."
+ };
+ const ja={
+  front_core_support:"بيكانتو JA — الصدر والواجهة: افحص الـ front body والعارضة وحامل الردياتير والحوامل الجانبية واتصالها بالـ front side members. راجع انتظام اللحامات والسيلر وآثار استبدال الواجهة، وقارن القياسات بمرجع JA.",
+  engine_bay:"بيكانتو JA — الحوض والبطاحات: افحص الـ fender apron والـ shock absorber housing والـ cowl والفلنشات حول قواعد المساعد. راجع تماثل البطاحتين وآثار السحب أو التسخين أو اللحام، ولا تستخدم أبعاد TA.",
+  chassis_leg_fr:"بيكانتو JA — فردة الشاسيه الأمامية يمين: افحص الـ front side member والـ underbody ونقاط تثبيت التعليق والـ subframe. قارن نقاط القياس والقطريات بالجانب المقابل، وراجع أي تجاعيد أو آثار سحب أو وصل.",
+  chassis_leg_fl:"بيكانتو JA — فردة الشاسيه الأمامية شمال: افحص الـ front side member والسطح السفلي ونقاط التعليق والفلنشات. قارن القياسات بالجانب الأيمن، وابحث عن آثار فرد أو تسخين أو لحام إصلاحي.",
+  pillar_fr:"بيكانتو JA — القائم A يمين: افحص اتصال القائم بالسقف والعتب وحافة الزجاج الأمامي وصفوف اللحام حول فتحة الباب. راجع آثار فك الزجاج أو القص أو إعادة السيلر، وقارن هندسة الفتحة بالجانب الآخر.",
+  pillar_fl:"بيكانتو JA — القائم A شمال: افحص اتصال القائم بالسقف والعتب وحافة الزجاج الأمامي وصفوف اللحام حول فتحة الباب. راجع آثار القص أو الوصل أو السحب، وقارن أبعاد الفتحة بالجانب الأيمن.",
+  sill_r:"بيكانتو JA — العتب الأيمن: افحص الـ side sill الداخلي والخارجي والفلنشة السفلية ونقاط الرفع، واتصالها بالقائمين A وB. راجع آثار الكوريك والقص واللحام والحماية الداخلية.",
+  sill_l:"بيكانتو JA — العتب الأيسر: افحص الـ side sill الداخلي والخارجي والفلنشة السفلية ونقاط الرفع. قارن اللحامات والتماثل بالجانب الآخر وافحص السيلر والحماية الداخلية.",
+  ext_rr_fender:"بيكانتو JA — الربع الخلفي وقوس العجلة: افحص الـ quarter outer والـ wheelhouse inner والفلنشة حول القوس واتصالها بالعتب والقائم C. راجع آثار الطرق أو اللحام البديل، وقارن تماثل الجانبين.",
+  ext_rl_fender:"بيكانتو JA — الربع الخلفي وقوس العجلة: افحص الـ quarter outer والـ wheelhouse inner والفلنشة حول القوس واتصالها بالعتب والقائم C. راجع آثار الطرق أو اللحام البديل، وقارن تماثل الجانبين.",
+  trunk_floor:"بيكانتو JA — أرضية الخلفية: افحص الـ rear floor واللوح الخلفي وحوض الاستبن ونهايات الأعضاء الطولية. راجع التجاعيد والقطريات وآثار السحب أو اللحام، وقارن نقاط القياس بمرجع JA.",
+  roof:"بيكانتو JA — السقف وفتحات الزجاج: افحص مجاري السقف والقائمين A/B/C وحواف الزجاج، وراجع آثار فك الزجاج أو تغيير السقف والسيلر. استخدم مرجع JA الخاص بالجيل 2017–2023."
+ };
+ const notes=isPicantoSA?sa:isPicantoTA?ta:ja;
+ const modelName=isPicantoSA?"كيا بيكانتو SA (2005–2010)":isPicantoTA?"كيا بيكانتو TA (2011–2016)":"كيا بيكانتو JA (2017–2023)";
+ const source=isPicantoSA?"Kia Picanto SA Body Shop Manual — Body Structure, Panel Replacement, Body Dimensions and Rustproofing":isPicantoTA?"Kia Picanto/Morning TA Body Repair Manual (2011–2016) — body dimensions and control points":"Kia Picanto/Morning JA Body Repair Manual (2017–2023) — body dimensions and control points";
+ const url=isPicantoSA?"https://manualplace.com/lib/kia-body-repair-manual-morning-picanto-sa-2011-sample.pdf":isPicantoTA?"https://cargeometry.org/kia/339-kia-picanto-amp-kia-morning-ta-2011-2016-body-repair-manual.html":"https://cargeometry.org/kia/340-kia-picanto-amp-kia-morning-ja-2017-2023-body-repair-manual.html";
+ const extraName=isPicantoSA?"Kia Picanto SA — Body Shop Manual Contents and Repair Preparation":"Kia Picanto TA/JA — Body Geometry and Control Points";
+ const extraUrl=isPicantoSA?"https://cargeometry.org/tags/Picanto/":isPicantoTA?"https://cargeometry.ru/kia-picanto-ta-2011-2017":"https://cargeometry.org/tags/Picanto/";
+ const note=notes[itemId];
+ return note?{text:modelName+" — "+note,source,url,extraName,extraUrl,level:"model-oem-reference"}:null;
+}
 const isElantraHD=label.includes(normModel("هيونداي إلنترا HD"));
 const isCorollaE210=label.includes(normModel("تويوتا كورولا E210"));
 if(isElantraHD&&Number.isFinite(year)&&year>=2007&&year<=2011){
