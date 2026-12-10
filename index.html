@@ -568,29 +568,57 @@ function renderMarketPricingPanel(){
 }
 async function saveMarketPrice(){
   const input=$("#marketManualPrice"),sourceInput=$("#marketPriceSource"),noteInput=$("#marketPriceNote");
-  const amount=Number(digits(input?.value||"").replace(/[^0-9]/g,""));
-  if(!Number.isFinite(amount)||amount<=0||amount>100000000){toast("⚠️ أدخل سعراً صحيحاً بين 1 و100,000,000 جنيه قبل الحفظ.");input?.focus();return}
-  const source=String(sourceInput?.value||"").trim()||"إدخال يدوي بمعرفة مهندس الفحص";
+  const typed=String(input?.value||"").trim();
+  const manualAmount=typed?Number(digits(typed).replace(/[^0-9]/g,"")):null;
+  if(typed&&(!Number.isFinite(manualAmount)||manualAmount<=0||manualAmount>100000000)){toast("⚠️ أدخل سعراً صحيحاً بين 1 و100,000,000 جنيه أو اترك الخانة فارغة للاعتماد على المكتبة.");input?.focus();return}
+  const live=S.marketLookup&&S.marketLookup.found?S.marketLookup:null;
+  const savedComparison=live?{
+    low:Number(live.low)||0,average:Number(live.average??live.median)||0,median:Number(live.median??live.average)||0,
+    high:Number(live.high)||0,suggested:Number(live.suggested??live.average??live.median)||0,
+    score:live.score??null,count:live.count??0,years:Array.isArray(live.years)?live.years:[],source:String(live.source||"مكتبة أسعار M-Tech")
+  }:(S.fields.marketPrice?.comparison||null);
+  const librarySuggested=Number(savedComparison?.suggested||savedComparison?.average||savedComparison?.median||0);
+  const amount=typed?manualAmount:librarySuggested;
+  if(!Number.isFinite(amount)||amount<=0){toast("⚠️ لم يتم العثور على سعر موثق في المكتبة. أدخل سعراً تحققت منه يدوياً أو حدّث المقارنات أولاً.");input?.focus();return}
+  const mode=typed?"manual":"library";
+  const source=String(sourceInput?.value||"").trim()||(mode==="library"?savedComparison.source:"إدخال يدوي موثق بمعرفة مهندس الفحص");
   const note=String(noteInput?.value||"").trim();
-  const lookup=S.marketLookup&&S.marketLookup.found?{low:S.marketLookup.low,median:S.marketLookup.median,high:S.marketLookup.high,count:S.marketLookup.count,years:S.marketLookup.years,source:S.marketLookup.source}:null;
-  S.fields={...S.fields,marketPrice:{saved:true,mode:"manual",amount:amount,source:source,note:note,comparison:lookup,carModel:S.fields.carModel,modelYear:S.fields.modelYear,reportNo:S.fields.reportNo,savedAt:new Date().toISOString()}};
+  S.fields={...S.fields,marketPrice:{
+    saved:true,mode:mode,amount:amount,source:source,note:note,comparison:savedComparison,
+    suggestedAmount:librarySuggested||amount,score:savedComparison?.score??(evNow()?.score??null),
+    carModel:S.fields.carModel,modelYear:S.fields.modelYear,reportNo:S.fields.reportNo,savedAt:new Date().toISOString()
+  }};
   bump();
   await saveToHistory();
   renderReportDoc();
-  toast("✓ تم حفظ السعر اليدوي وربطه بالتقرير رقم "+String(S.fields.reportNo||"—"));
+  toast(mode==="library"?"✓ تم اعتماد السعر المقترح من مكتبة السوق وحفظ النطاقات الثلاثة في التقرير.":"✓ تم حفظ السعر اليدوي مع الاحتفاظ بنطاقات المكتبة والسعر المقترح في التقرير.");
 }
 function marketPriceReportNode(mp){
   if(!mp||!mp.saved||!(Number(mp.amount)>0))return null;
-  const comparison=mp.comparison;
+  const comparison=mp.comparison||null;
+  const low=Number(comparison?.low||0),average=Number(comparison?.average||comparison?.median||0),high=Number(comparison?.high||0);
+  const suggested=Number(mp.suggestedAmount||comparison?.suggested||average||mp.amount);
+  const hasBands=low>0&&average>0&&high>0;
+  const band=(label,value,isSuggested)=>h("div",{class:"stat",style:isSuggested?"border:2px solid #059669;background:#d1fae5;box-shadow:0 0 0 1px #10b98133":"border:1px solid #cbd5e1;background:#fff"},
+    h("div",{class:"k",style:isSuggested?"color:#065f46":"color:#475569"},label),
+    h("div",{class:"v num",style:isSuggested?"font-size:17px;color:#047857;font-weight:900":"font-size:16px;color:#0f172a"},marketEgp(value)),
+    isSuggested?h("div",{class:"xs",style:"font-weight:900;color:#047857;margin-top:3px"},"✓ السعر المقترح"):null
+  );
   return h("div",{"data-pdf-block":"market-price",class:"core",style:"border-color:#16a34a;background:#f0fdf4"},
     h("div",{class:"ct"},"💰 التقييم السعري للسوق المصري"),
     h("div",{class:"between",style:"align-items:center;gap:10px"},
-      h("div",null,h("span",{class:"k"},"السعر المعتمد"),h("div",{style:"font-size:26px;font-weight:900;color:#047857"},marketEgp(mp.amount))),
-      h("span",{class:"badge green"},mp.mode==="manual"?"سعر مدخل يدوياً":"سعر من المكتبة")),
+      h("div",null,h("span",{class:"k"},mp.mode==="manual"?"السعر المعتمد يدوياً":"السعر المقترح من المكتبة"),h("div",{style:"font-size:26px;font-weight:900;color:#047857"},marketEgp(mp.amount))),
+      h("span",{class:"badge green"},mp.mode==="manual"?"اعتماد يدوي مع مقارنة السوق":"اعتماد تلقائي من المكتبة")),
     h("p",{class:"small b",style:"margin:5px 0 0;color:#334155"},"🚗 "+String(mp.carModel||"")+" · موديل "+String(mp.modelYear||"—")+" · تقرير "+String(mp.reportNo||"—")),
-    mp.source?h("p",{class:"small b",style:"margin:4px 0 0;color:#475569"},"المصدر: "+mp.source):null,
-    mp.note?h("p",{class:"small b",style:"margin:4px 0 0;color:#475569;white-space:pre-wrap"},"ملاحظة التقييم: "+mp.note):null,
-    comparison?h("p",{class:"xs b",style:"margin:6px 0 0;color:#475569"},"المقارنات المسجلة: "+comparison.count+" · الأقل "+marketEgp(comparison.low)+" · الوسيط "+marketEgp(comparison.median)+" · الأعلى "+marketEgp(comparison.high)):null
+    hasBands?h("div",{class:"grid3",style:"margin-top:10px;gap:7px"},
+      band("أقل سعر في السوق",low,suggested===low),
+      band("متوسط السوق",average,suggested===average),
+      band("أعلى سعر في السوق",high,suggested===high)
+    ):null,
+    comparison?h("p",{class:"xs b",style:"margin:7px 0 0;color:#475569"},"عدد المقارنات: "+String(comparison.count??"—")+" · سنة/سنوات المرجع: "+((comparison.years||[]).join("، ")||String(mp.modelYear||"—"))+" · "+String(comparison.source||mp.source||"مكتبة M-Tech")):null,
+    mp.mode==="manual"&&suggested>0?h("p",{class:"xs b",style:"margin:5px 0 0;color:#047857"},"السعر الذي رشحته المكتبة وفق تقييم الحالة: "+marketEgp(suggested)):null,
+    mp.source?h("p",{class:"xs b",style:"margin:4px 0 0;color:#475569"},"المصدر: "+mp.source):null,
+    mp.note?h("p",{class:"xs b",style:"margin:4px 0 0;color:#475569;white-space:pre-wrap"},"ملاحظة التقييم: "+mp.note):null
   );
 }
 
