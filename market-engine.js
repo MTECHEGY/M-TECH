@@ -300,25 +300,25 @@
       all = all.filter(r => selectedOlderGeneration ? Number(r.year) <= 2020 : Number(r.year) >= 2021);
     }
     let rows = all.filter(r=>Number(r.year)===year), referenceYear=year;
+    // A fresh published exact-year index outranks individual asking-price ads.
+    const exactIndex=(DB.marketRanges||[])
+      .filter(x=>brandKey(x.brand)===info.brand && norm(x.carModel)===norm(info.model) && Number(x.year)===year && isRecentMarketMonth(x.month))
+      .sort((a,b)=>String(b.month||"").localeCompare(String(a.month||"")))[0];
+    if(exactIndex && [exactIndex.min,exactIndex.average,exactIndex.max].every(v=>Number.isFinite(Number(v))&&Number(v)>0) && Number(exactIndex.min)<=Number(exactIndex.average) && Number(exactIndex.average)<=Number(exactIndex.max)){
+      const finalReady=!!(ev&&ev.isFinal&&Number.isFinite(Number(ev.score)));
+      const conditionPct=finalReady?clamp((Number(ev.score)-85)*0.5,-15,5):0;
+      const fair=Math.min(Number(exactIndex.max),Math.max(Number(exactIndex.min),roundPrice(Number(exactIndex.average)*(1+conditionPct/100))));
+      return {ok:true,status:"priced",sourceType:"market_index",brand:info.brandLabel,model:info.model,modelLabel:info.modelLabel,year,referenceYear:year,
+        count:null,yearMode:"مؤشر أسعار شهري منشور لنفس الموديل والسنة",min:Number(exactIndex.min),average:Number(exactIndex.average),max:Number(exactIndex.max),
+        fair,baseFair:roundPrice(Number(exactIndex.average)),mileagePct:0,conditionPct,currentKm:null,medianKm:null,mileageSampleCount:0,
+        modelMatchScore:info.matchScore||0,confidence:"مرجعي محدود",finalReady,score:finalReady?Number(ev.score):null,
+        source:exactIndex.source||"مؤشر أسعار السوق المصري",sourceName:"Hatla2ee",sourceUrl:exactIndex.url||"",updatedAt:exactIndex.observed_at||exactIndex.month,
+        disclaimer:"هذا نطاق سوق شهري منشور للموديل والسنة، وليس عينة إعلانات مفردة ولا صفقات بيع نهائية. لا يتوفر منه ضبط مستقل للعداد أو الفئة؛ لذلك الثقة مرجعية محدودة."
+      };
+    }
     const exactYearSample = rows.length >= 3;
     let yearMode = exactYearSample ? "مطابقة نفس سنة الصنع" : "مطابقة الموديل مع معايرة سنة الصنع";
     if (rows.length < 3) {
-      // Prefer an exact-year published index before extrapolating adjacent-year ads.
-      const exactIndex=(DB.marketRanges||[])
-        .filter(x=>brandKey(x.brand)===info.brand && norm(x.carModel)===norm(info.model) && Number(x.year)===year && isRecentMarketMonth(x.month))
-        .sort((a,b)=>String(b.month||"").localeCompare(String(a.month||"")))[0];
-      if(exactIndex && [exactIndex.min,exactIndex.average,exactIndex.max].every(v=>Number.isFinite(Number(v))&&Number(v)>0) && Number(exactIndex.min)<=Number(exactIndex.average) && Number(exactIndex.average)<=Number(exactIndex.max)){
-        const finalReady=!!(ev&&ev.isFinal&&Number.isFinite(Number(ev.score)));
-        const conditionPct=finalReady?clamp((Number(ev.score)-85)*0.5,-15,5):0;
-        const fair=Math.min(Number(exactIndex.max),Math.max(Number(exactIndex.min),roundPrice(Number(exactIndex.average)*(1+conditionPct/100))));
-        return {ok:true,status:"priced",sourceType:"market_index",brand:info.brandLabel,model:info.model,modelLabel:info.modelLabel,year,referenceYear:year,
-          count:null,yearMode:"مؤشر أسعار شهري منشور لنفس الموديل والسنة",min:Number(exactIndex.min),average:Number(exactIndex.average),max:Number(exactIndex.max),
-          fair,baseFair:roundPrice(Number(exactIndex.average)),mileagePct:0,conditionPct,currentKm:null,medianKm:null,mileageSampleCount:0,
-          modelMatchScore:info.matchScore||0,confidence:"مرجعي محدود",finalReady,score:finalReady?Number(ev.score):null,
-          source:exactIndex.source||"مؤشر أسعار السوق المصري",sourceName:"Hatla2ee",sourceUrl:exactIndex.url||"",updatedAt:exactIndex.observed_at||exactIndex.month,
-          disclaimer:"هذا نطاق سوق شهري منشور للموديل والسنة، وليس عينة إعلانات مفردة ولا صفقات بيع نهائية. لا يتوفر منه ضبط مستقل للعداد أو الفئة؛ لذلك الثقة مرجعية محدودة."
-        };
-      }
       // Same exact model only: combine sparse listings from adjacent years (±2),
       // adjusting each listing individually to the inspected vehicle's year.
       // Never borrow a different generation or trim to inflate the sample.
