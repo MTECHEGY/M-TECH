@@ -199,7 +199,9 @@
     const kmDigits = kmRaw.replace(/[^0-9٠-٩۰-۹]/g,"").replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776));
     const kmMultiplier = /ألف|الف|\\bk\\b/i.test(kmRaw) ? 1000 : 1;
     const currentKm = kmDigits ? Number(kmDigits) * kmMultiplier : NaN;
-    if (Number.isFinite(currentKm) && currentKm>=0 && summary.medianKm!==null) mileagePct=clamp(((summary.medianKm-currentKm)/50000)*2.5,-12,8);
+    // Ignore impossible entered odometers; never let a typo create a maximum discount.
+    if (Number.isFinite(currentKm) && currentKm>=0 && currentKm<=600000 && summary.medianKm!==null)
+      mileagePct=clamp(((summary.medianKm-currentKm)/50000)*2.5,-12,8);
     const finalReady = !!(ev && ev.isFinal && Number.isFinite(Number(ev.score)));
     const conditionPct = finalReady ? clamp((Number(ev.score)-85)*0.5,-15,5) : 0;
     const center = average*0.55 + q3*0.45;
