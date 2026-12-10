@@ -11,6 +11,7 @@ on:
       - "tests/test_technician_guidance.js"
       - "market-database.json"
       - "tests/test_market_engine.js"
+      - "tests/test_market_ui_matching.js"
       - "scripts/check_html_scripts.py"
       - ".github/workflows/test-market-engine.yml"
   pull_request:
