@@ -26,9 +26,12 @@ function extractFunction(name) {
 const marketNorm = value => String(value || "").toLowerCase().replace(/\s+/g, " ").trim();
 const context = { marketNorm, String, Number };
 vm.runInNewContext(
+  extractFunction("marketBrandKey") + "\n" +
   extractFunction("marketModelAliasNames") + "\n" +
-  extractFunction("marketModelMatchesName") +
-  "\nthis.aliasNames = marketModelAliasNames; this.matches = marketModelMatchesName;",
+  extractFunction("marketModelMatchesName") + "\n" +
+  extractFunction("marketMonthIsRecent") + "\n" +
+  extractFunction("marketMonthlyIndexFor") +
+  "\nthis.brandKey = marketBrandKey; this.aliasNames = marketModelAliasNames; this.matches = marketModelMatchesName; this.monthlyIndex = marketMonthlyIndexFor;",
   context
 );
 
@@ -55,4 +58,26 @@ assert.equal(context.matches({ brand: "هيونداي", target: "توسان tl",
 assert.equal(context.matches({ brand: "هيونداي", target: "توسان nx4", year: 2019 }, "Tucson GDI"), false,
   "an explicitly selected NX4 model must not be remapped to TL by a mismatched year");
 
-console.log("Tucson market-generation matching regression tests passed.");
+
+assert.equal(context.brandKey("هيونداي"), "hyundai");
+assert.equal(context.brandKey("Hyundai"), "hyundai");
+assert.equal(context.brandKey("نيسان"), "nissan");
+assert.equal(context.brandKey("Nissan"), "nissan");
+
+const sunny2020 = { brand: "نيسان", target: "صني n17", year: 2020 };
+const currentSunnyIndex = {
+  brand: "Nissan", carModel: "Sunny", year: 2020,
+  min: 553000, average: 577000, max: 601000, month: "2026-11",
+  source: "Hatla2ee monthly used-price index"
+};
+const currentDb = { marketRanges: [currentSunnyIndex] };
+assert.equal(context.monthlyIndex(sunny2020, currentDb), currentSunnyIndex,
+  "a fresh exact-year monthly index should be selected through Arabic model and brand aliases");
+assert.equal(context.monthlyIndex(sunny2020, { marketRanges: [{ ...currentSunnyIndex, month: "2026-08" }] }), null,
+  "monthly indexes older than the rolling three-month window must be ignored");
+assert.equal(context.monthlyIndex(sunny2020, { marketRanges: [{ ...currentSunnyIndex, month: "2027-01" }] }), null,
+  "future monthly indexes must be ignored");
+assert.equal(context.monthlyIndex(sunny2020, { marketRanges: [{ ...currentSunnyIndex, min: 700000, average: 600000 }] }), null,
+  "invalid price ordering must never be accepted");
+
+console.log("Market UI model, brand and monthly-index matching regression tests passed.");
