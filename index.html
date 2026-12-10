@@ -729,6 +729,50 @@ if(isLanosT150){
  const note=lanos[itemId];
  return note?{text:"شيفروليه لانوس T150 (مرجع 2009–2010) — "+note,source:"Daewoo/Chevrolet Lanos T150 Service Manual — Frame and Underbody dimensions, alignment checking and unitized body construction",url:"https://www.marekfatas.sk/download/manualy/manual_daewoo_lanos_servisny_manual_eng.pdf#page=1870",extraName:"Chevrolet Lanos T150 — Body Structure and Body Dimensions (2000–2010)",extraUrl:"https://cargeometry.org/chevrolet/1215-chevrolet-lanos-t150-20002010-body-dimensions.html",level:"manual-index"}:null;
 }
+const isVernaLC=label.includes(normModel("هيونداي فيرنا (تجميع مصري)"))&&Number.isFinite(year)&&year>=2004&&year<=2005;
+const isVernaMC=label.includes(normModel("هيونداي فيرنا (تجميع مصري)"))&&Number.isFinite(year)&&year>=2006&&year<=2011;
+if(isVernaLC||isVernaMC){
+ const lc={
+  front_core_support:"فيرنا LC — الصدر والواجهة: افحص FRONT BODY والـ fender apron واتصالها بالـ front side member، وراجع نقاط اللحام وحوامل الردياتير والفوانيس. دليل LC يفصل رسومات السيدان والهاتشباك؛ استخدم مخطط نوع الجسم الصحيح ولا تنقل أبعاد MC.",
+  engine_bay:"فيرنا LC — الحوض والبطاحات: افحص ENGINE COMPARTMENT والـ fender apron والـ front side member وقواعد المساعد. راجع تماثل البطاحتين والفلنشات وآثار السحب أو استبدال الجزء الأمامي، وقارن القياسات من نقاط المرجع المحددة بالدليل.",
+  chassis_leg_fr:"فيرنا LC — فردة الشاسيه الأمامية يمين: افحص الـ front side member والسطح السفلي من الصدر حتى نقاط تثبيت التعليق. راجع الطيات وآثار السحب أو الوصل، وقارن نقاط القياس والقطريات مع الجانب الآخر وفق مخطط LC.",
+  chassis_leg_fl:"فيرنا LC — فردة الشاسيه الأمامية شمال: افحص الـ front side member والفلنشات السفلية ونقاط تثبيت التعليق، وقارن أبعاد underbody والقطريات بالجانب الأيمن. راجع آثار التسخين أو اللحام أو الفرد.",
+  pillar_fr:"فيرنا LC — القائم A يمين: افحص FRONT PILLAR واتصاله بالسقف والعتب وحافة الزجاج وفتحة الباب. راجع اللحامات والسيلر وآثار القص أو الوصل، وقارن عرض وارتفاع الفتحة بالجانب المقابل.",
+  pillar_fl:"فيرنا LC — القائم A شمال: افحص FRONT PILLAR واتصاله بالسقف والعتب وحافة الزجاج وفتحة الباب. راجع الفلنشات الداخلية خلف الكسوات وآثار الإصلاح، وقارن هندسة الفتحة بالجانب الأيمن.",
+  pillar_mr:"فيرنا LC — القائم B يمين: افحص CENTER PILLAR والتقوية الداخلية واتصالها بالسقف والعتب وحواف البابين. راجع آثار الفصل أو اللحام وقواعد الحزام، وقارن استقامة الفتحات بالجانب الآخر.",
+  pillar_ml:"فيرنا LC — القائم B شمال: افحص CENTER PILLAR والتقوية الداخلية واتصالها بالسقف والعتب وحواف البابين. راجع اللحامات والسيلر وقواعد الحزام، وقارن هندسة الفتحات بالجانب الأيمن.",
+  sill_r:"فيرنا LC — العتب الأيمن: افحص SIDE SILL والعتب الداخلي والفلنشة السفلية ونقاط الرفع، واتصالها بالقائمين A وB. راجع آثار الكوريك أو القص واللحام والحماية الداخلية.",
+  sill_l:"فيرنا LC — العتب الأيسر: افحص SIDE SILL والفلنشة السفلية ونقاط الرفع واتصالها بالقائمين A وB. قارن استقامة العتب واللحامات بالجانب الآخر وافحص السيلر الداخلي.",
+  ext_rr_fender:"فيرنا LC — الربع الخلفي: افحص QUARTER PANEL والـ rear wheelhouse والفلنشة حول القوس واتصالها بالعتب والقائم C. راجع آثار الطرق أو اللحام البديل، وقارن تماثل الجانبين.",
+  ext_rl_fender:"فيرنا LC — الربع الخلفي: افحص QUARTER PANEL والـ rear wheelhouse والفلنشة حول القوس واتصالها بالعتب والقائم C. راجع آثار الطرق أو اللحام البديل، وقارن تماثل الجانبين.",
+  trunk_floor:"فيرنا LC — أرضية الشنطة والخلفية: افحص REAR FLOOR وREAR SIDE MEMBER وحوض الاستبن واللوح الخلفي. راجع التجاعيد وآثار السحب أو اللحام، وقارن الأبعاد والقطريات مع مخطط LC المطابق للسيدان أو الهاتشباك.",
+  roof:"فيرنا LC — السقف وفتحات الزجاج: افحص ROOF ومجاري السقف واتصالها بالقائمين A وB وC وحواف الزجاج. راجع آثار فك الزجاج أو إصلاح القوائم أو إعادة السيلر."
+ };
+ const mc={
+  front_core_support:"فيرنا MC — الصدر والواجهة: افحص FRONT BODY والـ fender apron والـ front side member واتصالها بحامل الردياتير والعارضة. دليل MC يفصل إجراءات Fender Apron Panel وFront Side Member؛ راجع آثار الاستبدال واللحام عند نقاط الالتقاء ولا تستخدم قياسات LC.",
+  engine_bay:"فيرنا MC — الحوض والبطاحات: افحص Fender Apron Panel وShock Absorber Housing والـ cowl والـ front side member. راجع قواعد المساعد وصفوف اللحام والسيلر، واستخدم قياسات FRONT BODY وENGINE COMPARTMENT الخاصة بـ MC.",
+  chassis_leg_fr:"فيرنا MC — فردة الشاسيه الأمامية يمين: افحص FRONT SIDE MEMBER من الصدر حتى نقاط تثبيت التعليق، وراجع آثار السحب أو الوصل. دليل MC يحدد إجراء partial replacement لفردة الشاسيه؛ طابق حدود الإصلاح ونقاط القياس مع جسم MC فقط.",
+  chassis_leg_fl:"فيرنا MC — فردة الشاسيه الأمامية شمال: افحص FRONT SIDE MEMBER والفلنشات السفلية ونقاط تثبيت التعليق. قارن القياسات القطرية بالجانب الأيمن، وراجع آثار التسخين أو اللحام أو الإصلاح الجزئي وفق مخطط MC.",
+  pillar_fr:"فيرنا MC — القائم A يمين: افحص FRONT PILLAR واتصاله بالسقف والعتب وحافة الزجاج. راجع مواضع الإصلاح الجزئي المحددة في دليل MC وصفوف اللحام والسيلر حول فتحة الباب، وقارن أبعاد الفتحة بالجانب الآخر.",
+  pillar_fl:"فيرنا MC — القائم A شمال: افحص FRONT PILLAR واتصاله بالسقف والعتب وحافة الزجاج، وراجع الفلنشات الداخلية وآثار القص أو الوصل. استخدم أبعاد SIDE BODY وINTERIOR الخاصة بـ MC.",
+  pillar_mr:"فيرنا MC — القائم B يمين: افحص CENTER PILLAR والتقويات الداخلية واتصالها بالسقف والعتب وحواف البابين وقاعدة الحزام. راجع إجراء الإصلاح الجزئي وحدود الاستبدال بدليل MC، وقارن هندسة الفتحات.",
+  pillar_ml:"فيرنا MC — القائم B شمال: افحص CENTER PILLAR والتقويات الداخلية واتصالها بالسقف والعتب وحواف البابين وقاعدة الحزام. راجع اللحامات والسيلر وآثار الفصل أو الوصل، وقارن القياسات بالجانب الأيمن.",
+  sill_r:"فيرنا MC — العتب الأيمن: افحص SIDE SILL والعتب الداخلي والفلنشة السفلية ونقاط الرفع. دليل MC يميز بين SIDE SILL ASSEMBLY وPARTIAL؛ راجع حدود الجزء المستبدل وآثار اللحام والحماية الداخلية.",
+  sill_l:"فيرنا MC — العتب الأيسر: افحص SIDE SILL والفلنشة السفلية ونقاط الرفع واتصالها بالقائمين A وB. راجع هل الإصلاح جزئي أم استبدال كامل وفق دليل MC، وقارن الاستقامة بالجانب الآخر.",
+  ext_rr_fender:"فيرنا MC — الربع الخلفي: افحص QUARTER PANEL والـ wheelhouse والفلنشة المحيطة بالقوس واتصالها بالقائم C والعتب. راجع حدود الاستبدال واللحام والسيلر، وابحث عن آثار طرق أو شد من الداخل.",
+  ext_rl_fender:"فيرنا MC — الربع الخلفي: افحص QUARTER PANEL والـ wheelhouse والفلنشة المحيطة بالقوس واتصالها بالقائم C والعتب. راجع حدود الاستبدال واللحام والسيلر، وقارن التماثل بالجانب الآخر.",
+  trunk_floor:"فيرنا MC — أرضية الشنطة والخلفية: افحص REAR FLOOR SIDE MEMBER واللوح الخلفي وحوض الاستبن ونهايات الأعضاء الطولية. راجع إجراء الاستبدال الجزئي في دليل MC، وقارن أبعاد REAR BODY وUNDER BODY.",
+  roof:"فيرنا MC — السقف وفتحات الزجاج: افحص ROOF ومجاري السقف واتصالها بالقائمين A وB وC وحواف الزجاج. راجع استمرارية السيلر وآثار فك الزجاج أو إصلاح القوائم، واستخدم أبعاد MC."
+ };
+ const notes=isVernaLC?lc:mc;
+ const modelName=isVernaLC?"هيونداي فيرنا LC (2004–2005)":"هيونداي فيرنا MC (2006–2011)";
+ const source=isVernaLC?"Hyundai Accent/Verna LC Body Repair Manual (2000–2005) — body construction, dimensions and panel repair procedures":"Hyundai Accent MC Body Repair Manual (2006–2011) — applicable to Hyundai Verna/Attitude, with front/side/floor/rear body and repair procedures";
+ const url=isVernaLC?"https://cargeometry.org/hyundai/1085-hyundai-accent-lc-2000-2005-body-repair-manual.html":"https://cargeometry.org/hyundai/980-hyundai-accent-mc-20062011-body-repair-manual.html";
+ const extraName=isVernaLC?"Hyundai Accent/Verna LC — Body Shop Manual and Body Dimensions":"Hyundai Accent MC — Body Repair Manual Contents and Structural Replacement Sections";
+ const extraUrl=isVernaLC?"https://manualplace.com/lib/hyundai-accent-2000-body-repair-manual-sample.pdf":"https://manualplace.com/lib/hyundai-accent-2006-body-repair-manual-sample.pdf";
+ const note=notes[itemId];
+ return note?{text:modelName+" — "+note,source,url,extraName,extraUrl,level:"manual-index"}:null;
+}
 const isElantraHD=label.includes(normModel("هيونداي إلنترا HD"));
 const isCorollaE210=label.includes(normModel("تويوتا كورولا E210"));
 if(isElantraHD&&Number.isFinite(year)&&year>=2007&&year<=2011){
