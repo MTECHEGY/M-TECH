@@ -394,7 +394,32 @@ function marketModelAliasNames(info){
   if(explicitNX4)return year>=2021&&year<=2026?["Tucson"]:[];
   if(year>=2016&&year<=2020)return ["Tucson GDI"];
   if(year>=2021&&year<=2026)return ["Tucson"];
+  if(brand==="nissan"&&(target.includes("صني")||target.includes("sunny")))return ["Sunny"];
+  if(brand==="kia"&&(target.includes("سبورتاج")||target.includes("sportage")))return ["Sportage"];
+  if(brand==="kia"&&(target.includes("سيراتو")||target.includes("cerato")))return ["Cerato"];
+  if(brand==="toyota"&&(target.includes("كورولا")||target.includes("corolla")))return ["Corolla"];
+  if(brand==="renault"&&(target.includes("لوجان")||target.includes("logan")))return ["Logan"];
+  if(brand==="mg"&&(target==="5"||target.includes(" ام جي 5")||target.includes("mg 5")))return ["5"];
   return [String(info&&info.target||"")].filter(Boolean);
+}
+function marketMonthIsRecent(value){
+  const match=/^(\\d{4})-(\\d{2})$/.exec(String(value||"").trim());
+  if(!match)return false;
+  const now=new Date();
+  const currentMonth=now.getFullYear()*12+now.getMonth();
+  const targetMonth=Number(match[1])*12+Number(match[2])-1;
+  return targetMonth<=currentMonth&&targetMonth>=currentMonth-2;
+}
+function marketMonthlyIndexFor(info,db){
+  if(!info||info.year===null||!Number.isFinite(Number(info.year)))return null;
+  const brand=marketBrandKey(info.brand);
+  const row=(db&&Array.isArray(db.marketRanges)?db.marketRanges:[])
+    .filter(x=>marketBrandKey(x.brand)===brand&&marketModelMatchesName(info,x.carModel)&&Number(x.year)===Number(info.year)&&marketMonthIsRecent(x.month))
+    .sort((a,b)=>String(b.month||"").localeCompare(String(a.month||"")))[0];
+  if(!row)return null;
+  const min=Number(row.min),average=Number(row.average),max=Number(row.max);
+  if(![min,average,max].every(v=>Number.isFinite(v)&&v>0)||min>average||average>max)return null;
+  return row;
 }
 function marketModelMatchesName(info,name){
   const aliases=marketModelAliasNames(info);
@@ -442,6 +467,15 @@ function marketCompare(fields,db){
   const info=marketModelInfo(fields);
   if(!info.target||!info.brand)return{ok:false,message:"اختَر ماركة وموديل السيارة من بيانات الفحص أولاً."};
   const brandKey=marketBrandKey(info.brand);
+  const monthlyIndex=marketMonthlyIndexFor(info,db);
+  if(monthlyIndex){
+    const low=Number(monthlyIndex.min),median=Number(monthlyIndex.average),high=Number(monthlyIndex.max);
+    const ev=evNow(),score=ev?Number(ev.score):null;
+    const suggested=score===null?median:score>=90?high:score>=78?median:low;
+    return{ok:true,found:true,info:info,count:null,low:low,median:median,high:high,suggested:suggested,
+      score:score,years:[Number(info.year)],source:"مؤشر سوق شهري منشور — "+String(monthlyIndex.source||"مصدر السوق")+" ("+String(monthlyIndex.month||"")+")",
+      marketIndex:true,records:[]};
+  }
   let rows=(db.records||[]).filter(r=>marketBrandKey(r.brand)===brandKey&&marketModelMatchesName(info,r.carModel)&&Number(r.price)>0);
   if(info.year!==null)rows=rows.filter(r=>Number.isFinite(Number(r.year))&&Math.abs(Number(r.year)-info.year)<=5);
   if(!rows.length){
@@ -472,7 +506,8 @@ function renderMarketBands(result){
     h("div",{class:"stat",style:"border-color:#1d4ed8;background:#eff6ff"},h("div",{class:"k",style:"color:#1d4ed8"},"متوسط/وسيط السوق"),h("div",{class:"v num",style:"font-size:16px;color:#1d4ed8"},marketEgp(result.median))),
     h("div",{class:"stat",style:"border-color:#7e22ce;background:#faf5ff"},h("div",{class:"k",style:"color:#7e22ce"},"أعلى سعر مقارن"),h("div",{class:"v num",style:"font-size:16px;color:#7e22ce"},marketEgp(result.high))));
   box.appendChild(grid);
-  const meta=h("p",{class:"xs mut b",style:"margin:7px 0 0;line-height:1.6"},"عدد المقارنات: "+result.count+" · سنوات الإعلانات: "+(result.years.join("، ")||"غير محدد")+" · "+result.source);
+  const countLabel=result.count===null?"مؤشر سوق شهري":"عدد المقارنات: "+result.count;
+  const meta=h("p",{class:"xs mut b",style:"margin:7px 0 0;line-height:1.6"},countLabel+" · سنوات المرجع: "+(result.years.join("، ")||"غير محدد")+" · "+result.source);
   box.appendChild(meta);
   if(result.suggested){
     const reason=result.score===null?"الوسيط لعدم توفر نتيجة فحص":result.score>=90?"الحد الأعلى كمرجع تفاوضي لحالة فنية ممتازة":result.score>=78?"الوسيط كمرجع تفاوضي لحالة جيدة جداً":"الحد الأدنى كمرجع تحفظي للحالة المسجلة";
