@@ -436,7 +436,7 @@ function marketParseYearRange(value){
 }
 function marketGenerationCode(label){
   const s=marketNorm(label);
-  const codes=["nx4","nq5","n17","n16","j300","c100","cn7","a8","a7","a5","a4","ql","sl","yd","td","bd","md","hd","ad","xd","tl"];
+  const codes=["nx4","nq5","n17","n16","j300","c100","cn7","w214","w213","w212","w211","w210","w206","w205","w204","w203","w124","f30","e90","e46","g07","g06","g05","a8","a7","a5","a4","ql","sl","yd","td","bd","md","hd","ad","xd","tl"];
   return codes.find(code=>new RegExp("(?:^|[^a-z0-9])"+code+"(?=$|[^a-z0-9])","i").test(s))||"";
 }
 function marketCoreTokens(model){
@@ -451,7 +451,7 @@ function marketSameModelFamily(a,b){
 function marketResolveMasterModel(record,brand,year){
   if(!record||year===null)return{record:record,ambiguous:false,outOfRange:false};
   const directRange=marketParseYearRange(record.years);
-  if(marketGenerationCode(record.label)){
+  if(marketGenerationCode(record.label)||(/[\/()]/.test(String(record.label||""))&&directRange&&year>=directRange.min&&year<=directRange.max)){
     return{record:record,ambiguous:false,outOfRange:!!(directRange&&(year<directRange.min||year>directRange.max))};
   }
   const candidates=MODELS.filter(m=>{
