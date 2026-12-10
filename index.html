@@ -620,7 +620,7 @@ function marketCompare(fields,db){
     }
   }
   if(!marketHasEnoughListings(rows)){
-    let bench=(db.benchmarks||[]).filter(r=>marketBrandKey(r.brand)===brandKey&&marketModelMatchesName(info,r.carModel)&&Number(r.median)>0&&marketYearAllowed(info,r.year));
+    let bench=(db.benchmarks||[]).filter(r=>marketBrandMatches(r.brand,info.brand)&&marketModelMatchesName(info,r.carModel)&&Number(r.median)>0&&marketYearAllowed(info,r.year));
     if(info.year!==null)bench=bench.filter(r=>Math.abs(Number(r.year)-info.year)<=2);
     if(info.year!==null&&bench.length){
       const nearest=Math.min(...bench.map(r=>Math.abs(Number(r.year)-info.year)));
