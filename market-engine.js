@@ -281,6 +281,12 @@
     // Strict model isolation: never merge different trims/generations merely because
     // their names share a shortened core (e.g. grade suffixes or EV/non-EV variants).
     let all = DB.records.filter(r => brandKey(r.brand)===info.brand && norm(r.carModel)===norm(info.model));
+    // Hyundai Tucson generation guard: TL (2016–2020) and NX4 (2021+) must
+    // never share adjacent-year comparables, even when listing sites omit the generation suffix.
+    if (info.brand === "hyundai" && /tucson/.test(norm(info.model))) {
+      const selectedOlderGeneration = /gdi/.test(norm(info.model));
+      all = all.filter(r => selectedOlderGeneration ? Number(r.year) <= 2020 : Number(r.year) >= 2021);
+    }
     let rows = all.filter(r=>Number(r.year)===year), referenceYear=year;
     const exactYearSample = rows.length >= 3;
     let yearMode = exactYearSample ? "مطابقة نفس سنة الصنع" : "مطابقة الموديل مع معايرة سنة الصنع";
