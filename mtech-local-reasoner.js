@@ -60,9 +60,10 @@ function analyze(payload){
  const coreStatus=x=>S(x&&x.status).toLowerCase();
  const coreMatched=coreParts.filter(x=>coreStatus(x)==="green"||/^(سليم|مطابق|جيد|طبيعي)/.test(coreStatus(x)));
  const coreFlagged=coreParts.filter(x=>/^(yellow|red|ملاحظة|غير سليم|حرج|خطر)/.test(coreStatus(x)));
+ const coreAdvanced=coreParts.filter(x=>coreStatus(x)==="blue");
  const coreUninspected=coreParts.filter(x=>!coreStatus(x));
- const coreAllMatched=coreParts.length>0&&coreUninspected.length===0&&coreFlagged.length===0&&coreMatched.length===coreParts.length;
- const coreAssessment=coreParts.length?"الأجزاء الجوهرية المسجلة: "+coreMatched.length+" مطابقة حسب التسجيل، "+coreFlagged.length+" بها ملاحظات، "+coreUninspected.length+" غير مفحوصة.":"لم تُمرر بيانات ملخص الأجزاء الجوهرية إلى محرك التحليل؛ لا يصدر حكمًا مستقلًا عليها.";
+ const coreAllMatched=coreParts.length>0&&coreUninspected.length===0&&coreFlagged.length===0&&coreAdvanced.length===0&&coreMatched.length===coreParts.length;
+ const coreAssessment=coreParts.length?"الأجزاء الجوهرية المسجلة: "+coreMatched.length+" مطابقة حسب التسجيل، "+coreFlagged.length+" بها ملاحظات، "+coreAdvanced.length+" عليها حالة فحص متقدم دون اعتمادها تلقائيًا كمطابقة، "+coreUninspected.length+" غير مفحوصة.":"لم تُمرر بيانات ملخص الأجزاء الجوهرية إلى محرك التحليل؛ لا يصدر حكمًا مستقلًا عليها.";
  const codes=U([...A(scan.dtcCodes),...A(scan.coreEngineDtcCodes),...A(scan.transmissionDtcCodes),...A(scan.minorSensorDtcCodes)]);
  const entries=Object.entries(insp),records=[],issues=[],missing=[],green=[],blue=[];
  for(const [id,raw] of entries){
@@ -122,7 +123,7 @@ function analyze(payload){
   repairItems.push({system:name,urgency:x.severity===3?"فوري":"قريب",estimatedCostEgp:"يُحدد بعد الاختبار وعرض السعر؛ لا توجد تكلفة موثقة",note:"الدليل المدخل: "+proof+". اختبار تأكيدي: "+testFor(name,proof)});
  });
  const activeDeductionText=deductionText.filter(d=>issues.some(i=>d.includes(i.name)||i.name.includes(d)));
- const risks=issues.map(x=>{const proof=evidenceOf(x)||x.statusText;const impact=x.severity===3?"قد يؤثر على السلامة أو صلاحية الاستخدام بحسب موضعه، ويستلزم تحققًا قبل الشراء.":"ملاحظة تستلزم اختبارًا لتحديد أثرها الفعلي، ولا تكفي وحدها لإدانة قطعة أو تحديد تكلفة.";return displayName(x.name)+" — الدليل: "+proof+". "+impact});
+ const risks=issues.map(x=>{const proof=evidenceOf(x)||x.statusText;const cosmetic=cosmeticIssues.includes(x);const impact=cosmetic?"ملاحظة شكلية خارج قائمة الأجزاء الجوهرية؛ تُقيّم من ناحية الشكل والتكلفة فقط ولا تُعد دليلًا على ضرر شاسيه.":x.severity===3?"قد يؤثر على السلامة أو صلاحية الاستخدام بحسب موضعه، ويستلزم تحققًا قبل الشراء.":"ملاحظة تستلزم اختبارًا لتحديد أثرها الفعلي، ولا تكفي وحدها لإدانة قطعة أو تحديد تكلفة.";return displayName(x.name)+" — الدليل: "+proof+". "+impact});
  const questions=[];
  if(missing.length||coverage!==null&&coverage<85)questions.push("استكمال نطاق الفحص؛ التغطية المسجلة "+(coverage===null?"غير متاحة":coverage+"%")+(missing.length?"، مع "+missing.length+" بندًا غير مكتمل":"")+" قبل اعتماد قرار نهائي، مع إعطاء الأولوية لبنود السلامة.");
  if(!codes.length)questions.push("هل تم فحص وحدات المحرك والفتيس وABS وSRS وقراءة الأكواد الحالية والمعلقة والتاريخية؟");
@@ -180,7 +181,7 @@ function analyze(payload){
   repairItems,riskFactors:U(risks),
   maintenanceAdvice:U([...priorityText,...correlationText]),
   buyerQuestions:U(questions),
-  localReasoning,coreAssessment,analysisMetrics:{recorded:records.length,issues:issues.length,critical:highRisk.length,coreIssues:coreIssues.length,coreCritical:coreHighRisk.length,coreMatched:coreMatched.length,coreUninspected:coreUninspected.length,cosmeticIssues:cosmeticIssues.length,missing:missing.length,codes:codes.length,coverage}
+  localReasoning,coreAssessment,analysisMetrics:{recorded:records.length,issues:issues.length,critical:highRisk.length,coreIssues:coreIssues.length,coreCritical:coreHighRisk.length,coreMatched:coreMatched.length,coreUninspected:coreUninspected.length,coreAdvanced:coreAdvanced.length,cosmeticIssues:cosmeticIssues.length,missing:missing.length,codes:codes.length,coverage}
  };
 }
 root.MTechLocalReasoner={analyze,version:"2.6.0"};
