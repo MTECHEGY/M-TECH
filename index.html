@@ -810,7 +810,7 @@ try{
    j=await aiGeminiDirect(d,server,"أجب بكلمة واحدة فقط: تم",null);
   }else{
    const base=d.apiBase||aiWorkerBase();
-   const r=await fetch(base.replace(/\\/+$/,"")+"/api/ai-evaluate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:"أجب بكلمة واحدة فقط: تم",mode,serverId:server.id,payload:{}})});
+   const r=await fetch(base.replace(/\/+$/,"")+"/api/ai-evaluate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:"أجب بكلمة واحدة فقط: تم",mode,serverId:server.id,payload:{}})});
    j=await r.json().catch(()=>null);
    if(!r.ok||!j?.ok)throw new Error(String(j?.error||j?.message||`HTTP ${r.status}`));
    if(String(j.provider||"").toLowerCase()&&!/google|gemini/i.test(String(j.provider)))throw new Error(`العامل رد بمزوّد غير متوقع: ${j.provider}`);
