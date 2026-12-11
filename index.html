@@ -887,12 +887,24 @@ function localEngineContext(fields,ctx,ev,state){
  const riskFactors=[];
  const cabinNotes=[];
  deductions.forEach(d=>{
-  const detail=`${d.title||""} ${d.reason||""}`;
-  const line=`${d.title} (−${d.pts}): ${d.reason}`;
-  if(cabinRe.test(detail)&&!exteriorRe.test(detail))cabinNotes.push(line);
-  else riskFactors.push(line);
+  const title=String(d.title||"");
+  const reason=String(d.reason||"");
+  const parts=reason.split(/[،,]/).map(v=>v.trim()).filter(Boolean);
+  const cabinParts=parts.filter(v=>cabinRe.test(v));
+  const exteriorParts=parts.filter(v=>exteriorRe.test(v)&&!cabinRe.test(v));
+  const otherParts=parts.filter(v=>!cabinRe.test(v)&&!exteriorRe.test(v));
+  if(cabinParts.length&&exteriorParts.length){
+   // افصل أسماء عناصر المقصورة عن مواضع الصاج دون إعادة احتساب الخصم.
+   const shownTitle=title.replace(/\(\d+\)/, `(${exteriorParts.length})`);
+   riskFactors.push(`${shownTitle} (−${d.pts}): ${[...exteriorParts,...otherParts].join("، ")}`);
+   cabinNotes.push(cabinParts.join("، "));
+  }else if(cabinParts.length&&!exteriorRe.test(title)){
+   cabinNotes.push(cabinParts.join("، "));
+  }else{
+   riskFactors.push(`${title} (−${d.pts}): ${reason}`);
+  }
  });
- if(cabinNotes.length)riskFactors.push(`ملاحظات المقصورة الداخلية (ليست رشاً أو عيباً بالصاج الخارجي): ${cabinNotes.join("؛ ")}`);
+ if(cabinNotes.length)riskFactors.push(`ملاحظات المقصورة الداخلية (مستقلة عن دهان الهيكل الخارجي): ${cabinNotes.join("؛ ")}`);
  if(kmContradiction)riskFactors.unshift(`عدم اتساق يستلزم التحقق: قراءة العداد (${localFmtNum(c.km)} كم) مقارنة بمؤشرات التآكل المسجلة؛ لا يثبت ذلك وحده التلاعب.`);
  if(list(x.groups?.missingSafety).length)riskFactors.push(`بنود سلامة غير مفحوصة بعد: ${x.groups.missingSafety.slice(0,5).join("، ")}.`);
  const maintenanceAdvice=[
