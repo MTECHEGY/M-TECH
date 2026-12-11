@@ -10,16 +10,11 @@ assert.ok(scripts.length >= 1, "Expected inline application scripts");
 const appScript = scripts[scripts.length - 1][2];
 new vm.Script(appScript, { filename: "index.html:inline-app" });
 
-function extractRegex(prefix, occurrence = 0) {
-  let from = 0;
-  let index = -1;
-  for (let i = 0; i <= occurrence; i++) {
-    index = appScript.indexOf(prefix, from);
-    assert.notEqual(index, -1, \`Missing regex declaration: \${prefix}\`);
-    from = index + prefix.length;
-  }
+function extractRegex(prefix) {
+  const index = appScript.indexOf(prefix);
+  assert.notEqual(index, -1, "Missing regex declaration: " + prefix);
   const match = appScript.slice(index + prefix.length).match(/^(\/(?:\\.|[^/])+\/[a-z]*)/);
-  assert.ok(match, \`Could not read regex after: \${prefix}\`);
+  assert.ok(match, "Could not read regex after: " + prefix);
   return new RegExp(match[1].slice(1, match[1].lastIndexOf("/")), match[1].slice(match[1].lastIndexOf("/") + 1));
 }
 
@@ -44,6 +39,6 @@ assert.ok(appScript.includes('else if(oilLevelLow)pushRepair("مستوى زيت 
 assert.ok(appScript.includes('if(item.id==="interior"){'));
 assert.ok(appScript.includes('G.cabinNotes.push(name)'));
 assert.ok(appScript.includes('🪑 حالة المقصورة الداخلية:'));
-assert.ok(!appScript.includes('riskFactors.push(\`ملاحظات المقصورة الداخلية'));
+assert.ok(!appScript.includes("riskFactors.push(" + String.fromCharCode(96) + "ملاحظات المقصورة الداخلية"));
 
 console.log("Local inspection regression checks passed: oil-level severity, engine-damage separation, and cabin classification.");
