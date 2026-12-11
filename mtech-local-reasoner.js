@@ -9,6 +9,7 @@ const S=v=>String(v==null?"":v).replace(/[<>]/g,"").replace(/\s+/g," ").trim();
 const U=a=>[...new Set(a.map(S).filter(Boolean))];
 const N=v=>{const n=Number(v);return Number.isFinite(n)?n:null};
 const has=(s,re)=>re.test(S(s));
+const displayName=name=>S(name).replace(/\s*[\(（][^()（）]*[\)）]\s*/g," ").replace(/\s+/g," ").trim()||S(name);
 const statusLabel=s=>({red:"غير سليم / حرج",yellow:"ملاحظة تحتاج متابعة",green:"سليم حسب التسجيل",blue:"تم الفحص المتقدم"}[S(s).toLowerCase()]||S(s)||"غير مسجل");
 const severity=(status,note,tags)=>{
  const st=S(status).toLowerCase();
@@ -68,7 +69,7 @@ function analyze(payload){
  const priorityText=activePriorities.map(x=>[S(x.tier),S(x.items),S(x.action)].filter(Boolean).join(" — ")).filter(Boolean);
  const deductionText=deductions.map(x=>{x=O(x);return [S(x.title),S(x.reason)].filter(Boolean).join(" — ")}).filter(Boolean);
  const correlationText=correlations.map(x=>{x=O(x);return [S(x.title),S(x.priority),S(x.details)].filter(Boolean).join(" — ")}).filter(Boolean);
- const issueLines=issues.map(x=>x.name+" — "+x.statusText+(x.description?"؛ "+x.description:""));
+ const issueLines=issues.map(x=>displayName(x.name)+" — "+x.statusText+(x.note?"؛ "+x.note:""));
  const safety=issues.filter(x=>/فرامل|abs|airbag|srs|وسادة|شاسيه|قائم|عمود|عتب|توجيه|دركسيون|إطار|كاوتش/i.test(x.name+" "+x.description));
  const engine=issues.filter(x=>/محرك|موتور|engine|زيت|تبريد|حرارة/i.test(x.name+" "+x.description));
  const trans=issues.filter(x=>/فتيس|ناقل|جيربوكس|transmission/i.test(x.name+" "+x.description));
@@ -90,13 +91,13 @@ function analyze(payload){
  "لا توجد تنبيهات زنك مسجلة؛ لا يستنتج المحرك وجود الزنك أو غيابه ولا يعيد تفسير قياساته.";
  const age=A(O(p.ageCalibration).ageNotes),ageLine=age.map(S).filter(Boolean).join("؛ ")||S(O(p.ageCalibration).mileageAssessment)||"لا توجد معايرة عمر/عداد إضافية مسجلة.";
  const repairItems=[];
- activePriorities.forEach(x=>{x=O(x);const system=S(x.items)||S(x.tier)||"بند أولوية مسجل",tier=S(x.tier),act=S(x.action);repairItems.push({system,urgency:/فوري|حرج|عاجل|rose|critical/i.test(tier+" "+x.color)?"فوري":/قريب|مرتفع|amber|yellow/i.test(tier+" "+x.color)?"قريب":"مراجعة",estimatedCostEgp:"يُحدد بعرض سعر بعد التشخيص؛ لا توجد تكلفة موثقة في التقرير",note:(act||"مراجعة الملاحظة المسجلة")+". اختبار التأكيد: "+testFor(system,act)});});
+ activePriorities.forEach(x=>{x=O(x);const system=displayName(S(x.items)||S(x.tier)||"بند أولوية مسجل"),tier=S(x.tier),act=S(x.action);repairItems.push({system,urgency:/فوري|حرج|عاجل|rose|critical/i.test(tier+" "+x.color)?"فوري":/قريب|مرتفع|amber|yellow/i.test(tier+" "+x.color)?"قريب":"مراجعة",estimatedCostEgp:"يُحدد بعرض سعر بعد التشخيص؛ لا توجد تكلفة موثقة في التقرير",note:(act||"مراجعة الملاحظة المسجلة")+". اختبار التأكيد: "+testFor(system,act)});});
  issues.forEach(x=>{
   if(repairItems.some(r=>r.system.includes(x.name)||x.name.includes(r.system)))return;
-  repairItems.push({system:x.name,urgency:x.severity===3?"فوري":"قريب",estimatedCostEgp:"يُحدد بعد الاختبار وعرض السعر؛ لا توجد تكلفة موثقة",note:(x.description||"ملاحظة مسجلة تحتاج تحققًا")+". اختبار التأكيد: "+testFor(x.name,x.description)});
+  repairItems.push({system:displayName(x.name),urgency:x.severity===3?"فوري":"قريب",estimatedCostEgp:"يُحدد بعد الاختبار وعرض السعر؛ لا توجد تكلفة موثقة",note:(x.note?"المسجل: "+x.note+". ":"ملاحظة مسجلة تحتاج تحققًا. ")+"اختبار تأكيدي: "+testFor(x.name,x.note||"")});
  });
  const activeDeductionText=deductionText.filter(d=>issues.some(i=>d.includes(i.name)||i.name.includes(d)));
- const risks=U([...activeDeductionText,...issueLines]);
+ const risks=[];
  const questions=[];
  if(missing.length||coverage!==null&&coverage<85)questions.push("استكمال نطاق الفحص؛ التغطية المسجلة "+(coverage===null?"غير متاحة":coverage+"%")+(missing.length?"، مع "+missing.length+" بندًا غير مكتمل":"")+" قبل اعتماد قرار نهائي، مع إعطاء الأولوية لبنود السلامة.");
  if(!codes.length)questions.push("هل تم فحص وحدات المحرك والفتيس وABS وSRS وقراءة الأكواد الحالية والمعلقة والتاريخية؟");
@@ -127,13 +128,13 @@ function analyze(payload){
  ];
  const localReasoning=[
  "ملخص الحالة: "+model+(Number.isInteger(year)&&year>=1980&&year<=2100?"، "+year:"")+(km!==null&&km>=0?"، "+km.toLocaleString("en-US")+" كم":"")+". الدرجة المسجلة "+(score===null?"غير متاحة":score+"%")+"، وتغطية الفحص "+(coverage===null?"غير متاحة":coverage+"%")+". عدد البنود "+records.length+"؛ الملاحظات الفعلية "+issues.length+".",
- "الملاحظات التي تحتاج إجراء: "+(issueLines.join("؛ ")||"لا توجد ملاحظات سلبية مؤكدة في البيانات المسجلة."),
+ "الملاحظات التفصيلية موضحة مرة واحدة ضمن بنود الإجراء أدناه.",
  "الترابطات الفنية: "+(links.join(" ")||"لا توجد علاقة فنية إضافية مثبتة من البيانات."),
  "قرار الفحص: "+recommendation+(consistency?" "+consistency:""),
  "التفاوض: "+marketLine+(issues.length?" تُستخدم الملاحظات الفعلية فقط بعد تأكيدها وتحديد تكلفة موثقة.":" لا توجد ملاحظة مثبتة تبرر خصمًا محددًا.")
  ];
  return {
-  modelName:"mtech-local-reasoner-v2.1",serverId:"local_reasoner",serverLabel:"M-Tech Local Expert v2",latencyMs:0,
+  modelName:"mtech-local-reasoner-v2.2",serverId:"local_reasoner",serverLabel:"M-Tech Local Expert v2",latencyMs:0,
   verdictTitle:"التحليل الهندسي المحلي المتقدم — "+model,
   grade:S(l.grade)||(score!==null?"النتيجة المسجلة "+score:"تقييم غير مكتمل"),
   adjustedFairnessNote:"محرك استدلال محلي يعمل دون إنترنت أو API. حلّل "+records.length+" بندًا مسجلًا وربط الملاحظات والأكواد والأولويات دون اختراع عيوب أو تغيير درجة التقييم أو مرجع الميكرون والزنك.",
@@ -144,11 +145,11 @@ function analyze(payload){
   dtcAnalysis:codes.length?"الأكواد المسجلة ("+codes.length+"): "+codes.join("، ")+". يلزم تفسيرها مع Freeze Frame وLive Data والاختبار التأكيدي؛ الكود وحده لا يثبت تلف قطعة.":"لا توجد أكواد DTC مدخلة في بيانات هذا التقرير؛ غياب الأكواد المسجلة لا يثبت خلو الأنظمة من الأعطال.",
   mileageAssessment:S(O(p.ageCalibration).mileageAssessment)||(km!==null?"العداد المسجل: "+km.toLocaleString("en-US")+" كم؛ لا تتوافر مقارنة موثقة كافية لمعيار مماثل.":"العداد غير متاح."),
   estimatedRepairPriority:repairItems.map(r=>r.urgency+" — "+r.system).join(" • ")||"لا توجد أولويات إصلاح مسجلة.",
-  repairItems,riskFactors:risks.length?risks:["لا توجد عوامل خصم مسجلة في البيانات الحالية."],
-  maintenanceAdvice:U([...priorityText,...correlationText,...repairItems.map(r=>r.system+": "+r.note)]).slice(0,18),
+  repairItems,riskFactors:[],
+  maintenanceAdvice:[],
   buyerQuestions:U(questions),
   localReasoning,analysisMetrics:{recorded:records.length,issues:issues.length,critical:highRisk.length,missing:missing.length,codes:codes.length,coverage}
  };
 }
-root.MTechLocalReasoner={analyze,version:"2.1.0"};
+root.MTechLocalReasoner={analyze,version:"2.2.0"};
 })(window);
