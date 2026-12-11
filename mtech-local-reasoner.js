@@ -1,4 +1,4 @@
-/* M-Tech Local Reasoner v2.3 — offline, evidence-bound multi-axis engineering synthesis.
+/* M-Tech Local Reasoner v2.5 — offline, evidence-bound multi-axis engineering synthesis.
  * No network/API, no invented defects/costs, no score or micron/zinc recalculation.
  */
 (function(root){
@@ -91,15 +91,25 @@ function analyze(payload){
  const zincLine=zinc.length?"تنبيهات الهيكل/الزنك المسجلة: "+zinc.map(z=>typeof z==="object"?[z.title||z.part,z.message||z.reason||z.note].map(S).filter(Boolean).join(": "):S(z)).filter(Boolean).join("؛ ")+". تُنقل كما سُجلت دون استنتاج إضافي.":
  "لا توجد تنبيهات زنك مسجلة؛ لا يستنتج المحرك وجود الزنك أو غيابه ولا يعيد تفسير قياساته.";
  const age=A(O(p.ageCalibration).ageNotes),ageLine=age.map(S).filter(Boolean).join("؛ ")||S(O(p.ageCalibration).mileageAssessment)||"لا توجد معايرة عمر/عداد إضافية مسجلة.";
+ const evidenceOf=x=>U([x.note,...A(x.tags),...A(x.dtcs)].map(S)).join("؛ ");
  const repairItems=[];
- activePriorities.forEach(x=>{x=O(x);const system=displayName(S(x.items)||S(x.tier)||"بند أولوية مسجل"),tier=S(x.tier),act=S(x.action),matched=issues.find(i=>system.includes(displayName(i.name))||displayName(i.name).includes(system)),evidence=matched?.note||matched?.description||act||"مراجعة الملاحظة المسجلة";repairItems.push({system,urgency:/فوري|حرج|عاجل|rose|critical/i.test(tier+" "+x.color)?"فوري":/قريب|مرتفع|amber|yellow/i.test(tier+" "+x.color)?"قريب":"مراجعة",estimatedCostEgp:"يُحدد بعرض سعر بعد التشخيص؛ لا توجد تكلفة موثقة في التقرير",note:(matched?"المسجل: "+evidence+". ":"")+ "اختبار تأكيدي: "+testFor(system,evidence)});});
+ activePriorities.forEach(x=>{
+  x=O(x);
+  const system=displayName(S(x.items)||S(x.tier)||"بند أولوية مسجل"),tier=S(x.tier),act=S(x.action);
+  const matched=issues.find(i=>system.includes(displayName(i.name))||displayName(i.name).includes(system)||system.includes(i.id));
+  const observed=matched?evidenceOf(matched):"";
+  const proof=observed|| (matched?matched.statusText:"لا توجد ملاحظة وصفية إضافية مسجلة");
+  const actionText=act?" الإجراء المسجل: "+act+".":"";
+  repairItems.push({system,urgency:/فوري|حرج|عاجل|rose|critical/i.test(tier+" "+x.color)?"فوري":/قريب|مرتفع|amber|yellow/i.test(tier+" "+x.color)?"قريب":"قريب",estimatedCostEgp:"يُحدد بعرض سعر بعد التشخيص؛ لا توجد تكلفة موثقة في التقرير",note:"الدليل المدخل: "+proof+"."+actionText+" اختبار تأكيدي: "+testFor(system,proof)});
+ });
  issues.forEach(x=>{
   const name=displayName(x.name);
   if(repairItems.some(r=>displayName(r.system)===name||displayName(r.system).includes(name)||name.includes(displayName(r.system))))return;
-  repairItems.push({system:name,urgency:x.severity===3?"فوري":"قريب",estimatedCostEgp:"يُحدد بعد الاختبار وعرض السعر؛ لا توجد تكلفة موثقة",note:(x.note?"المسجل: "+x.note+". ":"ملاحظة مسجلة تحتاج تحققًا. ")+"اختبار تأكيدي: "+testFor(name,x.note||"")});
+  const proof=evidenceOf(x)||x.statusText;
+  repairItems.push({system:name,urgency:x.severity===3?"فوري":"قريب",estimatedCostEgp:"يُحدد بعد الاختبار وعرض السعر؛ لا توجد تكلفة موثقة",note:"الدليل المدخل: "+proof+". اختبار تأكيدي: "+testFor(name,proof)});
  });
  const activeDeductionText=deductionText.filter(d=>issues.some(i=>d.includes(i.name)||i.name.includes(d)));
- const risks=[];
+ const risks=issues.map(x=>{const proof=evidenceOf(x)||x.statusText;const impact=x.severity===3?"قد يؤثر على السلامة أو صلاحية الاستخدام بحسب موضعه، ويستلزم تحققًا قبل الشراء.":"ملاحظة تستلزم اختبارًا لتحديد أثرها الفعلي، ولا تكفي وحدها لإدانة قطعة أو تحديد تكلفة.";return displayName(x.name)+" — الدليل: "+proof+". "+impact});
  const questions=[];
  if(missing.length||coverage!==null&&coverage<85)questions.push("استكمال نطاق الفحص؛ التغطية المسجلة "+(coverage===null?"غير متاحة":coverage+"%")+(missing.length?"، مع "+missing.length+" بندًا غير مكتمل":"")+" قبل اعتماد قرار نهائي، مع إعطاء الأولوية لبنود السلامة.");
  if(!codes.length)questions.push("هل تم فحص وحدات المحرك والفتيس وABS وSRS وقراءة الأكواد الحالية والمعلقة والتاريخية؟");
@@ -108,6 +118,7 @@ function analyze(payload){
  if(trans.length)questions.push("هل تمت تجربة الفتيس باردًا وساخنًا وتوثيق النقلات وحرارة الزيت وأكواد TCM؟");
  if(body.length)questions.push("هل تمت مراجعة موضع ملاحظة الهيكل المحدد والصور والفواصل وآثار الفك قبل اعتماد النتيجة؟");
  if(safety.length)questions.push("هل اجتازت أنظمة السلامة والفرامل والتوجيه الاختبار الوظيفي بعد معالجة الملاحظات؟");
+ issues.forEach(x=>{const t=(x.name+" "+evidenceOf(x)).toLowerCase();if(/تكييف|مكيف|air.?condition|كمبروسر/.test(t))questions.push("هل سبق إصلاح دائرة التكييف أو شحنها أو تغيير أي جزء بها؟ وهل توجد فاتورة أو تشخيص سابق يوضح سبب ضعف التبريد؟");else if(/فتيس|ناقل|جيربوكس|transmission/.test(t))questions.push("هل توجد صيانة أو إصلاحات سابقة للفتيس؟ وهل يمكن توفير فواتيرها وتجربة السيارة باردًا وساخنًا؟");else if(/محرك|موتور|engine|زيت/.test(t))questions.push("هل توجد إصلاحات سابقة للمحرك أو استهلاك زيت/مياه؟ وهل تتوفر فواتير الصيانة والاختبارات؟");else if(/فرامل|abs|airbag|srs|وسادة|شاسيه|قائم|توجيه|دركسيون/.test(t))questions.push("هل سبق إصلاح أو استبدال أي جزء متعلق بالسلامة أو الهيكل؟ وهل توجد مستندات أو فواتير؟");});
  questions.push("هل تمت مطابقة رقم الشاسيه وسنة الصنع والفئة والمواصفات الفعلية مع بيانات السيارة؟");
  const scoreText=score===null?"لا توجد درجة رقمية صالحة؛ لا يصدر المحرك حكمًا رقميًا.":"الدرجة المسجلة "+score+"%"+(l.grade?" ("+S(l.grade)+")":"")+". لم يُعد المحرك حسابها.";
  const coverageText=coverage===null?"تغطية الفحص غير متاحة.":"تغطية الفحص المسجلة "+coverage+"%.";
@@ -130,7 +141,7 @@ function analyze(payload){
  ];
  const localReasoning=[
  "ملخص الحالة: "+model+(Number.isInteger(year)&&year>=1980&&year<=2100?"، "+year:"")+(km!==null&&km>=0?"، "+km.toLocaleString("en-US")+" كم":"")+". الدرجة المسجلة "+(score===null?"غير متاحة":score+"%")+"، وتغطية الفحص "+(coverage===null?"غير متاحة":coverage+"%")+". عدد البنود "+records.length+"؛ الملاحظات الفعلية "+issues.length+".",
- "الملاحظات التفصيلية موضحة مرة واحدة ضمن بنود الإجراء أدناه.",
+ "الملاحظات المسجلة: "+(issueLines.join("؛ ")||"لا توجد ملاحظات سلبية مثبتة في البيانات.")+". تفاصيل الاختبار والإجراء موضحة في بنود الصيانة أدناه.",
  "الترابطات الفنية: "+(links.join(" ")||"لا توجد علاقة فنية إضافية مثبتة من البيانات."),
  "قرار الفحص: "+recommendation+(consistency?" "+consistency:""),
  "التفاوض: "+marketLine+(issues.length?" تُستخدم الملاحظات الفعلية فقط بعد تأكيدها وتحديد تكلفة موثقة.":" لا توجد ملاحظة مثبتة تبرر خصمًا محددًا.")
@@ -147,11 +158,11 @@ function analyze(payload){
   dtcAnalysis:codes.length?"الأكواد المسجلة ("+codes.length+"): "+codes.join("، ")+". يلزم تفسيرها مع Freeze Frame وLive Data والاختبار التأكيدي؛ الكود وحده لا يثبت تلف قطعة.":"لا توجد أكواد DTC مدخلة في بيانات هذا التقرير؛ غياب الأكواد المسجلة لا يثبت خلو الأنظمة من الأعطال.",
   mileageAssessment:S(O(p.ageCalibration).mileageAssessment)||(km!==null?"العداد المسجل: "+km.toLocaleString("en-US")+" كم؛ لا تتوافر مقارنة موثقة كافية لمعيار مماثل.":"العداد غير متاح."),
   estimatedRepairPriority:repairItems.map(r=>r.urgency+" — "+r.system).join(" • ")||"لا توجد أولويات إصلاح مسجلة.",
-  repairItems,riskFactors:[],
-  maintenanceAdvice:[],
+  repairItems,riskFactors:U(risks),
+  maintenanceAdvice:U([...priorityText,...correlationText]),
   buyerQuestions:U(questions),
   localReasoning,analysisMetrics:{recorded:records.length,issues:issues.length,critical:highRisk.length,missing:missing.length,codes:codes.length,coverage}
  };
 }
-root.MTechLocalReasoner={analyze,version:"2.4.0"};
+root.MTechLocalReasoner={analyze,version:"2.5.0"};
 })(window);
