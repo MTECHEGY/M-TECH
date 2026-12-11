@@ -60,6 +60,7 @@ function analyze(payload){
  const coreStatus=x=>S(x&&x.status).toLowerCase();
  const coreMatched=coreParts.filter(x=>coreStatus(x)==="green"||/^(سليم|مطابق|جيد|طبيعي)/.test(coreStatus(x)));
  const coreFlagged=coreParts.filter(x=>/^(yellow|red|ملاحظة|غير سليم|حرج|خطر)/.test(coreStatus(x)));
+ const coreRedParts=coreParts.filter(x=>/^(red|غير سليم|حرج|خطر)/.test(coreStatus(x)));
  const coreAdvanced=coreParts.filter(x=>coreStatus(x)==="blue");
  const coreUninspected=coreParts.filter(x=>!coreStatus(x));
  const coreAllMatched=coreParts.length>0&&coreUninspected.length===0&&coreFlagged.length===0&&coreAdvanced.length===0&&coreMatched.length===coreParts.length;
@@ -140,14 +141,16 @@ function analyze(payload){
  const confidenceText=confidence===null?"مؤشر الثقة غير متاح.":"مؤشر الثقة المسجل "+confidence+"%.";
  const highRisk=issues.filter(x=>x.severity===3);
  const coreHighRisk=coreIssues.filter(x=>x.severity===3);
+ const coreCriticalCount=Math.max(coreHighRisk.length,coreRedParts.length);
  const recommendation=score===null?"استكمال بيانات الفحص والنتيجة الرقمية قبل إصدار قرار شراء.":
- coreHighRisk.length?"عدم اعتماد الشراء قبل فحص الملاحظة الحرجة المسجلة في جزء جوهري وإجراء الاختبارات التأكيدية وتحديد تكلفة الإصلاح بعرض مستقل.":
- coreIssues.length?"الشراء مشروط بمراجعة الملاحظات المسجلة في الأجزاء الجوهرية واختبارها وتوثيق تكلفة الإصلاح والتفاوض على أساس النتائج الفعلية.":
+ (coreHighRisk.length||coreRedParts.length)?"عدم اعتماد الشراء قبل فحص الملاحظة الحرجة المسجلة في جزء جوهري وإجراء الاختبارات التأكيدية وتحديد تكلفة الإصلاح بعرض مستقل.":
+ (coreIssues.length||coreFlagged.length)?"الشراء مشروط بمراجعة الملاحظات المسجلة في الأجزاء الجوهرية واختبارها وتوثيق تكلفة الإصلاح والتفاوض على أساس النتائج الفعلية.":
  issues.some(x=>!cosmeticIssues.includes(x))?"الشراء مشروط بمراجعة الملاحظات الفنية المسجلة خارج الأجزاء الجوهرية واختبارها وتوثيق تكلفة الإصلاح والتفاوض على أساس النتائج الفعلية.":
  cosmeticIssues.length?"الأجزاء الجوهرية "+(coreAllMatched?"مطابقة حسب نتائج الفحص المسجلة":"لا تتوافر بيانات مكتملة تكفي لتأكيد مطابقة جميع الأجزاء الجوهرية")+". توجد ملاحظات شكلية تُراجع وتُسعّر منفصلة، ولا تُعامل كضرر هيكلي جوهري.":
+ (coreUninspected.length||coreAdvanced.length)?"لا يمكن تأكيد مطابقة جميع الأجزاء الجوهرية؛ يوجد "+coreUninspected.length+" جزء غير مفحوص و"+coreAdvanced.length+" بحالة فحص متقدم غير مصنفة كمطابقة. استكمال التحقق قبل قرار الشراء النهائي.":
  (missing.length||coverage!==null&&coverage<85)?"النتيجة الحالية لا تُظهر ملاحظات سلبية مسجلة، لكن تغطية الفحص غير مكتملة ("+(coverage===null?"غير متاحة":coverage+"%")+"); استكمال الفحص قبل قرار الشراء النهائي.":
  "لا تظهر في البيانات ملاحظات سلبية مسجلة تستدعي تحذيرًا محددًا؛ يظل القرار مشروطًا باكتمال التغطية ومطابقة الهوية وتجربة الطريق.";
- const consistency=score!==null&&score>=85&&issues.length?"تنبيه اتساق: الدرجة المسجلة مرتفعة رغم وجود ملاحظات مدخلة؛ الدرجة لا تعني خلو السيارة منها ويجب تقييم كل ملاحظة على حدة.":"";
+ const consistency=score!==null&&score>=85&&issues.some(x=>!cosmeticIssues.includes(x))?"تنبيه اتساق: الدرجة المسجلة مرتفعة رغم وجود ملاحظات فنية مدخلة؛ الدرجة لا تعني خلو السيارة منها ويجب تقييم كل ملاحظة على حدة.":"";
  const overview=[
  "ملخص المركبة: "+model+(Number.isInteger(year)&&year>=1980&&year<=2100?"، سنة الصنع "+year:"")+(km!==null&&km>=0?"، العداد "+km.toLocaleString("en-US")+" كم":"، العداد غير متاح")+".",
  scoreText,coverageText,confidenceText,
@@ -181,7 +184,7 @@ function analyze(payload){
   repairItems,riskFactors:U(risks),
   maintenanceAdvice:U([...priorityText,...correlationText]),
   buyerQuestions:U(questions),
-  localReasoning,coreAssessment,analysisMetrics:{recorded:records.length,issues:issues.length,critical:highRisk.length,coreIssues:coreIssues.length,coreCritical:coreHighRisk.length,coreMatched:coreMatched.length,coreUninspected:coreUninspected.length,coreAdvanced:coreAdvanced.length,cosmeticIssues:cosmeticIssues.length,missing:missing.length,codes:codes.length,coverage}
+  localReasoning,coreAssessment,analysisMetrics:{recorded:records.length,issues:issues.length,critical:highRisk.length,coreIssues:coreIssues.length,coreCritical:coreCriticalCount,coreMatched:coreMatched.length,coreUninspected:coreUninspected.length,coreAdvanced:coreAdvanced.length,cosmeticIssues:cosmeticIssues.length,missing:missing.length,codes:codes.length,coverage}
  };
 }
 root.MTechLocalReasoner={analyze,version:"2.6.0"};
