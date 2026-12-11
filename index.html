@@ -900,7 +900,7 @@ function localEngineContext(fields,ctx,ev,state){
   const cabinParts=parts.filter(v=>cabinRe.test(v));
   const exteriorParts=parts.filter(v=>exteriorRe.test(v)&&!cabinRe.test(v));
   const otherParts=parts.filter(v=>!cabinRe.test(v)&&!exteriorRe.test(v));
-  const provenCabinFault=/أزرار\\s*لا\\s*تعمل|تجهيز\\s*داخلي\\s*لا\\s*يعمل|مفتاح\\s*داخلي\\s*تالف/.test(reason);
+  const provenCabinFault=/أزرار\s*لا\s*تعمل|تجهيز\s*داخلي\s*لا\s*يعمل|مفتاح\s*داخلي\s*تالف/.test(reason);
   if(cabinParts.length&&provenCabinFault){
    // العيب الوظيفي المثبت بالمقصورة يظل ظاهراً كعامل خطورة مع خصمه، ولا يُخفى داخل الملاحظات الشكلية.
    riskFactors.push(`${title} (−${d.pts}): ${reason}`);
