@@ -33,7 +33,7 @@ assert.ok(!engineMajor.test("نقص زيت المحرك شديد"), "Severe low 
 assert.ok(engineMajor.test("بخرة موتور"));
 assert.ok(engineMajor.test("دخان أسود"));
 
-assert.ok(appScript.includes('"مستوى زيت المحرك منخفض","نقص زيت المحرك شديد"'));
+assert.ok(html.includes('"مستوى زيت المحرك منخفض","نقص زيت المحرك شديد"'));
 assert.ok(appScript.includes('if(oilLevelLow){const oilPts=oilLevelSevere?8:4;'));
 assert.ok(appScript.includes('else if(oilLevelLow)pushRepair("مستوى زيت المحرك"'));
 assert.ok(appScript.includes('if(item.id==="interior"){'));
