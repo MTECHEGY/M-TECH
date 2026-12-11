@@ -793,7 +793,7 @@ function localEngineContext(fields,ctx,ev,state){
  const kmContradiction=(c.km!==null&&(c.km<=90000||(perYear!==null&&perYear<10000&&(c.age||0)>=4)))&&(engMajor||trnMech||hasPos(brkTxt,/طنابير متآكلة|دسكات مشرشرة/));
  if(kmContradiction)mileageDetail+=` ⚠️ عدم اتساق بين قراءة العداد وبعض مؤشرات التآكل المسجلة؛ يلزم التحقق من ساعات التشغيل وسجل الصيانة والفحص المستقل. هذا التعارض لا يثبت وحده التلاعب أو الإهمال.`;
  // 2) Micron & Body Structure Forensics
- const CORE_STRUCT_IDS=new Set(["front_core_support","engine_bay","chassis_leg_fr","chassis_leg_fl","trunk_floor","chassis_leg_rr","chassis_leg_rl","pillar_fr","pillar_fl","pillar_mr","pillar_ml","pillar_rr","pillar_rl","sill_r","sill_l","ext_roof"]);
+ const CORE_STRUCT_IDS=new Set(["front_core_support","engine_bay","chassis_leg_fr","chassis_leg_fl","chassis_leg_rr","chassis_leg_rl","trunk_floor","pillar_fr","pillar_fl","pillar_mr","pillar_ml","pillar_rr","pillar_rl"]);
  const entries=list(audit.entries);
  const consistentPanels=entries.filter(e=>e.band==="consistent");
  const repaintPanels=entries.filter(e=>e.band==="repaint"||e.band==="note");
@@ -805,7 +805,7 @@ function localEngineContext(fields,ctx,ev,state){
   const e=st[id],ma=audit.byId?.[id];
   if(!e&&!ma)return;
   const stVal=e?.status||null;
-  if(stVal==="red"||ma?.band==="heavy"||ma?.band==="putty"||hasPutty(e?.note||"",e?.tags||[],ma?.band||null)){
+  if(stVal==="red"||["heavy","putty","repaint","note"].includes(ma?.band)||hasPutty(e?.note||"",e?.tags||[],ma?.band||null)){
    const loc=itemById(id);
    coreIssues.push(`${shortName(loc?.item?.name||id)}${ma?.valid?` (${ma.avg} µm)`:""}`);
   }
@@ -822,7 +822,7 @@ function localEngineContext(fields,ctx,ev,state){
   if(aluPanels.length)bodyLine+=` · أجزاء ألومنيوم (${aluPanels.length})`;
   bodyLine+=".";
  }
- if(coreIssues.length)bodyLine+=` 🔴 ملاحظات بالهيكل الجوهري/القوائم: ${coreIssues.join("، ")}.`;
+ if(coreIssues.length)bodyLine+=` 🔴 إنذار أحمر — إصلاح/طبقة غير مصنعية مرصودة في منطقة إنشائية جوهرية: ${coreIssues.join("، ")}. يُعامل كعيب جوهري في السوق المصري، مع اشتباه في خبطة أو معجون أو لحام أو قطع أو استعدال؛ يلزم فحص امتداد اللحامات والجهة المقابلة لتحديد نطاق الإصلاح، ولا يُحسم نوع الحادث من قراءة منفردة.`;
  else if(entries.length>0)bodyLine+=" ✅ الشاسيه والقوائم والأساسيات المفحوصة خالية من المعجون الثقيل أو الإصلاح الجوهري.";
  if(zincAlerts.length)bodyLine+=` 🛡️ الزنك: ${zincAlerts.join(" • ")}`;
  // 3) Engine, Transmission & DTC Forensics
@@ -889,6 +889,7 @@ function localEngineContext(fields,ctx,ev,state){
  const cabinRe=/فرش|مقاعد|تابلوه|كسوة|تنجيد|سقف داخلي|بطانة|مقصورة|دواسات|طارة|كسوة الأبواب/i;
  const exteriorRe=/ميكرون|معجون|سمكرة|صاج|رفرف|باب(?: خلفي| أمامي)?|كبوت|شنطة|سقف(?: خارجي)?|قائم|شاسيه|هيكل خارجي/i;
  const riskFactors=[];
+ if(coreIssues.length)riskFactors.push(`🔴 عيب جوهري بالهيكل الداخلي — لا يُنصح بالشراء قبل فحص إنشائي متخصص وتوثيق سبب الإصلاح: ${coreIssues.join("، ")}. افحص اللحامات والقواطع وامتداد الإصلاح للجهة المقابلة لاحتمال إصلاح ربع بالعرض.`);
  const cabinNotes=[...list(x.groups?.cabinNotes)];
  const interiorEntry=st.interior||{};
  const interiorText=txtOf(interiorEntry);
@@ -928,6 +929,7 @@ function localEngineContext(fields,ctx,ev,state){
  const buyerQuestions=[];
  if(kmContradiction||(perYear!==null&&perYear<6000&&c.age>=3))buyerQuestions.push("هل تتوفر فواتير صيانة متسلسلة؟ وهل يمكن مطابقة ساعات تشغيل ECM/TCU وقراءة العداد المسجلة في الزيارات السابقة؟");
  if(puttyPanels.length||repaintPanels.length)buyerQuestions.push(`ما سبب دهان/إصلاح المواضع التالية (${[...puttyPanels,...repaintPanels].slice(0,3).map(p=>p.name).join("، ")}) وهل توجد صور قبل الإصلاح؟`);
+ if(coreIssues.length)buyerQuestions.unshift("هل تم فحص مناطق الهيكل الجوهرية التي ظهر بها إصلاح بوية/معجون، وتتبع اللحام والقاطع حتى الجهة المقابلة، واستبعاد إصلاح ربع بالعرض؟");
  if(trnMech||transDtc.length)buyerQuestions.push("متى تم تغيير زيت وفلتر الفتيس وهل خضع الناقل لصيانة أو فك سابق؟");
  if((engMajor||engMinor)&&!oilLevelLow)buyerQuestions.push("ما سبب الملاحظات/الأكواد المرصودة بالمحرك وهل استقرت الحرارة ومعدل استهلاك الزيت؟");
  if(oilLevelLow)buyerQuestions.push("ما سبب انخفاض مستوى زيت المحرك؟ ومتى تم قياسه أو تزويده آخر مرة؟ وهل توجد فواتير أو ملاحظات عن استهلاك الزيت أو أي تسريب؟");
@@ -961,9 +963,9 @@ function localFallback(ev,label="المحرك المحلي الذكي (M-Tech Lo
  return{
   modelName:"mtech-local-expert-v3",serverId:"local_fallback",serverLabel:label,latencyMs:8,
   verdictTitle:`${L.verdictSummary} — التحليل الهندسي المحلي`,
-  grade:String(x.grade||"تقييم مبدئي"),
+  grade:L.coreIssues.length?"عيب جوهري — إنذار أحمر":String(x.grade||"تقييم مبدئي"),
   adjustedFairnessNote:fairnessNote,
-  finalRecommendation:String(x.recommendation||x.clientRecommendation||"استكمل البنود المتبقية لإصدار التوصية النهائية."),
+  finalRecommendation:L.coreIssues.length?"لا يُنصح بالشراء أو اعتماد سلامة الهيكل قبل فحص إنشائي متخصص للمواضع الحمراء، وتتبع اللحامات والقواطع وتوثيق نطاق الإصلاح.":String(x.recommendation||x.clientRecommendation||"استكمل البنود المتبقية لإصدار التوصية النهائية."),
   negotiationStrategy:L.negotiationStrategy,
   ageCalibrationNote:[L.mileageDetail,...(L.modelHints||[])].filter(Boolean).join(" • "),
   zincAndBodyAnalysis:L.bodyLine,
