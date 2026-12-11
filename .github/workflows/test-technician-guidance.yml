@@ -30,3 +30,11 @@ jobs:
         run: python scripts/check_html_scripts.py
       - name: Run model-specific technician guidance regression tests
         run: node tests/test_technician_guidance.js
+      - name: Export standalone M-Tech HTML for direct download
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MTECH-LOCAL-AI-TEST
+          path: MTECH-LOCAL-AI-TEST.html
+          if-no-files-found: error
+          retention-days: 3
