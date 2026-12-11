@@ -1,4 +1,4 @@
-/* M-Tech Local Reasoner v2.1 — offline, evidence-bound multi-axis engineering synthesis.
+/* M-Tech Local Reasoner v2.3 — offline, evidence-bound multi-axis engineering synthesis.
  * No network/API, no invented defects/costs, no score or micron/zinc recalculation.
  */
 (function(root){
@@ -72,7 +72,7 @@ function analyze(payload){
  const correlationText=correlations.map(x=>{x=O(x);return [S(x.title),S(x.priority),S(x.details)].filter(Boolean).join(" — ")}).filter(Boolean);
  const issueLines=issues.map(x=>displayName(x.name)+" — "+x.statusText+(x.note?"؛ "+x.note:""));
  const safety=issues.filter(x=>/فرامل|abs|airbag|srs|وسادة|شاسيه|قائم|عمود|عتب|توجيه|دركسيون|إطار|كاوتش/i.test(x.name+" "+x.description));
- const engine=issues.filter(x=>/محرك|موتور|engine|زيت|تبريد|حرارة/i.test(x.name+" "+x.description));
+ const engine=issues.filter(x=>/محرك|موتور|engine|زيت|حرارة المحرك|سخونة المحرك|نظام تبريد المحرك/i.test(x.name+" "+x.description));
  const trans=issues.filter(x=>/فتيس|ناقل|جيربوكس|transmission/i.test(x.name+" "+x.description));
  const body=issues.filter(x=>/دهان|رش|سمكرة|هيكل|شاسيه|قائم|سقف|باب|رفرف|زنك|عتب/i.test(x.name+" "+x.description));
  const electrical=issues.filter(x=>/بطارية|دينامو|كهرباء|كمبيوتر|obd|كهرب/i.test(x.name+" "+x.description));
@@ -135,7 +135,7 @@ function analyze(payload){
  "التفاوض: "+marketLine+(issues.length?" تُستخدم الملاحظات الفعلية فقط بعد تأكيدها وتحديد تكلفة موثقة.":" لا توجد ملاحظة مثبتة تبرر خصمًا محددًا.")
  ];
  return {
-  modelName:"mtech-local-reasoner-v2.2",serverId:"local_reasoner",serverLabel:"M-Tech Local Expert v2",latencyMs:0,
+  modelName:"mtech-local-reasoner-v2.3",serverId:"local_reasoner",serverLabel:"M-Tech Local Expert v2",latencyMs:0,
   verdictTitle:"التحليل الهندسي المحلي المتقدم — "+model,
   grade:S(l.grade)||(score!==null?"النتيجة المسجلة "+score:"تقييم غير مكتمل"),
   adjustedFairnessNote:"محرك استدلال محلي يعمل دون إنترنت أو API. حلّل "+records.length+" بندًا مسجلًا وربط الملاحظات والأكواد والأولويات دون اختراع عيوب أو تغيير درجة التقييم أو مرجع الميكرون والزنك.",
@@ -152,5 +152,5 @@ function analyze(payload){
   localReasoning,analysisMetrics:{recorded:records.length,issues:issues.length,critical:highRisk.length,missing:missing.length,codes:codes.length,coverage}
  };
 }
-root.MTechLocalReasoner={analyze,version:"2.2.0"};
+root.MTechLocalReasoner={analyze,version:"2.3.0"};
 })(window);
