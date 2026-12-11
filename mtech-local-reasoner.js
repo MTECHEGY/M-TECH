@@ -58,7 +58,7 @@
       (transCodes.length ? ". أكواد ناقل الحركة: " + transCodes.join("، ") : "") :
       "لا توجد أكواد DTC مدخلة في بيانات هذا التقرير؛ غياب الأكواد المسجلة لا يثبت خلو الأنظمة من الأعطال.";
     const bodyLine = zincAlerts.length
-      ? "تنبيهات الهيكل/الزنك المسجلة من محرك الفحص: " + zincAlerts.map(safe).join("؛ ") +
+      ? "تنبيهات الهيكل/الزنك المسجلة من محرك الفحص: " + zincAlerts.map(z => z && typeof z === "object" ? [z.title || z.part || z.panel, z.message || z.reason || z.note].map(safe).filter(Boolean).join(": ") : safe(z)).filter(Boolean).join("؛ ") +
         ". هذه التنبيهات تُعرض كما وردت ولا تعني وحدها إثبات إصلاح أو حادث."
       : "لا توجد تنبيهات زنك مسجلة. لا يستنتج المحرك وجود الزنك أو غيابه، ولا يعيد تفسير قراءات الميكرون.";
     const micronLine = micron.range ? "مرجع الميكرون المرفق بالتقرير: " + safe(micron.range) +
@@ -123,7 +123,7 @@
       zincAndBodyAnalysis: bodyLine + " " + micronLine,
       dtcAnalysis: scanLine + (arr(scan.details).length ? " تفاصيل الأكواد: " + arr(scan.details).map(d => safe(d.description || d.title || d.code)).filter(Boolean).join("؛ ") : ""),
       mileageAssessment: p.ageCalibration && p.ageCalibration.mileageAssessment ? safe(p.ageCalibration.mileageAssessment) : "العداد: " + (mileage === null ? "غير متاح" : mileage.toLocaleString("en-US") + " كم") + "؛ لا توجد بيانات كافية لمقارنة الاستهلاك بمعيار مماثل.",
-      estimatedRepairPriority: priorityLines.length ? priorityLines : ["لا توجد أولويات إصلاح مسجلة."],
+      estimatedRepairPriority: priorityLines.length ? priorityLines.join(" • ") : "لا توجد أولويات إصلاح مسجلة.",
       repairItems: priorities.map(x => ({
         system: safe(x.tier) || "بند مسجل",
         urgency: priorityRank(x.color || x.tier) === 3 ? "فوري" : priorityRank(x.color || x.tier) === 2 ? "قريب" : "مراجعة",
