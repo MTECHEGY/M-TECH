@@ -664,7 +664,7 @@ function exportReady(fields,state){const missing=[];if(!fields.carModel.trim())m
    - أي رد يصل من نموذج سريع أثناء طلب عميق يُرفض تلقائياً ولا يُعرض كـ«تحليل عميق». */
 const AI_DEEP_SERVER_ID="gemini_deep";
 const AI_FAST_SERVER_ID="gemini_hydrogen";
-const AI_FAST_MODEL_RE=/(^|[^a-z0-9])(luna|flash|lite|haiku|turbo|instant|nano|pico|mini)([^a-z0-9]|$)|(^|[^a-z0-9])fast([^a-z0-9]|$)/i;
+const AI_FAST_MODEL_RE=/(^|[^a-z0-9])(gpt[\s_-]*6|openai[\s_-]*fast|luna|flash|lite|haiku|turbo|instant|nano|pico|mini)([^a-z0-9]|$)|(^|[^a-z0-9])fast([^a-z0-9]|$)/i;
 const aiIsFastModel=m=>AI_FAST_MODEL_RE.test(String(m||""));
 function aiServersByDepth(depth){return AI_SERVERS.filter(s=>s.depth===depth)}
 function aiRoutePlan(mode,selectedServer,allowExternalCloud){
@@ -689,7 +689,7 @@ function aiRoutePlan(mode,selectedServer,allowExternalCloud){
  const rest=queue.filter(x=>x.id!==(primary&&primary.id));
  const byPriv=list=>[...list.filter(x=>aiHasChannel(x.id)),...list.filter(x=>!aiHasChannel(x.id))];
  const fastList=byPriv(rest.filter(x=>x.depth==="fast")),deepList=byPriv(rest.filter(x=>x.depth==="deep"));
- queue=primary?[primary,...fastList,...deepList]:[...fastList,...deepList];
+ queue=depth==="deep"?(primary?[primary,...deepList]:deepList):(primary?[primary,...fastList,...deepList]:[...fastList,...deepList]);
  const seen=new Set(),out=[];
  queue.forEach(x=>{if(x&&!seen.has(x.id)){seen.add(x.id);out.push(x)}});
  return{queue:out,depth:depth,chosen:chosen,primary:primary,note:note};
