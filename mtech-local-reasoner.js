@@ -36,6 +36,7 @@ const tests={
 };
 function testFor(name,text){
  const t=(name+" "+text).toLowerCase();
+ if(/تكييف|مكيف|air.?condition|كمبروسر/.test(t))return tests.ac;
  if(/فتيس|ناقل|جيربوكس|transmission|gearbox/.test(t))return tests.transmission;
  if(/محرك|موتور|engine|زيت المحرك/.test(t))return tests.engine;
  if(/فرامل|تيل|طنابير|abs|brake/.test(t))return tests.brakes;
