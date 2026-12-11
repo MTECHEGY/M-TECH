@@ -94,8 +94,9 @@ function analyze(payload){
  const repairItems=[];
  activePriorities.forEach(x=>{x=O(x);const system=displayName(S(x.items)||S(x.tier)||"بند أولوية مسجل"),tier=S(x.tier),act=S(x.action),matched=issues.find(i=>system.includes(displayName(i.name))||displayName(i.name).includes(system)),evidence=matched?.note||matched?.description||act||"مراجعة الملاحظة المسجلة";repairItems.push({system,urgency:/فوري|حرج|عاجل|rose|critical/i.test(tier+" "+x.color)?"فوري":/قريب|مرتفع|amber|yellow/i.test(tier+" "+x.color)?"قريب":"مراجعة",estimatedCostEgp:"يُحدد بعرض سعر بعد التشخيص؛ لا توجد تكلفة موثقة في التقرير",note:(matched?"المسجل: "+evidence+". ":"")+ "اختبار تأكيدي: "+testFor(system,evidence)});});
  issues.forEach(x=>{
-  if(repairItems.some(r=>r.system.includes(x.name)||x.name.includes(r.system)))return;
-  repairItems.push({system:displayName(x.name),urgency:x.severity===3?"فوري":"قريب",estimatedCostEgp:"يُحدد بعد الاختبار وعرض السعر؛ لا توجد تكلفة موثقة",note:(x.note?"المسجل: "+x.note+". ":"ملاحظة مسجلة تحتاج تحققًا. ")+"اختبار تأكيدي: "+testFor(x.name,x.note||"")});
+  const name=displayName(x.name);
+  if(repairItems.some(r=>displayName(r.system)===name||displayName(r.system).includes(name)||name.includes(displayName(r.system))))return;
+  repairItems.push({system:name,urgency:x.severity===3?"فوري":"قريب",estimatedCostEgp:"يُحدد بعد الاختبار وعرض السعر؛ لا توجد تكلفة موثقة",note:(x.note?"المسجل: "+x.note+". ":"ملاحظة مسجلة تحتاج تحققًا. ")+"اختبار تأكيدي: "+testFor(name,x.note||"")});
  });
  const activeDeductionText=deductionText.filter(d=>issues.some(i=>d.includes(i.name)||i.name.includes(d)));
  const risks=[];
@@ -135,7 +136,7 @@ function analyze(payload){
  "التفاوض: "+marketLine+(issues.length?" تُستخدم الملاحظات الفعلية فقط بعد تأكيدها وتحديد تكلفة موثقة.":" لا توجد ملاحظة مثبتة تبرر خصمًا محددًا.")
  ];
  return {
-  modelName:"mtech-local-reasoner-v2.3",serverId:"local_reasoner",serverLabel:"M-Tech Local Expert v2",latencyMs:0,
+  modelName:"mtech-local-reasoner-v2.4",serverId:"local_reasoner",serverLabel:"M-Tech Local Expert v2",latencyMs:0,
   verdictTitle:"التحليل الهندسي المحلي المتقدم — "+model,
   grade:S(l.grade)||(score!==null?"النتيجة المسجلة "+score:"تقييم غير مكتمل"),
   adjustedFairnessNote:"محرك استدلال محلي يعمل دون إنترنت أو API. حلّل "+records.length+" بندًا مسجلًا وربط الملاحظات والأكواد والأولويات دون اختراع عيوب أو تغيير درجة التقييم أو مرجع الميكرون والزنك.",
@@ -152,5 +153,5 @@ function analyze(payload){
   localReasoning,analysisMetrics:{recorded:records.length,issues:issues.length,critical:highRisk.length,missing:missing.length,codes:codes.length,coverage}
  };
 }
-root.MTechLocalReasoner={analyze,version:"2.3.0"};
+root.MTechLocalReasoner={analyze,version:"2.4.0"};
 })(window);
