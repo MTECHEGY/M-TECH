@@ -167,7 +167,7 @@ function analyze(payload){
   modelName:"mtech-local-reasoner-v2.6",serverId:"local_reasoner",serverLabel:"M-Tech Local Expert v2.6",latencyMs:0,
   verdictTitle:"التحليل الهندسي المحلي المتقدم — "+model,
   grade:S(l.grade)||(score!==null?"النتيجة المسجلة "+score:"تقييم غير مكتمل"),
-  adjustedFairnessNote:"محرك استدلال محلي يعمل دون إنترنت أو API. حلّل "+records.length+" بندًا مسجلًا وربط الملاحظات والأكواد والأولويات دون اختراع عيوب أو تغيير درجة التقييم أو مرجع الميكرون والزنك.",
+  adjustedFairnessNote:"محرك استدلال محلي يعمل دون إنترنت أو API. حلّل "+records.length+" بندًا مسجلًا، وقرأ ملخص الأجزاء الجوهرية من نفس نتيجة الفحص، وفصلها عن الملاحظات الشكلية دون اختراع عيوب أو تغيير الدرجة أو الميكرون والزنك.",
   finalRecommendation:recommendation+(consistency?" "+consistency:""),
   negotiationStrategy:marketLine+(issues.length?" تُستخدم الملاحظات المثبتة في التفاوض بعد اختبارها وتحديد تكلفة إصلاح موثقة.":" لا توجد ملاحظات مسجلة تسمح باقتراح خصم مالي محدد."),
   ageCalibrationNote:ageLine,
