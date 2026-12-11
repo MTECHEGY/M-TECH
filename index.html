@@ -892,7 +892,8 @@ function localEngineContext(fields,ctx,ev,state){
  const cabinNotes=[...list(x.groups?.cabinNotes)];
  const interiorEntry=st.interior||{};
  const interiorText=txtOf(interiorEntry);
- if(interiorEntry.status&&interiorEntry.status!=="green"&&interiorText)cabinNotes.push(interiorText);
+ const provenInteriorFault=/أزرار\s*لا\s*تعمل|تجهيز\s*داخلي\s*لا\s*يعمل|مفتاح\s*داخلي\s*تالف/.test(interiorText+" "+(interiorEntry.tags||[]).join(" "));
+ if(interiorEntry.status&&interiorEntry.status!=="green"&&interiorText&&!provenInteriorFault)cabinNotes.push(interiorText);
  deductions.forEach(d=>{
   const title=String(d.title||"");
   const reason=String(d.reason||"");
