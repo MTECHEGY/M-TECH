@@ -790,7 +790,7 @@ if(local&&s.tier==="gemini"&&!apiUrl("/api/ai-evaluate").startsWith("http")){att
 if(s.tier==="free_cloud"&&pollinationsLimited){attempts.push({id:s.id,label:s.label,model:s.model,ok:false,latencyMs:0,error:"تم التخطي — حد الانتظار المؤقت لسيرفرات Pollinations"});continue}
 const tries=(plan.depth==="deep"&&s.depth==="deep"&&s.id===(plan.primary&&plan.primary.id))?2:1;
 for(let k=0;k<tries;k++){const t0=Date.now();
-try{const res=s.tier==="gemini"?await callGemini(s,mode,full,geminiTimeout):s.id==="deepseek"?await callDeepSeekWorker(s,ext,cloudTimeout,mode):await callCloud(s,ext,cloudTimeout,mode);
+try{const res=s.tier==="gemini"?await callGemini(s,mode,full,geminiTimeout):s.id==="deepseek"?await callDeepSeekWorker(s,ext,90e3,mode):await callCloud(s,ext,cloudTimeout,mode);
 const gate=aiDepthGate(res,plan.depth);
 if(!gate.ok){attempts.push({id:s.id,label:s.label,model:res.modelName||s.model,ok:false,rejected:true,latencyMs:Date.now()-t0,error:gate.reason});break}
 attempts.push({id:s.id,label:s.label,model:res.modelName||s.model,ok:true,latencyMs:Date.now()-t0,depth:s.depth,channel:res.channel||"shared"});
@@ -808,6 +808,11 @@ let j;
 if(d.apiKey)j=await aiGeminiDirect(d,server,"أجب بكلمة واحدة فقط: تم",null);
 else{const r=await fetch(d.apiBase.replace(/\/+$/,"")+"/api/ai-evaluate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:"ping",mode:"fast",serverId:server.id,payload:{}})});j=await r.json().catch(()=>null);if(!r.ok||!j?.ok)throw new Error(String(j?.error||`HTTP ${r.status}`))}
 aiChannelStatus[id]={ok:true,text:`✅ يعمل · ${String(j?.model||j?.modelVersion||server.model)} · ${Date.now()-t0}ms`};
+}else if(server.id==="deepseek"){
+const r=await fetch(aiWorkerUrl("/api/ai-evaluate"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:"أجب بكلمة واحدة فقط: تم",mode:"deep",serverId:"deepseek",payload:{}})});
+const j=await r.json().catch(()=>null);
+if(!r.ok||!j?.ok||String(j?.provider||"").toLowerCase()!=="deepseek")throw new Error(String(j?.error||"لم يؤكد Worker اتصال DeepSeek."));
+aiChannelStatus[id]={ok:true,text:`✅ يعمل · ${String(j?.model||server.model)} · ${Date.now()-t0}ms`};
 }else{
 const url=d.apiBase||server.endpoint||CLOUD_URL;
 const r=await fetch(url,{method:"POST",mode:"cors",headers:{"Content-Type":"application/json",...(d.apiKey?{Authorization:`Bearer ${d.apiKey}`}:{})},body:JSON.stringify({model:d.model||server.model,messages:[{role:"user",content:"ping"}]})});
