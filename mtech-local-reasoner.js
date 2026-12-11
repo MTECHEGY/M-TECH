@@ -64,7 +64,7 @@ function analyze(payload){
  const coreAdvanced=coreParts.filter(x=>coreStatus(x)==="blue");
  const coreUninspected=coreParts.filter(x=>!coreStatus(x));
  const coreAllMatched=coreParts.length>0&&coreUninspected.length===0&&coreFlagged.length===0&&coreAdvanced.length===0&&coreMatched.length===coreParts.length;
- const coreAssessment=coreParts.length?"الأجزاء الجوهرية المسجلة: "+coreMatched.length+" مطابقة حسب التسجيل، "+coreFlagged.length+" بها ملاحظات، "+coreAdvanced.length+" عليها حالة فحص متقدم دون اعتمادها تلقائيًا كمطابقة، "+coreUninspected.length+" غير مفحوصة.":"لم تُمرر بيانات ملخص الأجزاء الجوهرية إلى محرك التحليل؛ لا يصدر حكمًا مستقلًا عليها.";
+ const coreAssessment=coreParts.length?(coreAllMatched?"الأجزاء الجوهرية مطابقة للسوق المصري وفق نتيجة الفحص المسجلة ("+coreMatched.length+" جزءًا)؛ لم يُعد المحرك فحصها أو تغيير حكمها.":"الأجزاء الجوهرية المسجلة: "+coreMatched.length+" مطابقة حسب التسجيل، "+coreFlagged.length+" بها ملاحظات، "+coreAdvanced.length+" عليها حالة فحص متقدم دون اعتمادها تلقائيًا كمطابقة، "+coreUninspected.length+" غير مفحوصة."):"لم تُمرر بيانات ملخص الأجزاء الجوهرية إلى محرك التحليل؛ لا يصدر حكمًا مستقلًا عليها.";
  const codes=U([...A(scan.dtcCodes),...A(scan.coreEngineDtcCodes),...A(scan.transmissionDtcCodes),...A(scan.minorSensorDtcCodes)]);
  const entries=Object.entries(insp),records=[],issues=[],missing=[],green=[],blue=[];
  for(const [id,raw] of entries){
