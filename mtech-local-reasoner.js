@@ -80,11 +80,13 @@ function analyze(payload){
  const correlationText=correlations.map(x=>{x=O(x);return [S(x.title),S(x.priority),S(x.details)].filter(Boolean).join(" — ")}).filter(Boolean);
  const issueLines=issues.map(x=>displayName(x.name)+" — "+x.statusText+(x.note?"؛ "+x.note:""));
  const coreIssues=issues.filter(x=>CORE_IDS.has(x.id));
+ const STRUCTURAL_IDS=new Set(["pillar_rr","pillar_mr","pillar_fr","pillar_fl","pillar_ml","pillar_rl","sill_r","sill_l","chassis_leg_fr","chassis_leg_fl","chassis_leg_rr","chassis_leg_rl","front_core_support","engine_bay","trunk_floor"]);
+ const structuralIssues=issues.filter(x=>STRUCTURAL_IDS.has(x.id));
  const cosmeticIssues=issues.filter(x=>/^ext_|باب|رفرف|كبوت|اكصدام|إكصدام|دهان|رش|سمكرة|سقف|شنطة خارجية/i.test(x.id+" "+x.name));
- const safety=issues.filter(x=>/فرامل|abs|airbag|srs|وسادة|توجيه|دركسيون|إطار|كاوتش/i.test(x.name+" "+x.description)||CORE_IDS.has(x.id));
+ const safety=issues.filter(x=>/فرامل|abs|airbag|srs|وسادة|توجيه|دركسيون|إطار|كاوتش/i.test(x.name+" "+x.description)||STRUCTURAL_IDS.has(x.id));
  const engine=issues.filter(x=>/محرك|موتور|engine|زيت|حرارة المحرك|سخونة المحرك|نظام تبريد المحرك/i.test(x.name+" "+x.description));
  const trans=issues.filter(x=>/فتيس|ناقل|جيربوكس|transmission/i.test(x.name+" "+x.description));
- const body=coreIssues;
+ const body=structuralIssues;
  const electrical=issues.filter(x=>/بطارية|دينامو|كهرباء|كمبيوتر|obd|كهرب/i.test(x.name+" "+x.description));
  const links=[];
  if(engine.length&&codes.length)links.push("توجد ملاحظات مسجلة بمجموعة المحرك مع أكواد كمبيوتر؛ يلزم مطابقة كل كود مع الوحدة وبيانات Freeze Frame والقراءات الحية. الكود وحده لا يثبت تلف قطعة.");
