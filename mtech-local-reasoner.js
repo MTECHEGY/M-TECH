@@ -99,7 +99,7 @@ function analyze(payload){
   const matched=issues.find(i=>system.includes(displayName(i.name))||displayName(i.name).includes(system)||system.includes(i.id));
   const observed=matched?evidenceOf(matched):"";
   const proof=observed|| (matched?matched.statusText:"لا توجد ملاحظة وصفية إضافية مسجلة");
-  const actionText=act?" الإجراء المسجل: "+act+".":"";
+  const actionText=act?" الإجراء المسجل: "+act.replace(/[.،؛\\s]+$/g,"")+".":"";
   repairItems.push({system,urgency:/فوري|حرج|عاجل|rose|critical/i.test(tier+" "+x.color)?"فوري":/قريب|مرتفع|amber|yellow/i.test(tier+" "+x.color)?"قريب":"قريب",estimatedCostEgp:"يُحدد بعرض سعر بعد التشخيص؛ لا توجد تكلفة موثقة في التقرير",note:"الدليل المدخل: "+proof+"."+actionText+" اختبار تأكيدي: "+testFor(system,proof)});
  });
  issues.forEach(x=>{
