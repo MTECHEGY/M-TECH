@@ -426,9 +426,9 @@ function analyze(payload){
  const riskLines=deductions.map(x=>(safe(x&&x.title)||"ملاحظة مسجلة")+(x&&x.reason?" — "+safe(x.reason):"")).filter(Boolean);
  const repairItems=[];
  priorities.forEach(x=>{
-  const title=safe(x&&x.tier)||"بند أولوية مسجل",detail=safe(x&&x.items),action=safe(x&&x.action);
+  const detail=safe(x&&x.items),title=detail||safe(x&&x.tier)||"بند أولوية مسجل",tier=safe(x&&x.tier),action=safe(x&&x.action);
   const combined=[title,detail,action].filter(Boolean).join(" — ");
-  repairItems.push({system:title,urgency:rank((x&&x.color)||title)===3?"فوري":rank((x&&x.color)||title)===2?"قريب":"مراجعة",estimatedCostEgp:"يُحدد بعرض سعر بعد التشخيص؛ لا توجد تكلفة موثقة في التقرير",note:(action||detail||"مراجعة البند المسجل دون افتراض عيب إضافي")+(combined?" — اختبار التأكيد: "+confirmatory(title,combined,[]):"")});
+  repairItems.push({system:title,urgency:rank((x&&x.color)||tier||title)===3?"فوري":rank((x&&x.color)||tier||title)===2?"قريب":"مراجعة",estimatedCostEgp:"يُحدد بعرض سعر بعد التشخيص؛ لا توجد تكلفة موثقة في التقرير",note:(action||detail||"مراجعة البند المسجل دون افتراض عيب إضافي")+(combined?" — اختبار التأكيد: "+confirmatory(title,combined,[]):"")});
  });
  evidence.forEach(e=>{
   if(!repairItems.some(r=>(r.system+" "+r.note).includes(e.name))){
@@ -465,7 +465,7 @@ function analyze(payload){
   buyerQuestions:uniq(questions),localReasoning:sections
  };
 }
-root.MTechLocalReasoner={analyze,version:"1.1.0"};
+root.MTechLocalReasoner={analyze,version:"1.1.1"};
 })(window);
 
 </script>
