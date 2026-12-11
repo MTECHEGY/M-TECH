@@ -883,7 +883,7 @@ function localEngineContext(fields,ctx,ev,state){
  }
  // 7) Dynamic Risk Factors, Maintenance Advice & Buyer Questions
  const cabinRe=/فرش|مقاعد|تابلوه|كسوة|تنجيد|سقف داخلي|بطانة|مقصورة|دواسات|طارة|كسوة الأبواب/i;
- const exteriorRe=/رش|دهان|ورنيش|معجون|سمكرة|ميكرون|صاج|رفرف|باب|كبوت|شنطة|سقف|قائم|شاسيه/i;
+ const exteriorRe=/ميكرون|معجون|سمكرة|صاج|رفرف|باب(?: خلفي| أمامي)?|كبوت|شنطة|سقف(?: خارجي)?|قائم|شاسيه|هيكل خارجي/i;
  const riskFactors=[];
  const cabinNotes=[];
  deductions.forEach(d=>{
