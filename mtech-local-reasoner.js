@@ -147,7 +147,7 @@ function analyze(payload){
  "التفاوض: "+marketLine+(issues.length?" تُستخدم الملاحظات الفعلية فقط بعد تأكيدها وتحديد تكلفة موثقة.":" لا توجد ملاحظة مثبتة تبرر خصمًا محددًا.")
  ];
  return {
-  modelName:"mtech-local-reasoner-v2.4",serverId:"local_reasoner",serverLabel:"M-Tech Local Expert v2",latencyMs:0,
+  modelName:"mtech-local-reasoner-v2.5",serverId:"local_reasoner",serverLabel:"M-Tech Local Expert v2.5",latencyMs:0,
   verdictTitle:"التحليل الهندسي المحلي المتقدم — "+model,
   grade:S(l.grade)||(score!==null?"النتيجة المسجلة "+score:"تقييم غير مكتمل"),
   adjustedFairnessNote:"محرك استدلال محلي يعمل دون إنترنت أو API. حلّل "+records.length+" بندًا مسجلًا وربط الملاحظات والأكواد والأولويات دون اختراع عيوب أو تغيير درجة التقييم أو مرجع الميكرون والزنك.",
