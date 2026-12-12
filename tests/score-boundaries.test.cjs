@@ -16,7 +16,7 @@ for (const [input, expected] of cases) {
 // Verify the live scoring predicates do not treat an unrelated oil seep as cooling-system evidence.
 assert.ok(html.includes("if(heatCode&&coolLeak){"), "cooling correlation must require cooling-specific evidence");
 assert.ok(!html.includes('if(heatCode&&(flagged("leaks")||engMajorNow||coolLeak)){'), "generic leak status must not trigger head-gasket correlation");
-const misfireBlock = html.slice(html.indexOf("else if(midMisfire.length>0&&(engMinor||statusOf.engine_cond===\\"yellow\\"))"), html.indexOf("if(statusOf.safety_abs===\\"red\\""));
+const misfireBlock = html.slice(html.indexOf('else if(midMisfire.length>0&&(engMinor||statusOf.engine_cond==="yellow"))'), html.indexOf('if(statusOf.safety_abs==="red"'));
 assert.ok(misfireBlock.includes("deductionPts:0"), "misfire correlation is advisory only after the code penalty");
 assert.ok(!misfireBlock.includes("score-=2"), "misfire must not be penalized twice");
 const coolingRisk = (hasHeatCode, hasCoolingEvidence) => hasHeatCode && hasCoolingEvidence;
