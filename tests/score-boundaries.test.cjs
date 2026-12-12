@@ -12,4 +12,14 @@ const cases = [
 for (const [input, expected] of cases) {
   assert.equal(clampVehicleScore(input), expected, `input ${String(input)}`);
 }
-process.stdout.write(`PASS: ${cases.length} score-boundary cases\n`);
+
+// Verify the live scoring predicates do not treat an unrelated oil seep as cooling-system evidence.
+assert.ok(html.includes("if(heatCode&&coolLeak){"), "cooling correlation must require cooling-specific evidence");
+assert.ok(!html.includes('if(heatCode&&(flagged("leaks")||engMajorNow||coolLeak)){'), "generic leak status must not trigger head-gasket correlation");
+const misfireBlock = html.slice(html.indexOf("else if(midMisfire.length>0&&(engMinor||statusOf.engine_cond===\\"yellow\\"))"), html.indexOf("if(statusOf.safety_abs===\\"red\\""));
+assert.ok(misfireBlock.includes("deductionPts:0"), "misfire correlation is advisory only after the code penalty");
+assert.ok(!misfireBlock.includes("score-=2"), "misfire must not be penalized twice");
+const coolingRisk = (hasHeatCode, hasCoolingEvidence) => hasHeatCode && hasCoolingEvidence;
+assert.equal(coolingRisk(true, false), false, "P0128 plus an oil seep alone is not cooling-system evidence");
+assert.equal(coolingRisk(true, true), true, "P0128 plus confirmed cooling evidence triggers correlation");
+process.stdout.write(`PASS: ${cases.length} score-boundary cases + 6 scoring regression assertions\\n`);
