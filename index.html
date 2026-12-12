@@ -805,9 +805,19 @@ function localEngineContext(fields,ctx,ev,state){
   const e=st[id],ma=audit.byId?.[id];
   if(!e&&!ma)return;
   const stVal=e?.status||null;
-  if(stVal==="red"||["heavy","putty","repaint","note"].includes(ma?.band)||hasPutty(e?.note||"",e?.tags||[],ma?.band||null)){
+  const evidenceText=`${e?.note||""} ${(e?.tags||[]).join(" ")}`;
+  // Structural red flags require real evidence: technician red status, heavy/putty micron band,
+  // explicit putty evidence, or a documented cut/weld/sectioning/straightening repair.
+  // A borderline repaint/note band alone (e.g. 115 µm at the model's upper limit) is NOT a structural defect.
+  const explicitStructuralEvidence=hasPos(evidenceText,/(?:قاطع|قطع(?:\s*وتركيب)?|قص(?:\s*وتركيب)?|لحام|استعدال|تغيير\s*(?:ال)?قايم|تغيير\s*(?:ال)?قائم|وصل(?:\s*الصاج)?|مرمات|إصلاح\s*إنشائي)/);
+  const confirmedMicronRepair=ma?.band==="heavy"||ma?.band==="putty";
+  const confirmedPutty=hasPutty(e?.note||"",e?.tags||[],ma?.band||null);
+  const confirmedTechnicianRed=stVal==="red";
+  if(confirmedTechnicianRed||confirmedMicronRepair||confirmedPutty||(CORE_STRUCT_IDS.has(id)&&explicitStructuralEvidence)){
    const loc=itemById(id);
-   coreIssues.push(`${shortName(loc?.item?.name||id)}${ma?.valid?` (${ma.avg} µm)`:""}`);
+   const name=shortName(loc?.item?.name||id);
+   const reason=explicitStructuralEvidence?"إصلاح إنشائي موثق بالملاحظة":confirmedMicronRepair||confirmedPutty?"معجون/سمكرة مؤكدة بالقراءة أو الوصف":"حالة حمراء مسجلة بواسطة الفني";
+   coreIssues.push(`${name}${ma?.valid?` (${ma.avg} µm)`:""} — ${reason}`);
   }
  });
  let bodyLine=`المرجع المعتمد للطراز: ${audit.oemExpectedMin}–${audit.oemExpectedMax} µm (${audit.referenceLabel||c.regionLabel})`;
