@@ -874,18 +874,18 @@ function localEngineContext(fields,ctx,ev,state){
  if(engMajor)pushRepair("المحرك (الموتور)","فوري",null,null,"يلزم قياس كبس وتحديد تكلفة التوضيب/الإصلاح قبل الشراء",engSummary);else if(engCodeCritical)pushRepair("تشخيص أكواد المحرك الجوهرية","فوري",null,null,"يلزم فحص توقيت الكرنك والكامة والحساسات والدوائر وبيانات Live Data قبل اعتماد سلامة المحرك؛ الكود وحده لا يثبت تلفاً داخلياً.",engSummary);else if(oilLevelLow)pushRepair("مستوى زيت المحرك",oilLevelSevere?"فوري":"قريب",null,null,"يلزم فحص مستوى الزيت وتحديد سبب النقص قبل التسعير",oilLevelSevere?"لا تشغّل المحرك أو تواصل القيادة إذا كان المستوى دون الحد الأدنى أو ظهرت لمبة ضغط الزيت؛ افحص التسريب/الاستهلاك ثم أعد القياس.":"استكمل الزيت بالمواصفة الصحيحة بعد توثيق المستوى، وافحص التسريب ومعدل الاستهلاك وأعد القياس بعد التشغيل وفق إجراء آمن.");
  else if(engMinor)pushRepair("صيانة المحرك والحقن/الإشعال","قريب",1500,6500,null,engSummary);
  if(trnMech||transDtc.length)pushRepair("الفتيس (ناقل الحركة)","فوري",3500,18000,null,trnSummary);
- if(leakE.status==="red"||leakE.status==="yellow")pushRepair("الترشيحات والأويل سيلات","قريب",1200,6000,null,leakTxt||"معالجة تسريب السوائل والزيوت ومراجعة مستوى الزيت");
+ if(leakE.status==="red"||leakE.status==="yellow")pushRepair("الترشيحات والأويل سيلات","قريب",1200,3500,null,leakTxt||"معالجة تسريب السوائل والزيوت ومراجعة مستوى الزيت");
  if(tires.unsafeWheels.length)pushRepair("تغيير الإطارات (كاوتش غير آمن)","فوري",6000,24000,null,`عمق أقل من 1.6 مم في: ${tires.unsafeWheels.join("، ")}`);
  else if(tires.unevenWear||tires.warningWheels.length)pushRepair("الإطارات والزوايا والاتزان","قريب",450,1500,null,tires.unevenWear?`فرق عمق ${tires.spread} مم — ضبط زوايا واتزان ومراجعة جلب العفشة`:`تحذير عمق في: ${tires.warningWheels.join("، ")}`);
  if(suspE.status==="red"||suspE.status==="yellow"||brkE.status==="red"||brkE.status==="yellow"||brkFE.status==="red"||brkFE.status==="yellow"){
   const urg=(brkE.status==="red"||brkFE.status==="red"||suspE.status==="red")?"فوري":"قريب";
-  pushRepair("العفشة والفرامل",urg,1800,9500,null,[brkTxt,suspTxt,txtOf(brkFE)].filter(Boolean).join(" · ")||"مراجعة التيل/الطنابير/زيت الفرامل وجلب العفشة");
+  pushRepair("العفشة والفرامل",urg,1800,5500,null,[brkTxt,suspTxt,txtOf(brkFE)].filter(Boolean).join(" · ")||"مراجعة التيل/الطنابير/زيت الفرامل وجلب العفشة");
  }
  if(batE.status==="red"||batE.status==="yellow"||(smartBattery(f.carModel,c.region)&&batE.batteryType==="regular")){
   pushRepair("البطارية ونظام الشحن","قريب",4500,9500,null,smartBattery(f.carModel,c.region)&&batE.batteryType==="regular"?"ترقية من بطارية عادية إلى AGM/EFB متوافقة مع Start/Stop":(txtOf(batE)||"فحص البطارية والدينامو"));
  }
- if(acE.status==="red"||acE.status==="yellow")pushRepair("التكييف والتبريد الداخلي","وقائي",1200,6500,null,acTxt||"شحن فريون وكشف تسريب/كفاءة كمبروسر");
- if(minorDtc.length&&!engMinor)pushRepair("حساسات وإلكترونيات فرعية","قريب",1000,4500,null,`أكواد: ${minorDtc.join("، ")}`);
+ if(acE.status==="red"||acE.status==="yellow")pushRepair("التكييف والتبريد الداخلي","وقائي",1200,4000,null,acTxt||"شحن فريون وكشف تسريب/كفاءة كمبروسر");
+ if(minorDtc.length&&!engMinor)pushRepair("حساسات وإلكترونيات فرعية","قريب",1000,3000,null,`أكواد: ${minorDtc.join("، ")}`);
  if(floodE.status==="red"||absE.status==="red")pushRepair("منظومة الأمان (ABS/Airbag/غرق)","فوري",null,null,"فحص تخصصي إلزامي لخطر السلامة قبل التعاقد",`مرصود: ${[txtOf(absE),txtOf(floodE)].filter(Boolean).join(" · ")||"ملاحظة حرجة"}`);
  // 6) Market Price & Negotiation
  let negotiationStrategy=String(x.marketImpactNote||"لا تتوافر مقارنة سعرية محددة؛ التفاوض يعتمد على الحالة الفنية وخصم تكاليف الصيانة.");
