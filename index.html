@@ -1812,7 +1812,8 @@ function vClearToken(){var old=vSettings();vSaveSettings({apiBase:old.apiBase,ve
 function scheduleQr(){clearTimeout(qrTimer);qrTimer=setTimeout(async()=>{try{const src=await qrSrc(S.fields,evNow());S.qr=src;const img=$("#qrImg"),wait=$("#qrWait");if(img&&src){img.src=src;img.style.display="block";if(wait)wait.style.display="none"}}catch{}},350)}function mtechDecisionText(ev){
  if(!ev||!ev.hardCritical)return "";
  const names=[];
- const add=v=>{const x=String(v||"").trim();if(x&&!names.includes(x))names.push(x)};
+ const norm=v=>String(v||"").replace(/\s*\([^)]*\)/g,"").replace(/[ـ\s]+/g," ").trim().toLowerCase();
+ const add=v=>{const x=String(v||"").trim();if(x&&!names.some(n=>norm(n)===norm(x)))names.push(x)};
  (Array.isArray(ev.coreParts)?ev.coreParts:[]).forEach(p=>{if(STRUCTURAL.has(p.id)&&p.status==="red")add(CORE_LABEL[p.id]?.[1]||p.name)});
  (Array.isArray(ev.groups?.safetyRed)?ev.groups.safetyRed:[]).forEach(add);
  if(ev.tireUnsafe){const wheels=ev.tireAudit?.unsafeWheels||[];add(wheels.length?"الإطارات غير الآمنة: "+wheels.join("، "):"عمق نقشة الكاوتش غير آمن")}
