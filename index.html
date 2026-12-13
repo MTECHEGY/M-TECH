@@ -581,7 +581,7 @@ function renderMarketPricingPanel(){
     h("div",{id:"marketPriceBands",style:"margin-top:6px"}),
     h("button",{type:"button",class:"btn sm skyo",style:"margin-top:8px",onclick:refreshMarketPriceLookup},"🔄 تحديث المقارنات من المكتبة"),
     h("div",{style:"margin-top:12px"},
-      h("label",{class:"lb",htmlFor:"marketManualPrice"},"سعر يدوي اختياري بالجنيه (اتركه فارغاً لاعتماد السعر المقترح من المكتبة)"),
+      h("label",{class:"lb",htmlFor:"marketManualPrice"},"سعر يدوي اختياري بالجنيه (يُعتمد سعر المكتبة فقط عند توافر مقارنات موثوقة؛ وإلا اتركه فارغاً دون حفظ سعر)"),
       h("input",{id:"marketManualPrice",class:"tx",type:"number",inputmode:"numeric",min:"1",step:"1000",placeholder:"مثال: 450000",value:saved?String(saved.amount):""}),
       h("div",{class:"grid2",style:"margin-top:8px"},
         h("div",null,h("label",{class:"lb",htmlFor:"marketPriceSource"},"مصدر السعر"),h("input",{id:"marketPriceSource",class:"tx",type:"text",placeholder:"مثال: مواقع بيع موثوقة / تقييمات مشابهة",value:saved?saved.source||"":""})),
@@ -596,7 +596,7 @@ async function saveMarketPrice(){
   const input=$("#marketManualPrice"),sourceInput=$("#marketPriceSource"),noteInput=$("#marketPriceNote");
   const typed=String(input?.value||"").trim();
   const manualAmount=typed?Number(digits(typed).replace(/[^0-9]/g,"")):null;
-  if(typed&&(!Number.isFinite(manualAmount)||manualAmount<=0||manualAmount>100000000)){toast("⚠️ أدخل سعراً صحيحاً بين 1 و100,000,000 جنيه أو اترك الخانة فارغة للاعتماد على المكتبة.");input?.focus();return}
+  if(typed&&(!Number.isFinite(manualAmount)||manualAmount<=0||manualAmount>100000000)){toast("⚠️ أدخل سعراً صحيحاً بين 1 و100,000,000 جنيه، أو اترك الخانة فارغة إذا لم يتوفر سعر موثق بالمكتبة.");input?.focus();return}
   const live=S.marketLookup&&S.marketLookup.found?S.marketLookup:null;
   const savedComparison=live?{
     low:Number(live.low)||0,average:Number(live.average??live.median)||0,median:Number(live.median??live.average)||0,
