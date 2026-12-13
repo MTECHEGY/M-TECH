@@ -1853,6 +1853,7 @@ function scheduleQr(){clearTimeout(qrTimer);qrTimer=setTimeout(async()=>{try{con
  const addText=(title,value,icon)=>{const v=String(value||"").trim();if(!v)return;root.appendChild(h("div",{style:"margin-top:9px;break-inside:avoid"},h("b",{style:"display:block;font-size:13px;margin-bottom:3px"},icon+" "+title),h("p",{style:"margin:0;white-space:pre-wrap;line-height:1.75;font-size:12.5px"},v)))};
  const addList=(title,items,icon)=>{const xs=Array.isArray(items)?items.map(x=>String(x||"").trim()).filter(Boolean):[];if(!xs.length)return;root.appendChild(h("div",{style:"margin-top:9px;break-inside:avoid"},h("b",{style:"display:block;font-size:13px;margin-bottom:3px"},icon+" "+title),h("ul",{style:"margin:3px 0 0;padding-inline-start:20px;line-height:1.75;font-size:12.5px"},xs.map(x=>h("li",null,x)))))};
  addText("مراجعة عدالة التقييم",r.adjustedFairnessNote,"⚖️");
+ addText("منهج احتساب نسبة الحالة الفنية","الخصومات المذكورة ضمن عوامل الخطورة مؤشرات أولية وليست نقاطاً تُجمع وتُطرح مباشرة من 100. يوزع المحرك أثرها على ست مجموعات بأوزان ثابتة: الهيكل 20، السلامة 25، المحرك والفتيس 20، الكهرباء 15، الصاج والدهان 12، والتجهيزات والراحة 8 نقاط. يُطبق سقف الخصم داخل كل مجموعة ثم تُجمع النقاط المتبقية لإنتاج نسبة الحالة النهائية من 100؛ لذلك قد يختلف مجموع الخصومات الأولية عن النسبة النهائية، مع منع تجاوز وزن أي مجموعة أو نزول النتيجة عن صفر.","📊");
  addText("معايرة العمر والاستهلاك",r.ageCalibrationNote,"🕰️");
  addText("تحليل الهيكل والدهان والزنك",r.zincAndBodyAnalysis,"🛡️");
  addText("تحليل أعطال الكمبيوتر OBD",r.dtcAnalysis,"💻");
