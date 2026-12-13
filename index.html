@@ -787,7 +787,8 @@ function localEngineContext(fields,ctx,ev,state){
  const engTxt=txtOf(engE),trnTxt=txtOf(trnE),leakTxt=txtOf(leakE),suspTxt=txtOf(suspE),brkTxt=txtOf(brkE),acTxt=txtOf(acE);
  const oilLevelLow=/زيت\s*ناقص|نقص\s*زيت(?:\s*المحرك)?|مستوى\s*زيت\s*المحرك\s*منخفض|مستوى\s*الزيت\s*منخفض|لمبة\s*ضغط\s*الزيت/.test(engTxt);
  const oilLevelSevere=/نقص\s*زيت\s*(?:المحرك\s*)?شديد|زيت\s*المحرك\s*أقل\s*من\s*الحد\s*الأدنى|لمبة\s*ضغط\s*الزيت/.test(engTxt);
- const engMajor=(engE.status==="red"&&!oilLevelLow)||hasPos(engTxt,ENGINE_MAJOR_RE)||hasPos(leakTxt,/بخرة|دخان|خلط|جوان وش|تسريب زيت موتور/);\n const engCodeCritical=coreEngDtc.length>0;
+ const engMajor=(engE.status==="red"&&!oilLevelLow)||hasPos(engTxt,ENGINE_MAJOR_RE)||hasPos(leakTxt,/بخرة|دخان|خلط|جوان وش|تسريب زيت موتور/);
+ const engCodeCritical=coreEngDtc.length>0;
  const engMinor=!engMajor&&(engE.status==="yellow"||hasPos(engTxt,ENGINE_MINOR_RE)||engDtc.length>0);
  const trnMech=!!x.transmissionMechanicalFailure||trnE.status==="red"||hasPos(trnTxt,TRANS_RE)||hasPos(leakTxt,/تسريب زيت فتيس/);
  const kmContradiction=(c.km!==null&&(c.km<=90000||(perYear!==null&&perYear<10000&&(c.age||0)>=4)))&&(engMajor||trnMech||hasPos(brkTxt,/طنابير متآكلة|دسكات مشرشرة/));
@@ -839,7 +840,8 @@ function localEngineContext(fields,ctx,ev,state){
  let engSummary="غير مفحوص بعد";
  if(engMajor)engSummary=`🔴 مؤشرات خطورة/تآكل جوهري بالموتور${engTxt?` (${engTxt})`:""}`;
  else if(oilLevelLow)engSummary=oilLevelSevere?"🔴 مستوى زيت المحرك منخفض بشدة — أوقف التشغيل حتى تصحيح المستوى وتشخيص السبب؛ لا يثبت ذلك وحده تلفاً داخلياً بالمحرك.":"🟡 مستوى زيت المحرك منخفض — يلزم تحديد سبب النقص وفحص التسريب/الاستهلاك؛ لا يُعد وحده دليلاً على تلف داخلي.";
- else if(engCodeCritical)engSummary=engE.status==="green"?`🟢 المحرك سليم ظاهرياً حسب الفحص الميكانيكي المسجل، مع وجود أكواد محرك جوهرية تستلزم التشخيص: ${coreEngDtc.join("، ")}. الأكواد وحدها لا تثبت تلفاً داخلياً بالمحرك.`:`🟠 أكواد محرك جوهرية تستلزم التشخيص قبل اعتماد سلامة المحرك: ${coreEngDtc.join("، ")}. لا تثبت الأكواد وحدها تلفاً داخلياً.`;\n else if(engMinor)engSummary=`🟡 ملاحظات صيانة متوسطة بالموتور${engTxt?` (${engTxt})`:""}${engDtc.length?` + أكواد: ${engDtc.join("، ")}`:""}`;
+ else if(engCodeCritical)engSummary=engE.status==="green"?`🟢 المحرك سليم ظاهرياً حسب الفحص الميكانيكي المسجل، مع وجود أكواد محرك جوهرية تستلزم التشخيص: ${coreEngDtc.join("، ")}. الأكواد وحدها لا تثبت تلفاً داخلياً بالمحرك.`:`🟠 أكواد محرك جوهرية تستلزم التشخيص قبل اعتماد سلامة المحرك: ${coreEngDtc.join("، ")}. لا تثبت الأكواد وحدها تلفاً داخلياً.`;
+ else if(engMinor)engSummary=`🟡 ملاحظات صيانة متوسطة بالموتور${engTxt?` (${engTxt})`:""}${engDtc.length?` + أكواد: ${engDtc.join("، ")}`:""}`;
  else if(engE.status==="green")engSummary=`🟢 المحرك سليم ومنتظم ظاهرياً${engTxt?` (${engTxt})`:""}`;
  else if(engE.status==="blue")engSummary=`🔵 حالة متقدمة/ملاحظة مقيدة بالموتور${engTxt?` (${engTxt})`:""}`;
  let trnSummary="غير مفحوص بعد";
