@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M-Tech — محرك تقييم السيارات (النسخة المعتمدة)</title>
+<style>
+  :root{
+    --bg:#0b1420; --panel:#ffffff; --ink:#1b2430; --muted:#5b6672;
+    --line:#e3e7ec; --navy:#13233b; --navy2:#0d1b2e; --gold:#c79a3c;
+    --ok-bg:#e8f6ee; --ok-ink:#1f7a4d; --ok-line:#bfe6cf;
+    --note-bg:#fdf3df; --note-ink:#92660a; --note-line:#f0ddab;
+    --bad-bg:#fbe9e9; --bad-ink:#a8302f; --bad-line:#f0c4c3;
+    --severe-bg:#f6dede; --severe-ink:#7c1f1e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; font-family:"Segoe UI", Tahoma, Arial, sans-serif; background:var(--bg); color:var(--ink)}
+  header{background:linear-gradient(180deg,var(--navy),var(--navy2)); color:#f2f4f7; padding:30px 18px 24px}
+  .brand{display:flex; align-items:center; gap:12px; margin-bottom:14px}
+  .brand .mark{
+    width:44px; height:44px; border-radius:10px; background:var(--gold); color:var(--navy2);
+    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:18px; flex:none;
+  }
+  .brand .names{line-height:1.3}
+  .brand .names b{font-size:16px; display:block}
+  .brand .names span{font-size:12px; color:#b9c3d2}
+  header h1{margin:0 0 6px; font-size:21px}
+  header p{margin:0; color:#c6cedb; font-size:13.5px; line-height:1.8; max-width:760px}
+  .wrap{max-width:860px; margin:0 auto; padding:18px 14px 70px}
+  .scope-note{
+    background:#132235; border:1px solid #28405f; color:#cdd8e6; border-radius:10px;
+    padding:12px 14px; font-size:12.5px; line-height:1.9; margin-top:14px;
+  }
+  .scope-note b{color:#f0c86a}
+  section.card{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px; margin-top:16px}
+  section.card > h2{font-size:16px; margin:0 0 4px; color:var(--navy)}
+  section.card > .sub{font-size:12.5px; color:var(--muted); margin:0 0 14px; line-height:1.8}
+  .group{margin-top:16px}
+  .group:first-child{margin-top:4px}
+  .group-title{
+    font-size:12.5px; font-weight:700; color:var(--navy); margin:0 0 8px;
+    display:flex; align-items:center; gap:6px;
+  }
+  .group-title::before{content:""; width:5px; height:14px; background:var(--gold); border-radius:3px; display:inline-block}
+  .grid{display:grid; gap:9px}
+  .row{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    border:1px solid var(--line); border-radius:9px; padding:10px 12px; background:#fafbfc;
+  }
+  .essential .row{border-right:3px solid var(--gold)}
+  .row .name{font-size:13.5px; line-height:1.5}
+  select{
+    font-family:inherit; font-size:14px; padding:11px 10px; border-radius:8px;
+    border:1px solid #cfd6de; background:#fff; min-width:128px; min-height:44px; flex:none;
+  }
+  select.sev-ok{color:var(--ok-ink)}
+  select.sev-note{color:var(--note-ink)}
+  select.sev-bad{color:var(--bad-ink)}
+  select.sev-severe{color:var(--severe-ink); font-weight:700}
+  .actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:18px}
+  button{font-family:inherit; font-size:13.5px; padding:12px 16px; border-radius:9px; border:1px solid #cfd6de; background:#fff; cursor:pointer; color:var(--ink); min-height:44px}
+  button.primary{background:var(--navy); color:#fff; border-color:var(--navy)}
+  #result{display:none}
+  .score-banner{border-radius:12px; padding:18px; display:flex; align-items:center; gap:18px; border:1px solid var(--line); flex-wrap:wrap}
+  .score-num{font-size:40px; font-weight:700; min-width:92px; text-align:center}
+  .score-banner.ok{background:var(--ok-bg); border-color:var(--ok-line)}
+  .score-banner.note{background:var(--note-bg); border-color:var(--note-line)}
+  .score-banner.bad{background:var(--bad-bg); border-color:var(--bad-line)}
+  .score-banner .verdict{font-size:15.5px; font-weight:600; margin:0 0 4px}
+  .score-banner .verdict-sub{font-size:13px; line-height:1.7; margin:0}
+  .override-flag{margin-top:10px; background:var(--severe-bg); border:1px solid var(--bad-line); color:var(--severe-ink); border-radius:9px; padding:10px 12px; font-size:13px; line-height:1.8}
+  .subtotals{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap}
+  .subtotal-chip{flex:1; min-width:220px; border:1px solid var(--line); border-radius:9px; padding:10px 12px; background:#fafbfc}
+  .subtotal-chip .lab{font-size:11.5px; color:var(--muted)}
+  .subtotal-chip .val{font-size:18px; font-weight:700; color:var(--navy)}
+  .subtotal-chip.essential{border-right:3px solid var(--gold)}
+  .breakdown{margin-top:16px}
+  .breakdown h3{font-size:14px; margin:0 0 8px; color:var(--navy)}
+  .b-row{display:flex; justify-content:space-between; gap:10px; font-size:13px; padding:7px 0; border-bottom:1px dashed var(--line)}
+  .b-row:last-child{border-bottom:none}
+  .b-row .pts{font-variant-numeric:tabular-nums; color:var(--bad-ink); white-space:nowrap}
+  .b-row.note .pts{color:var(--note-ink)}
+  .check-line{margin-top:14px; font-size:12.5px; color:var(--muted); line-height:1.9; border-top:1px solid var(--line); padding-top:10px}
+  .check-line b{color:var(--ink)}
+  footer{max-width:860px; margin:0 auto; padding:0 14px 50px; color:#8b94a0; font-size:12px; line-height:2}
+  footer code{background:#132235; color:#cdd8e6; padding:1px 6px; border-radius:5px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="mark">MT</div>
+    <div class="names"><b>M-Tech سيارات مصر</b><span>فحص وبرمجة السيارات بالكمبيوتر</span></div>
+  </div>
+  <h1>محرك تقييم السيارات — النسخة المعتمدة</h1>
+  <p>
+    بيحسب نسبة حالة السيارة بناءً على نفس مبدأ عملكم: الأجزاء الجوهرية (الهيكل والشاسيه والمحرك والفتيس)
+    تاخد الحصة الكبرى من الخصم، وأي عيب حقيقي فيها يمنع التوصية بالشراء بشكل مستقل عن الرقم النهائي.
+  </p>
+  <div class="scope-note">
+    <b>مهم:</b> نطاقات سمك الدهان بالميكرون (حسب الموديل والسنة) مكتبتكم الخاصة ومش جزء من الأداة دي —
+    الأداة بتاخد حالة كل جزء (سليم / ملاحظة / معيب / تالف) كمدخل جاهز بعد ما يتحدد من فحص الميكرون عندكم.
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section class="card essential">
+    <h2>١) الأجزاء الجوهرية <span style="color:var(--gold)">●</span></h2>
+    <p class="sub">دي اللي بتحدد تاريخ الحوادث الحقيقي، ولها وزن أكبر بكتير من أي حاجة تانية في السيارة.</p>
+    <div id="essentialGroups"></div>
+  </section>
+
+  <section class="card">
+    <h2>٢) باقي السيارة (شكليات واستهلاكي)</h2>
+    <p class="sub">صاج خارجي، ميكانيكا تشغيلية، كهرباء وراحة — وزنها صغير عن قصد لأنها ملهاش علاقة بسلامة الهيكل.</p>
+    <div id="nonEssentialGroups"></div>
+  </section>
+
+  <div class="actions">
+    <button onclick="loadPreset(1)">⏮️ مثال: تقرير فعلي ١</button>
+    <button onclick="loadPreset(2)">⏮️ مثال: تقرير فعلي ٢</button>
+    <button onclick="resetAll()">تصفير الكل</button>
+    <button class="primary" onclick="renderResult()">احسب التقييم</button>
+  </div>
+
+  <section class="card" id="result">
+    <div id="scoreBanner" class="score-banner">
+      <div class="score-num" id="scoreNum">--%</div>
+      <div><p class="verdict" id="verdictText">—</p><p class="verdict-sub" id="verdictSub">—</p></div>
+    </div>
+    <div id="overrideBox"></div>
+    <div class="subtotals">
+      <div class="subtotal-chip essential">
+        <div class="lab">خصم الأجزاء الجوهرية</div>
+        <div class="val" id="essSubtotal">0 نقطة</div>
+      </div>
+      <div class="subtotal-chip">
+        <div class="lab">خصم باقي السيارة</div>
+        <div class="val" id="nonEssSubtotal">0 نقطة</div>
+      </div>
+    </div>
+    <div class="breakdown">
+      <h3>تفاصيل الخصم (نفس الأرقام دي هي اللي بتتجمع في النتيجة، حرفيًا)</h3>
+      <div id="breakdownList"></div>
+      <div class="check-line" id="checkLine"></div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  محرك الحساب الفعلي كله في دالة واحدة نضيفة <code>computeScore()</code> فوق الكود — انسخها زي ما هي لموقعكم
+  أو نظامكم الخلفي، مستقلة تمامًا عن واجهة العرض اللي تحتها. الأوزان في كائن <code>WEIGHTS</code> قابلة للتعديل
+  من غير ما تلمس باقي المنطق.
+</footer>
+
+<script>
+/* =====================================================================================
+   CORE SCORING ENGINE — الجزء ده بس هو اللي يتنقل لموقعكم الحقيقي. نضيف ومستقل عن أي DOM.
+   =====================================================================================
+
+   القرارات المطبقة هنا (وليه):
+
+   1) الاتساق الحسابي: finalScore = 100 - مجموع كل الخصومات المعروضة، حرفيًا وبدون أي سقف
+      مخفي. أي رقم بيتعرض للعميل هو نفسه اللي أثّر في النتيجة، نقطة نقطة.
+
+   2) فصل جوهري/غير جوهري: كل بند متعلّم essential:true/false من تعريفه، مش من نوع
+      الملاحظة. فالكاوتش والفرامل تلقائيًا "غير جوهري"، والفتيس والمحرك "جوهري" — زي ما
+      اتفقنا، بغض النظر عن نوع العطل.
+
+   3) 4 مستويات للأجزاء الجوهرية بدل 3: فرّقنا بين "معيب" (معجون/سمكرة/إصلاح مؤكد) و"تالف
+      أو استبدال" (قطع/لحام/استبدال جزء كامل) لأن الاتنين مش بنفس الخطورة هندسيًا، حتى لو
+      الاتنين بيستلزموا فحص قبل الشراء.
+
+   4) قاعدة المنع مستقلة عن الرقم: أي جزء essential بدرجة "معيب" أو "تالف/استبدال" بيفرض
+      توصية "لا يُنصح بالشراء" بشكل منفصل تمامًا عن النسبة المئوية، زي ما طلب.
+
+   5) الخصومات تتجمّع بالكامل من غير أي تخفيف للبنود المتجاورة: كل جزء بخصمه المستقل، بما
+      يطابق مبدأ "الجزء المصاب محسوب بخصمه المستقل" المستخدم عندكم بالفعل — قصدنا عدم
+      اختراع تخفيف تحكّمي مش موجود في سياستكم الأصلية.
+
+   6) صياغة النص: بدل محاولة لصق "بال" + اسم الجزء (المصدر الأصلي لغلطة "معجون بقايم")،
+      الوصف بيتبني بجملة ثابتة "عيب مؤكد في <الجزء>" — نفس المعنى من غير مخاطرة نحوية.
+*/
+
+const WEIGHTS = {
+  essential:    { "سليم": 0, "ملاحظة": -6, "معيب": -14, "تالف/استبدال": -22 },
+  nonEssential: { "سليم": 0, "ملاحظة": -2, "معيب": -5 }
+};
+
+// أي قيمة essential severity غير "سليم" و"ملاحظة" تفعّل قاعدة المنع المستقلة عن الرقم
+const OVERRIDE_SEVERITIES = ["معيب", "تالف/استبدال"];
+
+const ESSENTIAL_GROUPS = [
+  { title: "الشاسيه والحوض", items: [
+      "فردة الشاسيه الأمامية - يمين", "فردة الشاسيه الأمامية - شمال",
+      "فردة الشاسيه الخلفي - يمين", "فردة الشاسيه الخلفي - شمال",
+      "الحوض وبطاحات المحرك" ] },
+  { title: "القوائم الستة", items: [
+      "القايم الأمامي (A) - يمين", "القايم الأوسط (B) - يمين", "القايم الخلفي (C) - يمين",
+      "القايم الأمامي (A) - شمال", "القايم الأوسط (B) - شمال", "القايم الخلفي (C) - شمال" ] },
+  { title: "العتب", items: [ "العتب السفلي - يمين", "العتب السفلي - شمال" ] },
+  { title: "الشنطة ومحيطها", items: [
+      "أرضية الشنطة وحلة الاستبن", "قرن الشنطة - يمين", "قرن الشنطة - شمال" ] },
+  { title: "الميكانيكا والأمان الجوهرية", items: [
+      "المحرك (أداء/أعطال جوهرية)", "الفتيس (ناقل الحركة)", "منظومة الأمان (ABS / Airbag / SGW)" ] }
+];
+
+const NON_ESSENTIAL_GROUPS = [
+  { title: "الصاج والمظهر الخارجي", items: [
+      "سمكرة/معجون الهيكل الخارجي (أبواب، رفارف، سقف، شنطة خارجية)",
+      "الإضاءة والزجاج والمساحات" ] },
+  { title: "الكاوتش والفرامل والسوائل", items: [
+      "عمق نقشة الكاوتش وحالته", "الفرامل (تيل/دسكات)",
+      "التسريبات والترشيحات (زيت/فتيس/تبريد)", "نسبة الرطوبة في زيت الفرامل",
+      "الإطار الاحتياطي وعدة الطوارئ" ] },
+  { title: "الكهرباء والمقصورة والتشغيل", items: [
+      "البطارية والدينامو والمارش", "التكييف", "المقصورة الداخلية (فرش/مقاعد)",
+      "الشبابيك الكهربائية والقفل المركزي وفتحة السقف", "حساس ضغط الإطارات (TPMS)",
+      "أصوات/اهتزازات أثناء القيادة", "حساسات ثانوية (أكواد تبخر/دائرة ثانوية)" ] }
+];
+
+// نص وصفي صحيح نحويًا من غير أي لصق لحروف جر على اسم الجزء (تفادي غلطة "معجون بقايم")
+function describeFinding(name, sev, essential){
+  const sevText = {
+    "ملاحظة": "ملاحظة على",
+    "معيب": "عيب مؤكد في",
+    "تالف/استبدال": "ضرر إنشائي جسيم في"
+  }[sev] || sev;
+  return `${sevText} ${name}`;
+}
+
+// الدالة الوحيدة المطلوب نقلها: بتاخد مصفوفة findings = [{name, essential, severity}]
+// وترجع كل حاجة محتاجينها للعرض وللقرار.
+function computeScore(findings){
+  let essentialDeduction = 0, nonEssentialDeduction = 0;
+  let overrideTriggered = false, overrideParts = [];
+  const breakdown = [];
+
+  findings.forEach(f => {
+    if (f.severity === "سليم") return;
+    const table = f.essential ? WEIGHTS.essential : WEIGHTS.nonEssential;
+    const pts = table[f.severity];
+    if (pts === undefined) return;
+
+    if (f.essential) essentialDeduction += Math.abs(pts);
+    else nonEssentialDeduction += Math.abs(pts);
+
+    breakdown.push({
+      name: f.name, severity: f.severity, essential: f.essential, pts,
+      text: describeFinding(f.name, f.severity, f.essential)
+    });
+
+    if (f.essential && OVERRIDE_SEVERITIES.includes(f.severity)) {
+      overrideTriggered = true;
+      overrideParts.push(f.name);
+    }
+  });
+
+  const totalDeduction = essentialDeduction + nonEssentialDeduction;
+  const finalScore = Math.max(0, 100 - totalDeduction);
+
+  let tier, verdict, verdictSub;
+  if (overrideTriggered) {
+    tier = "bad";
+    verdict = "لا يُنصح بالشراء قبل فحص إنشائي متخصص";
+    verdictSub = "عيب في جزء جوهري بيفرض هذا الحكم بشكل مستقل، حتى لو النسبة النهائية طلعت مرتفعة.";
+  } else if (finalScore >= 85) {
+    tier = "ok"; verdict = "ممتاز — يُنصح بالشراء بثقة"; verdictSub = "مفيش ملاحظات مؤثرة في الأجزاء الجوهرية.";
+  } else if (finalScore >= 65) {
+    tier = "ok"; verdict = "مقبول"; verdictSub = "ملاحظات محدودة وغالبًا شكلية.";
+  } else if (finalScore >= 50) {
+    tier = "note"; verdict = "مقبول بحذر"; verdictSub = "راجع الملاحظات وخصمها من السعر قبل الشراء.";
+  } else {
+    tier = "bad"; verdict = "يُراجع — عيوب مؤثرة"; verdictSub = "لا يُنصح بالشراء قبل مراجعة فنية متخصصة.";
+  }
+
+  return {
+    finalScore, totalDeduction, essentialDeduction, nonEssentialDeduction,
+    overrideTriggered, overrideParts, tier, verdict, verdictSub, breakdown
+  };
+}
+/* =====================================================================================
+   نهاية المحرك الأساسي. اللي تحت ده واجهة عرض تفاعلية بس لتجربة المحرك، مش جزء منه.
+   ===================================================================================== */
+
+function buildRow(name, essential){
+  const row = document.createElement("div");
+  row.className = "row";
+  const options = essential
+    ? ["سليم","ملاحظة","معيب","تالف/استبدال"]
+    : ["سليم","ملاحظة","معيب"];
+  row.innerHTML = `
+    <span class="name">${name}</span>
+    <select class="sev-ok" data-name="${name}" data-essential="${essential}" onchange="paintSelect(this)">
+      ${options.map(o => `<option value="${o}">${o}</option>`).join("")}
+    </select>`;
+  return row;
+}
+
+function paintSelect(sel){
+  sel.className = sel.value === "تالف/استبدال" ? "sev-severe"
+    : sel.value === "معيب" ? "sev-bad"
+    : sel.value === "ملاحظة" ? "sev-note" : "sev-ok";
+}
+
+function renderGroups(containerId, groups, essential){
+  const wrap = document.getElementById(containerId);
+  groups.forEach(g => {
+    const block = document.createElement("div");
+    block.className = "group";
+    block.innerHTML = `<p class="group-title">${g.title}</p>`;
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    g.items.forEach(n => grid.appendChild(buildRow(n, essential)));
+    block.appendChild(grid);
+    wrap.appendChild(block);
+  });
+}
+
+function collectFindings(){
+  return Array.from(document.querySelectorAll("select")).map(sel => ({
+    name: sel.dataset.name,
+    essential: sel.dataset.essential === "true",
+    severity: sel.value
+  }));
+}
+
+function resetAll(){
+  document.querySelectorAll("select").forEach(s => { s.value = "سليم"; paintSelect(s); });
+  document.getElementById("result").style.display = "none";
+}
+
+function renderResult(){
+  const r = computeScore(collectFindings());
+
+  document.getElementById("result").style.display = "block";
+  const banner = document.getElementById("scoreBanner");
+  banner.className = "score-banner " + r.tier;
+  document.getElementById("scoreNum").textContent = r.finalScore + "%";
+  document.getElementById("verdictText").textContent = r.verdict;
+  document.getElementById("verdictSub").textContent = r.verdictSub;
+
+  document.getElementById("overrideBox").innerHTML = r.overrideTriggered
+    ? `<div class="override-flag">⚠️ قاعدة المنع مُفعّلة بسبب: ${r.overrideParts.join("، ")}. هذا الحكم لا يتغيّر مهما كانت أوزان باقي البنود.</div>`
+    : "";
+
+  document.getElementById("essSubtotal").textContent =
+    `${r.essentialDeduction} نقطة` + (r.totalDeduction ? ` (${Math.round(100*r.essentialDeduction/r.totalDeduction)}٪ من إجمالي الخصم)` : "");
+  document.getElementById("nonEssSubtotal").textContent =
+    `${r.nonEssentialDeduction} نقطة` + (r.totalDeduction ? ` (${Math.round(100*r.nonEssentialDeduction/r.totalDeduction)}٪ من إجمالي الخصم)` : "");
+
+  const list = document.getElementById("breakdownList");
+  list.innerHTML = "";
+  r.breakdown
+    .sort((a,b) => Math.abs(b.pts) - Math.abs(a.pts))
+    .forEach(b => {
+      const row = document.createElement("div");
+      row.className = "b-row" + (b.severity === "ملاحظة" ? " note" : "");
+      row.innerHTML = `<span>${b.text}${b.essential ? " — جوهري" : ""}</span><span class="pts">${b.pts}</span>`;
+      list.appendChild(row);
+    });
+
+  const appliedDeduction = 100 - r.finalScore;
+  const reconcileNote = r.totalDeduction === appliedDeduction
+    ? "متطابقان تمامًا ✅ — نفس الرقم المعروض هو نفسه المطبّق، زي المفروض بالظبط."
+    : `مجموع الخصومات (${r.totalDeduction}) تجاوز الـ100 فالنتيجة اتثبتت عند 0% بدل ما تبقى سالبة — سلوك مقصود عند تكدّس عيوب جوهرية كتيرة، مش خطأ تقريب.`;
+  document.getElementById("checkLine").innerHTML =
+    `مجموع الخصومات المعروضة = <b>${r.totalDeduction}</b> نقطة · الخصم المطبّق فعليًا = <b>${appliedDeduction}</b> نقطة. ${reconcileNote}`;
+}
+
+function resetThenSet(map){
+  resetAll();
+  Object.entries(map).forEach(([name, sev]) => {
+    const sel = document.querySelector(`select[data-name="${name}"]`);
+    if (sel) { sel.value = sev; paintSelect(sel); }
+  });
+}
+
+function loadPreset(n){
+  if (n === 1){
+    resetThenSet({
+      "القايم الأمامي (A) - يمين": "معيب",
+      "العتب السفلي - شمال": "معيب",
+      "منظومة الأمان (ABS / Airbag / SGW)": "معيب",
+      "العتب السفلي - يمين": "ملاحظة",
+      "أرضية الشنطة وحلة الاستبن": "ملاحظة",
+      "سمكرة/معجون الهيكل الخارجي (أبواب، رفارف، سقف، شنطة خارجية)": "معيب",
+      "التكييف": "ملاحظة",
+      "الشبابيك الكهربائية والقفل المركزي وفتحة السقف": "ملاحظة",
+      "حساس ضغط الإطارات (TPMS)": "ملاحظة",
+      "التسريبات والترشيحات (زيت/فتيس/تبريد)": "ملاحظة",
+      "نسبة الرطوبة في زيت الفرامل": "ملاحظة",
+      "حساسات ثانوية (أكواد تبخر/دائرة ثانوية)": "معيب"
+    });
+  } else {
+    resetThenSet({
+      "القايم الأمامي (A) - يمين": "معيب",
+      "القايم الأوسط (B) - يمين": "معيب",
+      "العتب السفلي - شمال": "معيب",
+      "فردة الشاسيه الأمامية - شمال": "تالف/استبدال",
+      "منظومة الأمان (ABS / Airbag / SGW)": "معيب",
+      "العتب السفلي - يمين": "ملاحظة",
+      "أرضية الشنطة وحلة الاستبن": "ملاحظة",
+      "الفتيس (ناقل الحركة)": "ملاحظة",
+      "سمكرة/معجون الهيكل الخارجي (أبواب، رفارف، سقف، شنطة خارجية)": "معيب",
+      "عمق نقشة الكاوتش وحالته": "ملاحظة",
+      "الفرامل (تيل/دسكات)": "ملاحظة",
+      "التكييف": "ملاحظة",
+      "الإضاءة والزجاج والمساحات": "معيب",
+      "الإطار الاحتياطي وعدة الطوارئ": "ملاحظة",
+      "نسبة الرطوبة في زيت الفرامل": "ملاحظة",
+      "أصوات/اهتزازات أثناء القيادة": "ملاحظة",
+      "حساس ضغط الإطارات (TPMS)": "معيب",
+      "حساسات ثانوية (أكواد تبخر/دائرة ثانوية)": "معيب"
+    });
+  }
+  renderResult();
+  document.getElementById("result").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+renderGroups("essentialGroups", ESSENTIAL_GROUPS, true);
+renderGroups("nonEssentialGroups", NON_ESSENTIAL_GROUPS, false);
+</script>
+</body>
+</html>
