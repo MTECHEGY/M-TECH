@@ -407,6 +407,13 @@ function evaluate(state,fields,history=[]){
     else engineDtc.push(c);
   });
   const otherCore=coreDtc.filter(c=>!transDtc.includes(c)&&!coreEngineDtc.includes(c));
+  // قرائن الفتيس تُحسب قبل المرور على البنود؛ وإلا يُستخدم transMechFail قبل تعريفه.
+  const trEntry=state.transmission_cond||{},lkEntry=state.leaks||{},nsEntry=state.road_noise||{};
+  const trNoteEarly=String(trEntry.note||'')+' '+(trEntry.tags||[]).join(' ');
+  const lkNoteEarly=String(lkEntry.note||'')+' '+(lkEntry.tags||[]).join(' ');
+  const nsNoteEarly=String(nsEntry.note||'')+' '+(nsEntry.tags||[]).join(' ');
+  const transSymptom=trEntry.status==='red'||hasPos(trNoteEarly,TRANS_RE)||hasPos(lkNoteEarly,/تسريب\s*زيت\s*فتيس/)||hasPos(nsNoteEarly,/صوت\s*بالفتيس/);
+  const transMechFail=transDtc.length>0&&transSymptom;
   const zincMissingIds=new Set();
   sections.forEach(sec=>sec.items.forEach(item=>{
     const e=state[item.id],note=(e?.note||"").trim(),tags=e?.tags||[],name=shortName(item.name);
@@ -461,13 +468,8 @@ function evaluate(state,fields,history=[]){
   const engNote=`${noteOf.engine_cond||""} ${(tagsOf.engine_cond||[]).join(" ")}`;
   const oilLevelLow=/زيت\s*ناقص|نقص\s*زيت(?:\s*المحرك)?|مستوى\s*زيت\s*المحرك\s*منخفض|مستوى\s*الزيت\s*منخفض|لمبة\s*ضغط\s*الزيت/.test(engNote);
   const oilLevelSevere=/نقص\s*زيت\s*(?:المحرك\s*)?شديد|زيت\s*المحرك\s*أقل\s*من\s*الحد\s*الأدنى|لمبة\s*ضغط\s*الزيت/.test(engNote);
-  const trNote=`${noteOf.transmission_cond||""} ${(tagsOf.transmission_cond||[]).join(" ")}`;
-  const lkNote=`${noteOf.leaks||""} ${(tagsOf.leaks||[]).join(" ")}`;
-  const nsNote=`${noteOf.road_noise||""} ${(tagsOf.road_noise||[]).join(" ")}`;
   const engMinor=hasPos(engNote,ENGINE_MINOR_RE);
-  const transSymptom=statusOf.transmission_cond==="red"||hasPos(trNote,TRANS_RE)||hasPos(lkNote,/تسريب\s*زيت\s*فتيس/)||hasPos(nsNote,/صوت\s*بالفتيس/);
   const transForcedRed=transMechFail;
-  const transMechFail=transDtc.length>0&&transSymptom;
   const deductions=[],ageNotes=[],zincAlerts=[],correlations=[];
   const overrideParts=[],overridePartIds=[],essentialYellowIds=[];
   const needsSmart=smartBattery(fields.carModel,fields.originRegion),bat=state.battery_alt,batTags=bat?.tags||[],batTxt=`${bat?.note||""} ${batTags.join(" ")}`;
