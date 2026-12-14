@@ -594,7 +594,7 @@ function evaluate(state,fields,history=[]){
   const availableWeight=items.reduce((sum,item)=>sum+(ITEM_WEIGHTS[item.id]||0),0);
   const checkedWeight=items.reduce((sum,item)=>sum+((statusOf[item.id]||(item.id==="battery_alt"&&hasStandardBatOnSmart))?(ITEM_WEIGHTS[item.id]||0):0),0);
   const rawSumCheck=deductions.reduce((sum,d)=>sum+Math.abs(Number(d.pts)||0),0);
-  const scoreScale=checkedWeight>0?100/checkedWeight:0;
+  const scoreScale=availableWeight>0?100/availableWeight:0;
   deductions.forEach(d=>{d.rawPts=d.pts;d.pts=Math.round(d.rawPts*scoreScale*100)/100;d.signedPts=-d.pts;});
   deductions.sort((a,b)=>b.pts-a.pts||(Number(b.essential)-Number(a.essential)));
   const sumCheck=checkedWeight>0?Math.min(100,Math.round(rawSumCheck*scoreScale)):0;
@@ -705,7 +705,7 @@ function evaluate(state,fields,history=[]){
 
   return{
     score,sumCheck,appliedDeduction,arithmeticReconciled,
-    rawSumCheck,checkedWeight,availableWeight,scoreBasisLabel:"النسبة محسوبة من أوزان البنود التي تم فحصها فقط؛ وتُستكمل إلى الوزن الكلي مع تقدم الفحص.",
+    rawSumCheck,checkedWeight,availableWeight,scoreBasisLabel:"الدرجة من 100 على وزن الباقة بالكامل؛ البنود غير المفحوصة لا تُخصم، وتظهر نسبة التغطية منفصلة.",
     essentialDeductionTotal,nonEssentialDeductionTotal,
     weights:WEIGHTS,overrideTriggered,overrideParts,overridePartIds,
     grade,label,color,isFinal,
