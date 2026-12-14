@@ -413,7 +413,7 @@ function evaluate(state,fields,history=[]){
     const ma=audit.byId[item.id];
     let st=e?.status||null;
     if(item.id==="obd_dtc"&&codes.length>0){
-      if(transDtc.some(isMechTrans))st="red";
+      if(transMechFail)st="red";
       else if((!st||st==="green"||st==="blue")&&coreDtc.length>0)st=coreDtc.length>=2?"red":"yellow";
       else if(!st||st==="green"||st==="blue")st="yellow";
     }
@@ -467,8 +467,8 @@ function evaluate(state,fields,history=[]){
   const engMinor=hasPos(engNote,ENGINE_MINOR_RE);
   const transSymptom=statusOf.transmission_cond==="red"||hasPos(trNote,TRANS_RE)||hasPos(lkNote,/تسريب\s*زيت\s*فتيس/)||hasPos(nsNote,/صوت\s*بالفتيس/);
   const mechTrans=transDtc.some(isMechTrans);
-  const transForcedRed=transDtc.some(isMechTrans);
-  const transMechFail=transDtc.length>0&&(transSymptom||mechTrans);
+  const transForcedRed=transMechFail;
+  const transMechFail=transDtc.length>0&&transSymptom;
   const deductions=[],ageNotes=[],zincAlerts=[],correlations=[];
   const overrideParts=[],overridePartIds=[],essentialYellowIds=[];
   const needsSmart=smartBattery(fields.carModel,fields.originRegion),bat=state.battery_alt,batTags=bat?.tags||[],batTxt=`${bat?.note||""} ${batTags.join(" ")}`;
