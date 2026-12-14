@@ -421,7 +421,7 @@ function evaluate(state,fields,history=[]){
   const transMechFail=transSymptom;
   codes.forEach(c=>{
     const info=codeInfo(c);if(!info)return;
-    if(isTransCode(c)){transDtc.push(c);if(transMechFail)coreDtc.push(c);else engineDtc.push(c);return}
+    if(isTransCode(c)){transDtc.push(c);if(transMechFail)coreDtc.push(c);return}
     if(isMisfire(c)){engineMajor?(coreDtc.push(c),coreEngineDtc.push(c)):engineDtc.push(c);return}
     if(info.severity==="core"){coreDtc.push(c);if(info.domain==="engine")coreEngineDtc.push(c)}
     else if(info.severity==="minor")minorDtc.push(c);
@@ -433,6 +433,7 @@ function evaluate(state,fields,history=[]){
     const e=state[item.id],note=(e?.note||"").trim(),tags=e?.tags||[],name=shortName(item.name);
     const ma=audit.byId[item.id];
     let st=e?.status||null;
+    if(item.id==="transmission_cond"&&transDtc.length>0&&transSymptom&&!st)st="yellow";
     if(item.id==="obd_dtc"&&codes.length>0){
       if(transDtc.length>0&&transMechFail)st="red";
       else if((!st||st==="green"||st==="blue")&&coreDtc.length>0)st=coreDtc.length>=2?"red":"yellow";
@@ -486,7 +487,7 @@ function evaluate(state,fields,history=[]){
   const lkNote=`${noteOf.leaks||""} ${(tagsOf.leaks||[]).join(" ")}`;
   const nsNote=`${noteOf.road_noise||""} ${(tagsOf.road_noise||[]).join(" ")}`;
   const engMinor=hasPos(engNote,ENGINE_MINOR_RE);
-  const transForcedRed=transDtc.length>0&&transMechFail;
+  const transForcedRed=transDtc.length>0&&transMechFail&&trEntryEarly.status==="red";
   const deductions=[],ageNotes=[],zincAlerts=[],correlations=[];
   const overrideParts=[],overridePartIds=[],essentialYellowIds=[];
   const needsSmart=smartBattery(fields.carModel,fields.originRegion),bat=state.battery_alt,batTags=bat?.tags||[],batTxt=`${bat?.note||""} ${batTags.join(" ")}`;
@@ -678,7 +679,7 @@ function evaluate(state,fields,history=[]){
     clientRecommendation=`رُصد عيب في جزء جوهري (${overrideParts.join("، ")})؛ يُفعَّل قرار عدم التوصية بالشراء بشكل مستقل عن النسبة النهائية (${score}%) حتى لا تتأثر النتيجة السليمة لباقي الأنظمة.`;
   }else if(tireUnsafe){
     clientTitle="حالة إطارات غير آمنة (< 1.6 مم) تستلزم التغيير الفوري مع سلامة الأساسيات الجوهرية";
-    clientRecommendation="توجد ملاحظات بالكاوتش (< 1.6 مم) أو الفرامل تستلزم تغييراً فورياً للسلامة؛ تظل النسبة الإجمالية متسقة حسابياً بعد خصم الأجزاء غير الجوهرية (-5/بند).";
+    clientRecommendation="توجد ملاحظات بالكاوتش (< 1.6 مم) أو الفرامل تستلزم تغييراً فورياً للسلامة؛ تظل النسبة الإجمالية متسقة حسابياً بعد احتساب وزن البنود المفحوصة من إجمالي 100 نقطة.";
   }else if(canBuy){
     clientRecommendation="لا توجد ملاحظات مؤثرة في الأجزاء الجوهرية؛ حالة السيارة الفنية والهيكلية ممتازة ويُنصح بالشراء بثقة.";
   }else if(score>=65){
