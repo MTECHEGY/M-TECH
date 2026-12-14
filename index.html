@@ -418,10 +418,10 @@ function evaluate(state,fields,history=[]){
   const nsNoteEarly=String(nsEntryEarly.note||"")+" "+(nsEntryEarly.tags||[]).join(" ");
   const transSymptom=trEntryEarly.status==="red"||hasPos(trNoteEarly,TRANS_RE)||hasPos(lkNoteEarly,/تسريب\s*زيت\s*فتيس/)||hasPos(nsNoteEarly,/صوت\s*بالفتيس/);
   const coreDtc=[],transDtc=[],engineDtc=[],minorDtc=[],coreEngineDtc=[];
-  const transMechFail=transSymptom;
+  let transMechFail=false;
   codes.forEach(c=>{
     const info=codeInfo(c);if(!info)return;
-    if(isTransCode(c)){transDtc.push(c);if(transMechFail)coreDtc.push(c);return}
+    if(isTransCode(c)){transDtc.push(c);if(transSymptom){transMechFail=true;coreDtc.push(c)}return}
     if(isMisfire(c)){engineMajor?(coreDtc.push(c),coreEngineDtc.push(c)):engineDtc.push(c);return}
     if(info.severity==="core"){coreDtc.push(c);if(info.domain==="engine")coreEngineDtc.push(c)}
     else if(info.severity==="minor")minorDtc.push(c);
