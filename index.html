@@ -483,7 +483,8 @@ function evaluate(state,fields,history=[]){
     if(item.id==="ext_roof"){
       isEss=st==="red"&&(ma?.band==="heavy"||hasPos(`${note} ${tags.join(" ")}`,/تغيير\s*سقف|لحام|قطع\s*وتركيب|استعدال|معجون\s*(سميك|ثقيل|كثيف)/));
     }else if(item.id==="obd_dtc"){
-      isEss=coreDtc.length>0;
+      // أكواد الفتيس/الشبكة وحدها لا تُعامل كإصابة جوهرية؛ يلزم ربطها بأعراض أو فحص الوحدة نفسها.
+      isEss=coreEngineDtc.length>0;
     }
     const signedPts=isEss?(st==="red"?WEIGHTS.essential.red:WEIGHTS.essential.yellow):(st==="red"?WEIGHTS.nonEssential.red:WEIGHTS.nonEssential.yellow);
     const absPts=Math.abs(signedPts);
