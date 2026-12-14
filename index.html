@@ -581,7 +581,7 @@ function evaluate(state,fields,history=[]){
     let isEss=ESSENTIAL_IDS.has(item.id);
     if(item.id==="ext_roof"){
       const ma=audit.byId[item.id],note=noteOf[item.id]||"",tags=tagsOf[item.id]||[];
-      isEss=st==="red"&&(ma?.band==="heavy"||hasPos(`${note} ${tags.join(" ")}`,/تغيير\\s*سقف|لحام|قطع\\s*وتركيب|استعدال|معجون\\s*(سميك|ثقيل|كثيف)/));
+      isEss=st==="red"&&(ma?.band==="heavy"||hasPos(`${note} ${tags.join(" ")}`,/تغيير\s*سقف|لحام|قطع\s*وتركيب|استعدال|معجون\s*(سميك|ثقيل|كثيف)/));
     }else if(item.id==="obd_dtc"){
       isEss=coreEngineDtc.length>0;
     }
