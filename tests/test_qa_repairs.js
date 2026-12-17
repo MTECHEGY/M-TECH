@@ -15,6 +15,25 @@ for (const [index, match] of scripts.entries()) {
   new vm.Script(match[2], { filename: "index.html:inline-" + index });
 }
 new vm.Script(sw, { filename: "sw.js" });
+const appScript = scripts[scripts.length - 1][2];
+const stableStart = appScript.indexOf("function vTextHash");
+const stableEnd = appScript.indexOf("let vSigMemo", stableStart);
+assert.ok(stableStart >= 0 && stableEnd > stableStart, "Expected full report fingerprint helpers");
+const stableContext = {};
+vm.runInNewContext(appScript.slice(stableStart, stableEnd) + ";this.vStable=vStable;", stableContext);
+assert.equal(JSON.stringify(stableContext.vStable({ b: 2, a: 1 })), JSON.stringify(stableContext.vStable({ a: 1, b: 2 })), "Fingerprint must be key-order stable");
+assert.notEqual(JSON.stringify(stableContext.vStable({ photos: ["photo-A"] })), JSON.stringify(stableContext.vStable({ photos: ["photo-B"] })), "Photo edits must change the fingerprint");
+
+const clearStart = appScript.indexOf("function clearMicronDerived");
+const clearEnd = appScript.indexOf("\\nfunction setMaterial", clearStart);
+assert.ok(clearStart >= 0 && clearEnd > clearStart, "Expected micron-derived status reset helper");
+const clearContext = { REPAIR_TAG_RE: /^(?:رش|ورنيش|معجون|مرمات|تغيير|تطبيق|لحام|استعدال|خرابيش|ملاحظة)/ };
+vm.runInNewContext(appScript.slice(clearStart, clearEnd) + ";this.clearMicronDerived=clearMicronDerived;", clearContext);
+const cleared = clearContext.clearMicronDerived({ status: "red", _micronDerived: true, tags: ["رش", "فابريكا", "مردود على البارد"] }, { hints: ["فابريكا"] });
+assert.equal(cleared.status, null);
+assert.deepEqual(Array.from(cleared.tags), []);
+const manualStatus = clearContext.clearMicronDerived({ status: "red", _micronDerived: false, tags: ["لحام"] }, {});
+assert.equal(manualStatus.status, "red", "Independent manual structural status must be preserved");
 
 assert.match(html, /<link rel="manifest" href="\.\/manifest\.webmanifest">/);
 assert.match(html, /serviceWorker\.register\(['"]\.\/sw\.js/);
