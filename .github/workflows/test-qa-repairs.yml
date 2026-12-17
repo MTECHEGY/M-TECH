@@ -1,0 +1,20 @@
+name: M-Tech QA Repairs
+on:
+  push:
+    branches:
+      - "qa/**"
+  pull_request:
+    branches:
+      - main
+jobs:
+  qa-repair-regressions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check inline application JavaScript and QA repairs
+        run: node tests/test_qa_repairs.js
+      - name: Check technician guidance regression tests
+        run: node tests/test_technician_guidance.js
