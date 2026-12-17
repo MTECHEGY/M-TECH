@@ -25,7 +25,7 @@ assert.equal(JSON.stringify(stableContext.vStable({ b: 2, a: 1 })), JSON.stringi
 assert.notEqual(JSON.stringify(stableContext.vStable({ photos: ["photo-A"] })), JSON.stringify(stableContext.vStable({ photos: ["photo-B"] })), "Photo edits must change the fingerprint");
 
 const clearStart = appScript.indexOf("function clearMicronDerived");
-const clearEnd = appScript.indexOf("\\nfunction setMaterial", clearStart);
+const clearEnd = appScript.indexOf("\nfunction setMaterial", clearStart);
 assert.ok(clearStart >= 0 && clearEnd > clearStart, "Expected micron-derived status reset helper");
 const clearContext = { REPAIR_TAG_RE: /^(?:رش|ورنيش|معجون|مرمات|تغيير|تطبيق|لحام|استعدال|خرابيش|ملاحظة)/ };
 vm.runInNewContext(appScript.slice(clearStart, clearEnd) + ";this.clearMicronDerived=clearMicronDerived;", clearContext);
