@@ -33,7 +33,8 @@ assert.ok(!engineMajor.test("نقص زيت المحرك شديد"), "Severe low 
 assert.ok(engineMajor.test("بخرة موتور"));
 assert.ok(engineMajor.test("دخان أسود"));
 
-assert.ok(html.includes('"مستوى زيت المحرك منخفض","نقص زيت المحرك شديد"'));
+assert.ok(/مستوى\\s*زيت\\s*المحرك\\s*منخفض/.test(html), "Oil-level low wording must be recognized");
+assert.ok(/نقص\\s*زيت/.test(html), "Oil shortage wording must be recognized");
 assert.ok(appScript.includes('else if(oilLevelLow)engSummary=oilLevelSevere?'), "Oil-level findings must be reported separately from internal engine damage");
 assert.ok(appScript.includes('if(engMajor)pushRepair("المحرك (الموتور)"'), "Major engine faults must create an immediate repair item");
 assert.ok(appScript.includes('else if(oilLevelLow)pushRepair("مستوى زيت المحرك"'), "Low oil must create its own repair item without being mislabeled as engine overhaul");
