@@ -1,0 +1,24 @@
+{
+  "schema": "mtech-market-audit-v1",
+  "auditedAt": "2027-01-01T07:34:18Z",
+  "databaseUpdatedAt": "2026-12-21T20:30:00.000Z",
+  "recordsCount": 785,
+  "brandCount": 58,
+  "brandModelCount": 281,
+  "yearRange": [
+    1981,
+    2027
+  ],
+  "sourceCounts": {
+    "Hatla2ee": 775,
+    "YallaMotor": 10
+  },
+  "benchmarkCount": 28,
+  "staleOver90Days": 0,
+  "futureObservedDates": 0,
+  "missingMileage": 0,
+  "duplicateListingIdentities": 0,
+  "invalidRecords": 0,
+  "priceMutation": false,
+  "paidServicesCalled": false
+}

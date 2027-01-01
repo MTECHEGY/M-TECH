@@ -1,0 +1,13 @@
+{
+  "schema": "mtech-market-import-v1",
+  "processedAt": "2027-01-01T07:34:18Z",
+  "inputFiles": 0,
+  "acceptedRows": 0,
+  "rejectedRows": 0,
+  "databaseBefore": 785,
+  "databaseAfter": 785,
+  "benchmarksAfter": 31,
+  "sources": [],
+  "productionUpdated": false,
+  "policy": "Only manifest-authorized Egypt used-car EGP rows; 90-day observations; no network or paid APIs."
+}
