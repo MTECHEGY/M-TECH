@@ -7,6 +7,8 @@ on:
       - "index.html"
       - "market-engine.js"
       - "inspection-intelligence.js"
+      - "new-car-prices-2027-01.json"
+      - "tests/test_new_car_prices.js"
       - "tests/test_technician_guidance.js"
       - "scripts/check_html_scripts.py"
       - ".github/workflows/test-market-engine.yml"
@@ -32,6 +34,8 @@ jobs:
         run: python scripts/check_html_scripts.py
       - name: Check market engine syntax
         run: node --check market-engine.js
+      - name: Validate January 2027 new-car prices
+        run: node tests/test_new_car_prices.js
       - name: Run model-specific technician guidance regression tests
         run: node tests/test_technician_guidance.js
       - name: Check inspection intelligence syntax
