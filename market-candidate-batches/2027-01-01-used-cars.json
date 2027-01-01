@@ -1,0 +1,267 @@
+{
+  "schema": "mtech-market-candidate-batch-v1",
+  "observedAt": "2027-01-01",
+  "status": "review_required_not_merged",
+  "currency": "EGP",
+  "priceBasis": "advertised_asking_price_not_completed_sale",
+  "scope": "Egypt used-car listings; exclude explicitly new/zero-km and near-zero/near-new listings from this batch",
+  "sourcePages": [
+    {
+      "source": "Dubizzle Egypt",
+      "url": "https://www.dubizzle.com.eg/vehicles/cars-for-sale/used/",
+      "accessedAt": "2027-01-01"
+    },
+    {
+      "source": "ContactCars",
+      "url": "https://www.contactcars.com/ar/used-cars",
+      "accessedAt": "2027-01-01"
+    }
+  ],
+  "records": [
+    {
+      "brand": "Skoda",
+      "model": "Octavia",
+      "year": 2014,
+      "trim": null,
+      "condition": "used_condition_claimed_by_listing",
+      "price": 830000,
+      "currency": "EGP",
+      "km": 230000,
+      "transmission": "automatic",
+      "city": "Alexandria",
+      "source": "Dubizzle Egypt",
+      "observed_at": "2027-01-01",
+      "listing_age_text": "6 hours",
+      "listing_url": null,
+      "source_page_url": "https://www.dubizzle.com.eg/vehicles/cars-for-sale/used/",
+      "quality_flags": [
+        "individual_listing_url_not_exposed_in_search_snapshot",
+        "seller_condition_claim_not_verified"
+      ]
+    },
+    {
+      "brand": "Mercedes-Benz",
+      "model": "GLC 200",
+      "year": 2021,
+      "trim": null,
+      "condition": "used_condition_claimed_by_listing",
+      "price": 2950000,
+      "currency": "EGP",
+      "km": 138000,
+      "transmission": "automatic",
+      "city": "New Cairo",
+      "source": "Dubizzle Egypt",
+      "observed_at": "2027-01-01",
+      "listing_age_text": "2 hours",
+      "listing_url": null,
+      "source_page_url": "https://www.dubizzle.com.eg/vehicles/cars-for-sale/used/",
+      "quality_flags": [
+        "individual_listing_url_not_exposed_in_search_snapshot",
+        "seller_condition_claim_not_verified"
+      ]
+    },
+    {
+      "brand": "BMW",
+      "model": "330",
+      "year": 2017,
+      "trim": "Luxury",
+      "condition": "used_condition_claimed_by_listing",
+      "price": 1750000,
+      "currency": "EGP",
+      "km": 100000,
+      "transmission": "automatic",
+      "city": "Sheikh Zayed",
+      "source": "Dubizzle Egypt",
+      "observed_at": "2027-01-01",
+      "listing_age_text": "6 hours",
+      "listing_url": null,
+      "source_page_url": "https://www.dubizzle.com.eg/vehicles/cars-for-sale/used/",
+      "quality_flags": [
+        "individual_listing_url_not_exposed_in_search_snapshot",
+        "seller_condition_claim_not_verified"
+      ]
+    },
+    {
+      "brand": "BMW",
+      "model": "530",
+      "year": 2019,
+      "trim": null,
+      "condition": "used_condition_claimed_by_listing",
+      "price": 2350000,
+      "currency": "EGP",
+      "km": 148000,
+      "transmission": "automatic",
+      "city": "Nasr City",
+      "source": "Dubizzle Egypt",
+      "observed_at": "2027-01-01",
+      "listing_age_text": "10 hours",
+      "listing_url": null,
+      "source_page_url": "https://www.dubizzle.com.eg/vehicles/cars-for-sale/used/",
+      "quality_flags": [
+        "individual_listing_url_not_exposed_in_search_snapshot",
+        "seller_condition_claim_not_verified"
+      ]
+    },
+    {
+      "brand": "Jeep",
+      "model": "Cherokee",
+      "year": 2012,
+      "trim": null,
+      "condition": "used_condition_claimed_by_listing",
+      "price": 870000,
+      "currency": "EGP",
+      "km": 175000,
+      "transmission": "automatic",
+      "city": "Nasr City",
+      "source": "Dubizzle Egypt",
+      "observed_at": "2027-01-01",
+      "listing_age_text": "10 hours",
+      "listing_url": null,
+      "source_page_url": "https://www.dubizzle.com.eg/vehicles/cars-for-sale/used/",
+      "quality_flags": [
+        "individual_listing_url_not_exposed_in_search_snapshot",
+        "seller_condition_claim_not_verified"
+      ]
+    },
+    {
+      "brand": "Nissan",
+      "model": "Qashqai",
+      "year": 2019,
+      "trim": null,
+      "condition": "used_condition_claimed_by_listing",
+      "price": 940000,
+      "currency": "EGP",
+      "km": 198000,
+      "transmission": "automatic",
+      "city": "Shorouk",
+      "source": "Dubizzle Egypt",
+      "observed_at": "2027-01-01",
+      "listing_age_text": "3 hours",
+      "listing_url": null,
+      "source_page_url": "https://www.dubizzle.com.eg/vehicles/cars-for-sale/used/",
+      "quality_flags": [
+        "individual_listing_url_not_exposed_in_search_snapshot",
+        "seller_condition_claim_not_verified"
+      ]
+    },
+    {
+      "brand": "Toyota",
+      "model": "Corolla",
+      "year": 2014,
+      "trim": null,
+      "condition": "used_condition_claimed_by_listing",
+      "price": 785000,
+      "currency": "EGP",
+      "km": 280000,
+      "transmission": "automatic",
+      "city": "Maadi",
+      "source": "Dubizzle Egypt",
+      "observed_at": "2027-01-01",
+      "listing_age_text": "2 weeks",
+      "listing_url": null,
+      "source_page_url": "https://www.dubizzle.com.eg/vehicles/cars-for-sale/used/",
+      "quality_flags": [
+        "older_listing_age",
+        "individual_listing_url_not_exposed_in_search_snapshot",
+        "seller_condition_claim_not_verified"
+      ]
+    },
+    {
+      "brand": "Opel",
+      "model": "Corsa",
+      "year": 2022,
+      "trim": "Top Line",
+      "condition": "used_condition_claimed_by_listing",
+      "price": 820000,
+      "currency": "EGP",
+      "km": 80000,
+      "transmission": "automatic",
+      "city": "Nasr City",
+      "source": "Dubizzle Egypt",
+      "observed_at": "2027-01-01",
+      "listing_age_text": "3 days",
+      "listing_url": null,
+      "source_page_url": "https://www.dubizzle.com.eg/vehicles/cars-for-sale/used/",
+      "quality_flags": [
+        "individual_listing_url_not_exposed_in_search_snapshot",
+        "seller_condition_claim_not_verified"
+      ]
+    },
+    {
+      "brand": "Renault",
+      "model": "Megane",
+      "year": 2020,
+      "trim": "1.6 A/T F/O Sedan",
+      "condition": "used_condition_claimed_by_listing",
+      "price": 775000,
+      "currency": "EGP",
+      "km": 280000,
+      "transmission": "automatic",
+      "city": "Nasr City",
+      "source": "ContactCars",
+      "observed_at": "2027-01-01",
+      "listing_age_text": "8 hours",
+      "listing_url": null,
+      "source_page_url": "https://www.contactcars.com/ar/used-cars",
+      "quality_flags": [
+        "individual_listing_url_not_exposed_in_search_snapshot",
+        "seller_condition_claim_not_verified"
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "brand": "Nissan",
+      "model": "Qashqai",
+      "year": 2019,
+      "previous_db": {
+        "sample_count": 1,
+        "price_egp": 880000,
+        "observed_at": "2026-12-06"
+      },
+      "new_candidate": {
+        "price_egp": 940000,
+        "source": "Dubizzle Egypt"
+      },
+      "asking_price_change_pct": 6.82,
+      "interpretation": "not a reliable trend: one prior observation and one new listing, potentially different trim/condition"
+    }
+  ],
+  "exclusions": [
+    {
+      "reason": "near-zero/near-new usage; excluded from used-car baseline",
+      "examples": [
+        "Kia Sportage 2024 43,000 km",
+        "BMW 520i 2026 6,000 km",
+        "Mercedes GLC 300 2024 1,000 km",
+        "BMW X1 2024 5,400 km",
+        "Audi A3 2025 27,000 km"
+      ]
+    },
+    {
+      "reason": "explicitly new/zero-km listings",
+      "examples": [
+        "Fiat Tipo 2026 zero",
+        "Cupra Formentor 2027 new",
+        "Soueast S05 2027 new"
+      ]
+    },
+    {
+      "reason": "incomplete or anomalous listing metadata",
+      "examples": [
+        "BMW 320i 2016 title but structured year 2026; excluded pending manual verification"
+      ]
+    }
+  ],
+  "confidence": {
+    "overall": "low_for_market_valuation; moderate_for_individual_listing_observation",
+    "reasons": [
+      "only listing-page snapshots, no individual ad URLs in accessible search results",
+      "seller claims not independently verified",
+      "no trim for most records",
+      "only one previous comparable observation for Qashqai 2019",
+      "asking prices are not transaction prices"
+    ],
+    "mergePolicy": "do not merge into price benchmarks until individual listing URLs and active status are verified; retain as candidate observations only"
+  }
+}
