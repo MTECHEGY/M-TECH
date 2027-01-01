@@ -24,8 +24,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Test market importer
-        run: python -m unittest discover -s tests -v
+      - name: Test market importer (Python)
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Test inspection app regression checks (Node.js)
+        run: node tests/test_technician_guidance.js
       - name: Import permission-verified CSV snapshots (no network access)
         run: python scripts/import_market_csv.py
       - name: Audit production market database
