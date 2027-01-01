@@ -34,7 +34,9 @@ assert.ok(engineMajor.test("بخرة موتور"));
 assert.ok(engineMajor.test("دخان أسود"));
 
 assert.ok(html.includes('"مستوى زيت المحرك منخفض","نقص زيت المحرك شديد"'));
-assert.ok(appScript.includes('if(oilLevelLow){const oilPts=oilLevelSevere?8:4;'));
+assert.ok(appScript.includes("const oilLevelLow="));
+assert.ok(appScript.includes("const oilLevelSevere="));
+assert.ok(appScript.includes("(!oilLevelLow||oilLevelSevere||engTxtNoOil.length>0)"), "Low oil must not independently create a major-engine classification");
 assert.ok(appScript.includes('else if(oilLevelLow)pushRepair("مستوى زيت المحرك"'));
 assert.ok(appScript.includes('if(item.id==="interior"){'));
 assert.ok(appScript.includes('G.cabinNotes.push(name)'));
