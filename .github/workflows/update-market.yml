@@ -1,6 +1,13 @@
 name: Free monthly M-Tech market data pipeline
 
 on:
+  push:
+    paths:
+      - ".github/workflows/update-market.yml"
+      - "scripts/import_market_csv.py"
+      - "scripts/audit_market.py"
+      - "tests/test_market_import.py"
+      - "tests/test_technician_guidance.js"
   # First day of each month at 03:17 UTC (05:17 Cairo time).
   schedule:
     - cron: "17 3 1 * *"
